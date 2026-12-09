@@ -2,6 +2,7 @@
 """Check the distributable planning skill, not a generated project."""
 import json
 import re
+import sys
 from pathlib import Path
 from check_repository import check_plan
 
@@ -14,7 +15,8 @@ REQUIRED = (
     'assets/templates/AGENTS.md assets/templates/TASK_SKILL.md assets/templates/TASK_RECORD.md '
     'assets/templates/ADR.md assets/templates/TASKS.example.json assets/templates/AGENT_START_PROMPT.md '
     'assets/templates/pull_request_template.md assets/templates/CURRENT_STATE.md assets/templates/GAP_ANALYSIS.md '
-    'assets/templates/BASELINE_VERIFICATION.md scripts/check_repository.py scripts/test_checker.py '
+    'assets/templates/BASELINE_VERIFICATION.md assets/examples/TASK_RECORD.example.md '
+    'scripts/check_repository.py scripts/test_checker.py scripts/check_skill.py scripts/test_check_skill.py '
     'docs/INSTALLATION.md docs/USAGE.md docs/GENERATED_REPOSITORY.md docs/PUBLISHING.md '
     'docs/MAINTENANCE.md docs/LICENSING.md docs/EXISTING_PROJECT_GUIDE.md docs/changes/README.md examples/README.md '
     '.github/workflows/ci.yml .github/pull_request_template.md .github/dependabot.yml '
@@ -22,14 +24,105 @@ REQUIRED = (
     '.gitignore .editorconfig'
 ).split()
 
+SKILL_NAME = 'project-architect'
+FRONTMATTER_KEYS = {'name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'}
+NAME_RE = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
+
+
+def _unquote(value):
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in '"\'':
+        return value[1:-1]
+    return value
+
+
+def parse_frontmatter(text):
+    """Parse the small YAML subset Agent Skills use: scalar keys plus a one-level metadata map."""
+    if not text.startswith('---\n'):
+        return None, ['SKILL.md must start with a --- front matter block']
+    end = text.find('\n---\n', 4)
+    if end == -1:
+        return None, ['SKILL.md front matter is not closed with ---']
+    data, errors, current = {}, [], None
+    for line in text[4:end].splitlines():
+        if not line.strip():
+            continue
+        if line.startswith((' ', '\t')):
+            if current != 'metadata':
+                errors.append(f'Unexpected indented line in front matter: {line.strip()}')
+                continue
+            key, sep, value = line.strip().partition(':')
+            if not sep:
+                errors.append(f'Invalid metadata line: {line.strip()}')
+                continue
+            data['metadata'][key.strip()] = _unquote(value)
+            continue
+        key, sep, value = line.partition(':')
+        key = key.strip()
+        if not sep or not key:
+            errors.append(f'Invalid front matter line: {line}')
+            current = None
+            continue
+        if key in data:
+            errors.append(f'Duplicate front matter key: {key}')
+        data[key] = {} if key == 'metadata' and not value.strip() else _unquote(value)
+        current = key
+    return data, errors
+
+
+def check_frontmatter(text):
+    """Validate against the Agent Skills specification limits."""
+    data, errors = parse_frontmatter(text)
+    if data is None:
+        return None, errors
+    for key in data:
+        if key not in FRONTMATTER_KEYS:
+            errors.append(f'Unknown front matter key: {key}')
+    name, description = data.get('name', ''), data.get('description', '')
+    if not name:
+        errors.append('Missing name')
+    elif len(name) > 64 or not NAME_RE.fullmatch(name):
+        errors.append('name must be 1-64 lowercase letters, digits and single hyphens')
+    elif name != SKILL_NAME:
+        errors.append(f'name must be {SKILL_NAME}')
+    if not isinstance(description, str) or not description.strip():
+        errors.append('Missing description')
+    elif len(description) > 1024:
+        errors.append(f'description is {len(description)} characters; the limit is 1024')
+    compat = data.get('compatibility')
+    if compat is not None and not (isinstance(compat, str) and 1 <= len(compat) <= 500):
+        errors.append('compatibility must be 1-500 characters')
+    meta = data.get('metadata')
+    if meta is not None and (not isinstance(meta, dict) or not all(isinstance(v, str) for v in meta.values())):
+        errors.append('metadata must be a map of string values')
+    return data, errors
+
+
+def release_versions(root):
+    """Return (latest dated CHANGELOG version, README version), either may be None."""
+    changelog = (root / 'CHANGELOG.md').read_text(encoding='utf-8') if (root / 'CHANGELOG.md').is_file() else ''
+    readme = (root / 'README.md').read_text(encoding='utf-8') if (root / 'README.md').is_file() else ''
+    changed = re.search(r'^## (\d+\.\d+\.\d+) - \d{4}-\d{2}-\d{2}', changelog, re.M)
+    shown = re.search(r'\*\*Version:\*\*\s*(\d+\.\d+\.\d+)', readme)
+    return (changed[1] if changed else None), (shown[1] if shown else None)
+
 
 def main():
     errors = [f'Missing/empty: {name}' for name in REQUIRED
               if not (ROOT / name).is_file() or not (ROOT / name).stat().st_size]
     skill = ROOT / 'SKILL.md'
     if skill.is_file():
-        if not re.match(r'\A---\nname: project-architect\ndescription: [^\n]+\n---\n', skill.read_text(encoding='utf-8')):
-            errors.append('Invalid planning skill front matter')
+        data, problems = check_frontmatter(skill.read_text(encoding='utf-8'))
+        errors += [f'SKILL.md: {p}' for p in problems]
+        if data:
+            changelog_version, readme_version = release_versions(ROOT)
+            version = data.get('metadata', {}).get('version')
+            for label, other in (('CHANGELOG', changelog_version), ('README', readme_version)):
+                if version and other and version != other:
+                    errors.append(f'SKILL.md metadata.version {version} differs from {label} version {other}')
+        if ROOT.name != SKILL_NAME:
+            print(f'WARNING: directory is named {ROOT.name!r}; the specification expects it to match the skill name {SKILL_NAME!r}.',
+                  file=sys.stderr)
     example = ROOT / 'assets/templates/TASKS.example.json'
     if example.is_file():
         try:
