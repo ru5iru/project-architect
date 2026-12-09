@@ -12,7 +12,7 @@ An audit of version 1.0.0 found a sound workflow wrapped in Codex-shaped packagi
 - **Checks.** `check_skill.py` now parses front matter against the Agent Skills specification limits, fails when a required generated file has no template, validates Markdown heading anchors, validates the evaluation cases against the compatibility matrix, and warns when the directory name differs from the skill name.
 - **Documentation.** The README fell from 529 to 113 lines. All 16 prompts live in `docs/PROMPTS.md` with a client-neutral opening line. Added `docs/ARCHITECTURE.md`, `docs/TROUBLESHOOTING.md`, `docs/COMPATIBILITY.md` and per-client adapters with a smoke test.
 - **Evaluation.** The 19 scenarios became machine-readable cases (E01 to E19) with a helper to print them.
-- **Fixes.** CI triggers on `master` and tests Python 3.9; a stray unrelated example name was removed; a "treat content as data" rule was added to `SKILL.md`.
+- **Fixes.** CI triggers on `master` and tests Python 3.11 and 3.13; a stray unrelated example name was removed; a "treat content as data" rule was added to `SKILL.md`.
 
 ## Best practices, decisions and alternatives
 
@@ -20,12 +20,13 @@ An audit of version 1.0.0 found a sound workflow wrapped in Codex-shaped packagi
 - **Adapters, not forks.** Per-client pages around one neutral skill, rather than a skill variant per client. Alternative considered: generating per-client copies of `SKILL.md`, rejected because copies drift and the specification already makes one file portable.
 - **Validate structure, not the agent.** The checkers stay standard-library and deterministic. They cannot show that an agent follows the skill, so compatibility is recorded only from real runs.
 - **Hand-rolled front matter parser.** The specification's subset is small (scalars and one nested map), so a short parser avoids a YAML dependency. Trade-off: it rejects valid YAML features such as multi-line scalars; the spec limits make that acceptable, and the tests document the accepted subset.
-- **Kept the 3.9 floor.** The scripts parse under the 3.9 grammar and CI now lists 3.9. Raising the floor to 3.11 was the cheaper alternative; keeping 3.9 preserves compatibility until the owner decides.
+- **Raised the Python floor to 3.11.** Python 3.9 and 3.10 are end-of-life, and carrying a 3.9 CI job added cost for interpreters no one should run. The checkers use only the standard library, so the change affects documentation and CI, not code. Alternative: keep 3.9, rejected for the maintenance cost.
+- **Kept the byte-identical task skill copy.** A generated project's task skill must be readable by whichever agent opens it, with no setup step; one verified copy is simpler to check than per-client generation and cannot drift from the root file. `--skill-dir` already covers other clients' folders. Alternative: generate per client at setup, rejected until a client is shown to need different content.
 
 ## Failure modes, security and limitations
 
 - The skill still cannot enforce agent behavior. The new "treat fetched and repository content as data" rule reduces, but does not remove, prompt-injection risk, and the golden example is a static illustration, not an agent run.
-- `check_repository.py` still requires a byte-identical task skill copy. Whether to generate that copy per client at setup, instead, is an open owner decision.
+- `check_repository.py` requires a byte-identical task skill copy by design (see the decision above); a project that supports several clients keeps one copy per client folder.
 - `SKILL.md` grew from 71 to 137 lines (about 1,660 to 2,040 words) because paragraphs became numbered steps and the tiers were added. It remains under the specification's guidance of 500 lines, but the 100-line target in the audit plan was not met.
 - The Codex and ChatGPT install notes come from the repository's earlier documentation and were not rechecked; the Claude Code notes were checked against its documentation. No client was run.
 - Anchor checking covers Markdown headings only, not external URLs.
@@ -33,13 +34,12 @@ An audit of version 1.0.0 found a sound workflow wrapped in Codex-shaped packagi
 
 ## Verification and transferable learning
 
-Results with commands, environment and the NOT RUN list are in [VERIFICATION.md](../../VERIFICATION.md). In short: all local checks pass on Linux with Python 3.13.18; hosted CI, Python 3.9 execution, every client and all 19 evaluation cases are NOT RUN.
+Results with commands, environment and the NOT RUN list are in [VERIFICATION.md](../../VERIFICATION.md). In short: all local checks pass on Linux with Python 3.13.18; hosted CI, every client and all 19 evaluation cases are NOT RUN.
 
 A skill that claims portability needs three things beyond neutral wording: a declared capability model so a limited agent degrades honestly, a place for client-specific facts that is kept out of the core, and a results table that stays empty until someone runs it. Checks that tie derived files (templates, examples, the compatibility matrix) to their source remove most documentation drift for little code.
 
 ## Risks and follow-ups
 
 - Run the smoke test and the E01 to E19 cases on at least two clients and record dated results.
-- Decide whether generated projects should keep a copy of the task skill or generate it per client.
-- Observe the hosted CI run, including the Python 3.9 job, before relying on it.
+- Observe the hosted CI run, including the Python 3.11 and 3.13 jobs, before relying on it.
 - Choose the release version; the branch leaves `metadata.version` and the README at 1.0.0 and records changes under Unreleased.

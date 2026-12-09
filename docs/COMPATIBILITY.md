@@ -2,6 +2,10 @@
 
 This page records which agent clients have actually been run against the skill. **No run has been recorded yet**, so every cell below is NOT RUN. Structural checks (the scripts in `scripts/`) test files, not agent behavior, and do not count here.
 
+## Suggested run order
+
+Run clients in this order, because each adds coverage the previous one lacks: (1) Claude Code, which has the shell tier and a documented install path; (2) Codex, a second shell-tier client that reads `AGENTS.md` natively; (3) ChatGPT, the chat tier, which shows whether the skill degrades honestly. Start each with the smoke test, then E01, E04, E05 and E12, then the rest. These runs need real sessions and are still NOT RUN.
+
 ## How to record a run
 
 1. Install the skill in a fresh session of the client, following its [adapter](../adapters/README.md).
