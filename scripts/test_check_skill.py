@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from check_repository import check_repository
 from check_skill import ROOT, check_frontmatter, missing_templates, parse_frontmatter
 
 GOOD = ('---\nname: project-architect\ndescription: Plan projects. Use for ideas.\n'
@@ -60,6 +61,15 @@ class TemplateCoverageTests(unittest.TestCase):
             self.assertFalse(any('.gitignore' in m for m in missing))
             (root / 'assets' / 'templates' / 'PROJECT_README.md').write_text('x', encoding='utf-8')
             self.assertFalse(any(m.startswith('README.md') for m in missing_templates(root)))
+
+
+class GoldenExampleTests(unittest.TestCase):
+    def test_golden_example_passes_the_baseline_checker(self):
+        self.assertEqual(check_repository(ROOT / 'examples' / 'golden', baseline=True), [])
+
+    def test_golden_example_is_labeled_illustrative(self):
+        text = (ROOT / 'examples' / 'golden' / 'README.md').read_text(encoding='utf-8')
+        self.assertIn('Illustrative sample', text)
 
 
 if __name__ == '__main__':

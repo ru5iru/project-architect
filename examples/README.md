@@ -1,4 +1,10 @@
-# Example prompts and expected behavior
+# Examples
+
+## Golden generated repository
+
+[golden/](golden/) is a small, fully filled-in repository for a fictional project, built from the skill's templates. It shows the expected structure, depth and honesty of a generated baseline: all tasks TODO, no fake evidence, unrun checks marked NOT RUN. CI validates it with `python scripts/check_repository.py examples/golden --baseline`. It is illustrative, not a real project, and is not produced by an agent run.
+
+## Example prompts and expected behavior
 
 These examples are illustrative, not executed agent evaluations.
 

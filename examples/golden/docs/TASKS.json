@@ -1,0 +1,102 @@
+{
+  "project": "Changelog Check",
+  "taskPrefix": "CLC",
+  "requirements": [
+    {
+      "id": "FR-001",
+      "description": "Parse a Markdown changelog and identify its release and category headings.",
+      "release": "MVP"
+    },
+    {
+      "id": "FR-002",
+      "description": "Report each structural violation with its line number and exit non-zero when any exist.",
+      "release": "MVP"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "CLC-001",
+      "phase": "0 - Bootstrap",
+      "title": "Set up project layout and test runner",
+      "release": "MVP",
+      "kind": "setup",
+      "dependsOn": [],
+      "requirements": [],
+      "deliverable": "Package layout, an empty passing test, and a documented test command",
+      "acceptance": [
+        "The documented test command runs and passes on a clean checkout"
+      ],
+      "verification": [
+        "Run python -m unittest discover -s tests and record the output"
+      ],
+      "gate": null,
+      "status": "TODO"
+    },
+    {
+      "id": "CLC-002",
+      "phase": "1 - Parsing",
+      "title": "Parse changelog headings",
+      "release": "MVP",
+      "kind": "feature",
+      "dependsOn": [
+        "CLC-001"
+      ],
+      "requirements": [
+        "FR-001"
+      ],
+      "deliverable": "Parser that returns release and category headings with line numbers, with tests",
+      "acceptance": [
+        "A well-formed sample yields every release and category heading with its line number",
+        "An empty file yields an empty result instead of an error"
+      ],
+      "verification": [
+        "Run the parser unit tests for the sample, empty and malformed inputs"
+      ],
+      "gate": null,
+      "status": "TODO"
+    },
+    {
+      "id": "CLC-003",
+      "phase": "2 - Reporting",
+      "title": "Report violations and exit status",
+      "release": "MVP",
+      "kind": "feature",
+      "dependsOn": [
+        "CLC-002"
+      ],
+      "requirements": [
+        "FR-002"
+      ],
+      "deliverable": "Rule checks, a reporter printing line-numbered violations, and a non-zero exit code on violations",
+      "acceptance": [
+        "Each known violation in a fixture is reported once with the correct line number",
+        "The exit code is non-zero when violations exist and zero otherwise"
+      ],
+      "verification": [
+        "Run the CLI on a clean and a violating fixture and compare output and exit codes"
+      ],
+      "gate": null,
+      "status": "TODO"
+    },
+    {
+      "id": "CLC-004",
+      "phase": "3 - Documentation",
+      "title": "Document usage and limits",
+      "release": "MVP",
+      "kind": "docs",
+      "dependsOn": [
+        "CLC-003"
+      ],
+      "requirements": [],
+      "deliverable": "README usage section with verified commands and a limitations list",
+      "acceptance": [
+        "Every command in the README was run and its output recorded"
+      ],
+      "verification": [
+        "Run each documented command and record the results in the task record"
+      ],
+      "gate": null,
+      "status": "TODO"
+    }
+  ]
+}

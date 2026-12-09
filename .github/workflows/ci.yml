@@ -24,3 +24,4 @@ jobs:
       - run: python scripts/test_checker.py
       - run: python scripts/test_check_skill.py
       - run: python scripts/check_skill.py
+      - run: python scripts/check_repository.py examples/golden --baseline
