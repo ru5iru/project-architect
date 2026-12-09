@@ -1,5 +1,7 @@
+import tempfile
 import unittest
-from check_skill import check_frontmatter, parse_frontmatter
+from pathlib import Path
+from check_skill import ROOT, check_frontmatter, missing_templates, parse_frontmatter
 
 GOOD = ('---\nname: project-architect\ndescription: Plan projects. Use for ideas.\n'
         'license: MIT\ncompatibility: Any agent.\nmetadata:\n  version: "1.0.0"\n---\n# Body\n')
@@ -43,6 +45,21 @@ class FrontmatterTests(unittest.TestCase):
     def test_metadata_must_be_nested_map(self):
         text = GOOD.replace('metadata:\n  version: "1.0.0"\n', 'metadata: flat\n')
         self.assertTrue(any('metadata' in e for e in check_frontmatter(text)[1]))
+
+
+class TemplateCoverageTests(unittest.TestCase):
+    def test_every_required_generated_file_has_a_template(self):
+        self.assertEqual(missing_templates(ROOT), [])
+
+    def test_missing_template_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'assets' / 'templates').mkdir(parents=True)
+            missing = missing_templates(root)
+            self.assertTrue(any('docs/ARCHITECTURE.md' in m for m in missing))
+            self.assertFalse(any('.gitignore' in m for m in missing))
+            (root / 'assets' / 'templates' / 'PROJECT_README.md').write_text('x', encoding='utf-8')
+            self.assertFalse(any(m.startswith('README.md') for m in missing_templates(root)))
 
 
 if __name__ == '__main__':

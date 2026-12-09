@@ -4,7 +4,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from check_repository import check_plan
+from check_repository import BROWNFIELD_REQUIRED, REQUIRED as GENERATED_REQUIRED, check_plan
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
@@ -27,6 +27,32 @@ REQUIRED = (
 SKILL_NAME = 'project-architect'
 FRONTMATTER_KEYS = {'name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'}
 NAME_RE = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
+
+
+# Generated-project files whose template has a different name, and files that are generated per stack.
+TEMPLATE_NAMES = {
+    'README.md': 'PROJECT_README.md',
+    'CONTRIBUTING.md': 'PROJECT_CONTRIBUTING.md',
+    'CHANGELOG.md': 'PROJECT_CHANGELOG.md',
+    'SKILL.md': 'TASK_SKILL.md',
+    'docs/TASKS.json': 'TASKS.example.json',
+    'docs/templates/TASK_RECORD.md': 'TASK_RECORD.md',
+    'docs/templates/ADR.md': 'ADR.md',
+    'docs/evidence/README.md': 'EVIDENCE_README.md',
+}
+STACK_SPECIFIC = {'.gitignore', '.editorconfig'}
+
+
+def missing_templates(root):
+    """Return required generated files that have no template under assets/templates."""
+    missing = []
+    for path in GENERATED_REQUIRED + BROWNFIELD_REQUIRED:
+        if path in STACK_SPECIFIC:
+            continue
+        name = TEMPLATE_NAMES.get(path, Path(path).name)
+        if not (root / 'assets' / 'templates' / name).is_file():
+            missing.append(f'{path} (expected assets/templates/{name})')
+    return missing
 
 
 def _unquote(value):
@@ -110,6 +136,7 @@ def release_versions(root):
 def main():
     errors = [f'Missing/empty: {name}' for name in REQUIRED
               if not (ROOT / name).is_file() or not (ROOT / name).stat().st_size]
+    errors += [f'No template for required generated file: {m}' for m in missing_templates(ROOT)]
     skill = ROOT / 'SKILL.md'
     if skill.is_file():
         data, problems = check_frontmatter(skill.read_text(encoding='utf-8'))
