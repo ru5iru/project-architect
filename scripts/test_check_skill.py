@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from check_repository import check_repository
-from check_skill import ROOT, check_frontmatter, missing_templates, parse_frontmatter
+from check_skill import ROOT, check_frontmatter, heading_anchors, missing_templates, parse_frontmatter, slugify
 
 GOOD = ('---\nname: project-architect\ndescription: Plan projects. Use for ideas.\n'
         'license: MIT\ncompatibility: Any agent.\nmetadata:\n  version: "1.0.0"\n---\n# Body\n')
@@ -61,6 +61,44 @@ class TemplateCoverageTests(unittest.TestCase):
             self.assertFalse(any('.gitignore' in m for m in missing))
             (root / 'assets' / 'templates' / 'PROJECT_README.md').write_text('x', encoding='utf-8')
             self.assertFalse(any(m.startswith('README.md') for m in missing_templates(root)))
+
+
+class AnchorTests(unittest.TestCase):
+    def test_slugify_matches_github_style(self):
+        self.assertEqual(slugify('1. Explore a rough idea'), '1-explore-a-rough-idea')
+        self.assertEqual(slugify('0. Capability tiers'), '0-capability-tiers')
+        self.assertEqual(slugify('Use `--skill-dir` [here](x.md)'), 'use---skill-dir-here')
+
+    def test_heading_anchors_dedupe_and_skip_code(self):
+        text = '# Title\n## Setup\n```\n# not a heading\n```\n## Setup\n'
+        self.assertEqual(heading_anchors(text), {'title', 'setup', 'setup-1'})
+
+    def test_repository_links_and_anchors_resolve(self):
+        import contextlib, io
+        from check_skill import main
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main()
+        self.assertEqual(code, 0, out.getvalue())
+
+    def test_broken_anchor_is_reported(self):
+        import check_skill
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'a.md').write_text('# A\n[ok](b.md#real) [bad](b.md#nope) [self](#a)\n', encoding='utf-8')
+            (root / 'b.md').write_text('## Real\n', encoding='utf-8')
+            original = check_skill.ROOT
+            check_skill.ROOT = root
+            try:
+                import contextlib, io
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    check_skill.main()
+            finally:
+                check_skill.ROOT = original
+            self.assertIn('missing anchor b.md#nope', out.getvalue())
+            self.assertNotIn('missing anchor b.md#real', out.getvalue())
+            self.assertNotIn('missing anchor #a', out.getvalue())
 
 
 class GoldenExampleTests(unittest.TestCase):

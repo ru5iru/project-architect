@@ -17,7 +17,9 @@ REQUIRED = (
     'assets/templates/pull_request_template.md assets/templates/CURRENT_STATE.md assets/templates/GAP_ANALYSIS.md '
     'assets/templates/BASELINE_VERIFICATION.md assets/examples/TASK_RECORD.example.md '
     'scripts/check_repository.py scripts/test_checker.py scripts/check_skill.py scripts/test_check_skill.py '
-    'docs/INSTALLATION.md docs/USAGE.md docs/GENERATED_REPOSITORY.md docs/PUBLISHING.md '
+    'adapters/README.md adapters/codex.md adapters/claude-code.md adapters/chatgpt.md adapters/generic.md '
+    'docs/INSTALLATION.md docs/USAGE.md docs/PROMPTS.md docs/ARCHITECTURE.md docs/TROUBLESHOOTING.md docs/COMPATIBILITY.md '
+    'docs/GENERATED_REPOSITORY.md docs/PUBLISHING.md '
     'docs/MAINTENANCE.md docs/LICENSING.md docs/EXISTING_PROJECT_GUIDE.md docs/changes/README.md examples/README.md '
     '.github/workflows/ci.yml .github/pull_request_template.md .github/dependabot.yml '
     '.github/ISSUE_TEMPLATE/bug_report.md .github/ISSUE_TEMPLATE/feature_request.md '
@@ -53,6 +55,25 @@ def missing_templates(root):
         if not (root / 'assets' / 'templates' / name).is_file():
             missing.append(f'{path} (expected assets/templates/{name})')
     return missing
+
+
+def slugify(heading):
+    """GitHub-style heading anchor: lowercase, punctuation dropped, spaces to hyphens."""
+    heading = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', heading)
+    heading = re.sub(r'[`*_~]', '', heading).strip().lower()
+    return re.sub(r'[^\w\- ]', '', heading).replace(' ', '-')
+
+
+def heading_anchors(text):
+    """Return the set of anchors the headings of a Markdown document produce."""
+    text = re.sub(r'```.*?```', '', text, flags=re.S)
+    seen, anchors = {}, set()
+    for match in re.finditer(r'^#{1,6}\s+(.+?)\s*#*\s*$', text, re.M):
+        slug = slugify(match[1])
+        count = seen.get(slug, 0)
+        seen[slug] = count + 1
+        anchors.add(slug if count == 0 else f'{slug}-{count}')
+    return anchors
 
 
 def _unquote(value):
@@ -156,6 +177,7 @@ def main():
             errors.extend(check_plan(json.loads(example.read_text(encoding='utf-8')), baseline=True))
         except (ValueError, OSError) as exc:
             errors.append(f'Invalid sample plan: {exc}')
+    anchor_cache = {}
     for path in ROOT.rglob('*.md'):
         if '.git' in path.parts or any(part.startswith('.') for part in path.relative_to(ROOT).parts[:-1]):
             continue
@@ -166,13 +188,19 @@ def main():
         for target in re.findall(r'\]\(([^\s)]+)\)', content):
             if '://' in target or target.startswith(('#', 'mailto:')) or '{{' in target:
                 continue
-            relative = target.split('#', 1)[0]
-            if relative and not (path.parent / relative).exists():
+            relative, _, fragment = target.partition('#')
+            destination = path if not relative else path.parent / relative
+            if not destination.exists():
                 errors.append(f'{path.relative_to(ROOT)}: missing link {target}')
+            elif fragment and destination.is_file() and destination.suffix == '.md':
+                if destination not in anchor_cache:
+                    anchor_cache[destination] = heading_anchors(destination.read_text(encoding='utf-8'))
+                if fragment.lower() not in anchor_cache[destination]:
+                    errors.append(f'{path.relative_to(ROOT)}: missing anchor {target}')
     if errors:
         print('\n'.join(f'ERROR: {e}' for e in errors))
         return 1
-    print('PASS: skill manifest, required distribution files, example backlog and relative Markdown links.')
+    print('PASS: skill manifest, required distribution files, template coverage, example backlog, relative Markdown links and anchors.')
     return 0
 
 

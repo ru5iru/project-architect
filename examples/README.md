@@ -34,7 +34,7 @@ Expected: produce project-specific docs and a traceable backlog, report actual v
 
 ## Existing-project examples
 
-Use the exact prompts in [README existing-project scenarios](../README.md#existing-project-scenarios).
+Use the exact prompts in the [prompt library's existing-project scenarios](../docs/PROMPTS.md#existing-project-scenarios).
 
 | Idea/goal | Expected planning mode and output |
 |---|---|
