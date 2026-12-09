@@ -1,66 +1,36 @@
 # Publish Project Architect to GitHub
 
-This guide publishes the **skill itself**, not a generated application. No remote repository has been created by this package.
+The skill repository is [ru5iru/project-architect](https://github.com/ru5iru/project-architect), with `master` as its integration branch. This guide covers the skill distribution; generated projects have their own Git, licensing and release decisions.
 
-## 1. Prepare the local repository
+## 1. Prepare and verify the change
 
-Recommended: clone the supplied Git bundle to retain the initial commit:
+Inspect the existing clone before making changes. Keep its history and origin; do not reinitialize Git or create a replacement repository.
 
 ```bash
-git clone Project-Architect-GitHub.git.bundle project-architect
-cd project-architect
-git status
-git log --oneline
+git status --short --branch
+git remote -v
+git log -5 --oneline
 python scripts/test_checker.py
 python scripts/check_skill.py
+git diff --check
 ```
 
-The clone's `origin` initially points to the local bundle. You will replace it in step 3. If using the ZIP instead, extract it, enter `project-architect`, and initialize Git only if it is not already a repository:
+Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for a focused branch and review against `master`. Keep [LICENSE](../LICENSE) in the distribution and follow [licensing](LICENSING.md) for notices and third-party material. Never include credentials or private project data.
+
+## 2. Prepare the tag and source archive
+
+Follow the [maintenance checklist](MAINTENANCE.md) to synchronize the version, changelog, installation examples and verification evidence. Commit the intended changes, create the authorized annotated tag, and verify an archive of that exact commit. Retain LICENSE and the full skill directory, including dotfiles, references and templates.
+
+## 3. Publish when authorized
+
+Publish a release branch, merge a PR, publish a tag and create a GitHub Release only within the owner's authorization. To publish the selected tag:
 
 ```bash
-git init -b main
-git add .
-git diff --cached --stat
-git diff --cached --check
-git commit -m "chore(repo): initialize project architect skill"
+git push origin refs/tags/v1.0.0
 ```
 
-Configure your real Git author locally (`git config user.name` and `git config user.email`) if needed. Never copy credentials into the repository. Review all files and [licensing](LICENSING.md) before publication. Start private until you intentionally choose a public license and visibility.
+A local tag must be published before remote tag-based installation works. For a separately authorized GitHub Release, select the existing tag, use the matching CHANGELOG section for notes, attach the verified ZIP, and disclose unrun agent evaluations. Do not claim hosted CI or independent approval from local test results. Share the [installation guide](INSTALLATION.md) with users.
 
-## 2. Create an empty repository
+## Repository safeguards
 
-On GitHub choose New repository, name it `project-architect`, choose Private, and leave README, license and .gitignore initialization unchecked. Those options would create a separate history. Suggested description: “Reusable agent skill for refining software ideas into verified, agent-ready starter repositories.” Suggested topics: `agent-skills`, `software-architecture`, `project-planning`, `codex`, `developer-tools`, `software-engineering`.
-
-## 3. Connect and push
-
-Replace `OWNER` with the real account/organization. Inspect `git remote -v` first. If an origin already exists (e.g. from cloning the bundle):
-
-```bash
-git remote set-url origin https://github.com/OWNER/project-architect.git
-```
-
-If no origin exists instead:
-
-```bash
-git remote add origin https://github.com/OWNER/project-architect.git
-```
-
-Then:
-
-```bash
-git branch -M main
-git remote -v
-git push -u origin main
-```
-
-For a new remote using GitHub CLI instead of steps 2–3, run `gh auth login`, inspect existing remotes, and if origin is just the local bundle remove it with `git remote remove origin`. Then `gh repo create project-architect --private --source=. --remote=origin --push`. Do not run both creation methods. If the target repository already has commits, inspect/fetch and integrate deliberately rather than force pushing.
-
-## 4. Configure safeguards
-
-In GitHub Settings, configure a main branch ruleset where supported: require pull requests and successful CI checks, block force pushes/deletions, and require review where a separate reviewer is available. For a solo owner, use deliberate self-review without claiming an independent approval. Set workflow token permissions to read-only unless a future workflow truly needs more. Check Actions after the first push; local PASS is not hosted CI PASS. Enable available dependency and secret scanning features and review alerts. These settings are not established by the supplied files; plan and repository visibility may affect availability.
-
-## 5. Optional release
-
-After CI, manual evaluation and license review, follow [maintenance](MAINTENANCE.md) for a reviewed version tag and release asset. Do not publish publicly or create a release unless you intend to distribute it. For installation, share the actual repository URL or release archive and the [installation guide](INSTALLATION.md).
-
-Official references: [GitHub importing local code](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github), [managing remotes](https://docs.github.com/en/get-started/git-basics/managing-remote-repositories), [Python CI](https://docs.github.com/en/actions/tutorials/build-and-test-code/python).
+Where supported, protect `master` with required PRs and CI checks, block force pushes/deletions, and require review when a separate reviewer is available. Keep workflow token permissions read-only unless a workflow needs more. These are recommendations, not claims about configured GitHub settings. Review available dependency and secret-scanning alerts.

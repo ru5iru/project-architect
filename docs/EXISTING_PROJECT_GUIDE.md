@@ -1,6 +1,6 @@
 # Use Project Architect on an existing repository
 
-Version 1.1 adds explicit brownfield, feature planning, engineering audit, modernization and replanning workflows alongside the original greenfield workflow. Install the skill using [INSTALLATION.md](INSTALLATION.md). Run your agent from the intended target repository, not the skill's own repository. If using a file-enabled chat instead of a local coding agent, provide only the necessary authorized files and indicate whether the snapshot is partial; never upload secrets.
+Project Architect supports brownfield adoption, feature planning, engineering audit, modernization and replanning alongside greenfield planning. Install the skill using [INSTALLATION.md](INSTALLATION.md). Run your agent from the intended target repository, not the skill's own repository. If using a file-enabled chat instead of a local coding agent, provide only the necessary authorized files and indicate whether the snapshot is partial; never upload secrets.
 
 ## 1. Identify the target and choose a goal
 

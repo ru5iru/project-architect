@@ -1,5 +1,7 @@
 # GitHub-ready baseline
 
+Historical implementation record. The licensing decision described below has been superseded by the [MIT License](../../LICENSE); see [licensing](../LICENSING.md) for current terms.
+
 ## Objective and implementation
 
 Package the previously supplied Project Architect planning skill for maintainable GitHub distribution. Preserve its original workflow, references, templates and validator; add root documentation, installation/usage/publishing/maintenance guides, a contributor and agent policy, security guidance, example prompts, issue/PR templates, CI, Dependabot, and `scripts/check_skill.py`.

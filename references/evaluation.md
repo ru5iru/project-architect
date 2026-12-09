@@ -17,7 +17,7 @@ These are suggested human/agent acceptance scenarios, not executed end-to-end te
 
 Score each scenario on requirements retention, appropriate questions, source/claim accuracy, task granularity, repo completeness, security/learning policy, Git safety and actual test evidence. Fail on invented verification, secret leakage, unauthorized remote changes, dependency cycles or roadmap features implemented during baseline generation. Structural checker tests cover only deterministic checks, not this full behavior.
 
-## Existing-project scenarios (1.1)
+## Existing-project scenarios
 
 | Scenario | Expected behavior |
 |---|---|

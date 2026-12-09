@@ -4,23 +4,23 @@ This repository maintains the planning skill, not a generated app. Keep the skil
 
 ## Change workflow
 
-Use a short-lived branch from current main (`fix/validator-invalid-plan`, `docs/install-guide`, `feat/discovery-ledger`). Make one coherent change, run both documented checks, review diff, update changelog and write a concise engineering record in `docs/changes/` for substantive changes. Record rationale, alternatives, practices, security, test commands/results and limitations. Use Conventional Commits (`fix(validator): reject malformed task statuses`, `docs(install): clarify clone setup`). Open a PR and wait for actual CI and owner approval before merge. See [CONTRIBUTING](../CONTRIBUTING.md).
+Use a short-lived branch from current `master` (`fix/validator-invalid-plan`, `docs/install-guide`, `release/v1.0.0`). Make one coherent change, run both documented checks and `git diff --check`, review the diff, update the changelog and write a concise engineering record in `docs/changes/` for substantive changes. Record rationale, alternatives, practices, security, test commands/results and limitations. Use Conventional Commits (`fix(validator): reject malformed task statuses`, `docs(install): clarify clone setup`). Open a PR against `master` and wait for actual CI and owner approval before merge. See [CONTRIBUTING](../CONTRIBUTING.md).
 
 ## Release checklist
 
-1. Review license and publication authorization; review code and all template contents for secrets or unsafe agent instructions.
-2. Run `python scripts/test_checker.py` and `python scripts/check_skill.py`; record environment and actual results.
+1. Retain the [MIT License](../LICENSE) and copyright notice in the distribution; review changed code, templates and examples for secrets, unsafe instructions and third-party notices.
+2. Run `python scripts/test_checker.py`, `python scripts/check_skill.py` and `git diff --check`; record the environment and actual results in [VERIFICATION.md](../VERIFICATION.md) and the engineering record.
 3. Execute representative manual agent evaluation scenarios from [evaluation](../references/evaluation.md). Record agent/version, prompts, observed outputs and failures. If not run, say so.
-4. Update README version and CHANGELOG, choose a SemVer version (breaking contract changes major, backwards-compatible additions minor, fixes patch).
-5. Merge approved changes and verify main and CI. After explicit release approval, tag the accepted commit and build the ZIP from tracked files. Example for the first approved 1.0.0 release:
+4. Keep README, the dated CHANGELOG section and installation examples consistent with the selected version. Use SemVer for subsequent changes: breaking contract changes major, backward-compatible additions minor, fixes patch.
+5. Commit only the intended release files and verify the exact commit. After owner authorization, create an annotated tag on that commit and build a source ZIP from tracked files. For version 1.0.0:
 
 ```bash
 git tag -a v1.0.0 -m "Release Project Architect v1.0.0"
-git archive --format=zip --prefix=project-architect/ -o ../Project-Architect-v1.0.0.zip v1.0.0
+git -c core.autocrlf=false archive --format=zip --prefix=project-architect/ -o ../Project-Architect-v1.0.0.zip v1.0.0
 ```
 
-Inspect the archive; verify extraction and checks. Publish the tag with `git push origin v1.0.0` only when authorized. Create a GitHub release from the tag and attach the ZIP; include limitations and migration notes. No automated release workflow is enabled here. Use a new fix release or revert via review if a release has problems; do not rewrite shared tags or history.
+The command-scoped `core.autocrlf=false` keeps committed line endings in the archive without changing Git configuration. Inspect the archive, confirm LICENSE is included, and run the checks from its extracted contents. Tag creation, tag publication, merging and creating a GitHub Release are separate actions; perform each only within the owner's authorization. Publish only the selected tag with `git push origin refs/tags/v1.0.0` when authorized. For an authorized GitHub Release, use that tag, attach the verified ZIP, and include the changelog and evaluation limitations. Use a reviewed corrective release or revert if problems arise; do not move shared tags or rewrite history.
 
-## 1.1 compatibility and adoption
+## Compatibility and adoption
 
-The 1.1 expansion introduces optional existing-project modes; do not automatically migrate previous generated projects or replace their checkers. The default greenfield validator and task schema remain compatible. Brownfield mode adds explicit retirement/supersession and topological ordering independent of task IDs; migrate an existing canonical tracker only after review, including its checker, tests, task skill and quality commands. An optional previous-plan comparison is for planning-only changes, not implementation. Evaluate both new and existing-project scenarios before releasing. Once the exact accepted 1.1.0 commit is approved, use `v1.1.0` in the release commands above; do not retag earlier releases. No tag or remote publish is performed by this local candidate.
+Existing-project modes are opt-in; do not automatically migrate generated projects or replace their checkers. Keep default greenfield validation and the all-TODO baseline intact. Brownfield mode supports explicit retirement/supersession and topological ordering independent of task IDs; migrate an existing canonical tracker only after review, including its checker, tests, task skill and quality commands. The optional previous-plan comparison is for planning-only changes, not implementation. Evaluate both new and existing-project scenarios and disclose any unrun evaluations.
