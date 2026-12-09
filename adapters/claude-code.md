@@ -1,6 +1,6 @@
 # Claude Code
 
-Status: documented, **NOT RUN** end to end. See [docs/COMPATIBILITY.md](../docs/COMPATIBILITY.md). Locations and syntax follow the [Claude Code skills guide](https://code.claude.com/docs/en/skills); check it for changes.
+Status: documented, **NOT RUN** end to end. See [docs/COMPATIBILITY.md](../docs/COMPATIBILITY.md). The install locations and invocation below were checked against the [Claude Code skills guide](https://code.claude.com/docs/en/skills) and [`.claude` directory reference](https://code.claude.com/docs/en/claude-directory) on 2026-12-10; that confirms the documentation, not that the skill runs. Check them for changes.
 
 ## Install
 
@@ -22,7 +22,7 @@ The tag must exist on the remote. To install without a remote, copy the whole ex
 
 ## Invoke
 
-Start a session, then ask in natural language or name the skill. Use whichever your version supports:
+Claude Code can load a skill when its description matches your request, or you can invoke it directly by name:
 
 ```text
 Use the project-architect skill.
@@ -43,4 +43,4 @@ Generated projects default to `.agents/skills/` for the task skill copy. If you 
 python tools/check_repository.py . --baseline --skill-dir .claude/skills
 ```
 
-Claude Code reads its own instruction file (`CLAUDE.md`) rather than `AGENTS.md` by default. Check the guide above for how to point it at the generated `AGENTS.md`, for example by importing it from `CLAUDE.md`, and confirm in the smoke test that the agent follows the project's rules.
+Per its documentation, Claude Code reads `CLAUDE.md` and can [load an `AGENTS.md`](https://code.claude.com/docs/en/memory.md#agents-md) in place of one. Check that page for the current mechanism, then confirm with the smoke test that the agent follows the generated project's `AGENTS.md`.
