@@ -25,3 +25,15 @@ Expected: ask about actors, scheduling rules, time zones, privacy, cancellation,
 > The MVP is approved. Generate the agent-ready initial repository with all tasks TODO, learning record templates, local Git history and verified archive. Do not implement features.
 
 Expected: produce project-specific docs and a traceable backlog, report actual verification and blockers, and stop before implementation. See [evaluation](../references/evaluation.md) for more scenarios.
+
+## Existing-project examples
+
+Use the exact prompts in [README existing-project scenarios](../README.md#existing-project-scenarios).
+
+| Idea/goal | Expected planning mode and output |
+|---|---|
+| Adopt an existing CLI with README and tests | Brownfield: inventory, baseline, gaps, approved doc diff; preserve conventions |
+| Add search to existing API | Feature planning: consumer contracts, pagination, authorization, tests and backlog |
+| Investigate flaky tests and slow builds | Engineering audit: evidence, observed failures and remediation plan; no unapproved runs |
+| Upgrade an old database schema | Modernization: compatibility, characterization tests, migration rehearsal and rollback |
+| Defer a feature after several tasks are accepted | Replanning: stable IDs, historical evidence, new TODO tasks, approved supersession |

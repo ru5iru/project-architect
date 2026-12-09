@@ -20,3 +20,7 @@ git archive --format=zip --prefix=project-architect/ -o ../Project-Architect-v1.
 ```
 
 Inspect the archive; verify extraction and checks. Publish the tag with `git push origin v1.0.0` only when authorized. Create a GitHub release from the tag and attach the ZIP; include limitations and migration notes. No automated release workflow is enabled here. Use a new fix release or revert via review if a release has problems; do not rewrite shared tags or history.
+
+## 1.1 compatibility and adoption
+
+The 1.1 expansion introduces optional existing-project modes; do not automatically migrate previous generated projects or replace their checkers. The default greenfield validator and task schema remain compatible. Brownfield mode adds explicit retirement/supersession and topological ordering independent of task IDs; migrate an existing canonical tracker only after review, including its checker, tests, task skill and quality commands. An optional previous-plan comparison is for planning-only changes, not implementation. Evaluate both new and existing-project scenarios before releasing. Once the exact accepted 1.1.0 commit is approved, use `v1.1.0` in the release commands above; do not retag earlier releases. No tag or remote publish is performed by this local candidate.

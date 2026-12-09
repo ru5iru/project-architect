@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## Unreleased — 1.1.0 candidate
+
+- Add six operating modes: greenfield, brownfield adoption, feature planning, engineering audit, modernization and replanning.
+- Require read-only discovery, approved adoption scope, history preservation and baseline comparison for existing projects.
+- Add five brownfield references, three templates, an existing-project guide and six additional README scenarios.
+- Add opt-in brownfield validation and previous-plan comparison; retain greenfield defaults and add regression tests.
 
 - Add copy-and-paste README prompts for discovery, decisions, feasibility, planning, resumption, baseline generation/review and sequential development.
 

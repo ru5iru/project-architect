@@ -42,3 +42,7 @@ A local task commit is not necessarily integrated. Check the learning record, te
 ## 5. Review quality
 
 Check that the generated plan actually covers MVP requirements, that risky investigations precede dependent work, and that tasks are independently verifiable. Verify setup commands on your system. Read [evaluation scenarios](../references/evaluation.md) for manual acceptance tests. See [examples](../examples/README.md) for sample prompts and expected behavior.
+
+## 6. Work on an existing project
+
+For an existing codebase, invoke the same skill from the target repo with an explicit goal (adoption, feature planning, audit, modernization or replanning). Read-only investigation is the default; no edits until the owner approves the exact planning/adoption scope. Preserve existing tracker IDs, evidence, history, source behavior and conventions. The new-project all-TODO gate applies only to greenfield; new tasks in an existing plan also start TODO, but historical work is preserved. See [existing project guide](EXISTING_PROJECT_GUIDE.md) and the [README prompts](../README.md#existing-project-scenarios) for exact copy-paste scenarios.

@@ -1,6 +1,6 @@
 # Required baseline repository contract
 
-Create a new project-named folder. Use the chosen stack's standard layout; do not force a React/Python/Spring structure on unrelated projects. At minimum generate the following. A domain-specific doc may be merged into another if the same content is present and linked; the validator requires the core names below.
+For greenfield generation, create a new project-named folder. For existing projects, follow [brownfield-contract.md](brownfield-contract.md) instead: reuse and merge approved artifacts, never scaffold over the current code. Use the chosen stack's standard layout; do not force a React/Python/Spring structure on unrelated projects. At minimum generate the following. A domain-specific doc may be merged into another if the same content is present and linked; the validator requires the core names below.
 
 | Path | Purpose |
 |---|---|

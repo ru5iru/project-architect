@@ -20,3 +20,7 @@ The canonical backlog contains project requirements, task IDs, dependencies, del
 Each task record explains actual implementation, why decisions were made, alternatives, relevant practices and patterns, security and failure handling, test evidence, lessons, limitations and handoff. Do not invent a pattern or mitigation just to fill a heading. See [the task record template](../assets/templates/TASK_RECORD.md) and [engineering policy](../references/engineering-policy.md).
 
 Run the generated repository's documented checks; optionally use the supplied structural checker as described in the [README](../README.md). The generated project's own workflow takes precedence for its stack-specific procedures.
+
+## Existing-project adoption
+
+A brownfield adoption is an approved change to the existing repository, not a new generated project. Preserve source, history, existing docs and tracker; merge only agreed files and do not retroactively invent DONE tasks. Canonical adoption adds `CURRENT_STATE.md`, `REPOSITORY_ANALYSIS.md`, `GAP_ANALYSIS.md` and `BASELINE_VERIFICATION.md` under docs. Separate as-is/to-be architecture, technical-debt, migration, compatibility and rollback documents are conditional. The ordinary checker remains backward-compatible; adopted canonical plans use `--brownfield` and planning-only revisions may compare `--previous-plan`. See [existing project guide](EXISTING_PROJECT_GUIDE.md) and [contract](../references/brownfield-contract.md).

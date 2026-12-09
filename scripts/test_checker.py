@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from check_repository import REQUIRED, HEADINGS, check_plan, check_record, check_repository
+from check_repository import REQUIRED, BROWNFIELD_REQUIRED, HEADINGS, check_plan, check_record, check_repository, check_revision
 
 
 def fixture():
@@ -68,6 +68,99 @@ class CheckerTests(unittest.TestCase):
             plan['tasks'][0]['status'] = 'DONE'
             (root / 'docs/TASKS.json').write_text(json.dumps(plan), encoding='utf-8')
             self.assertTrue(any('Missing record' in e for e in check_repository(root)))
+
+
+class BrownfieldTests(unittest.TestCase):
+    def test_new_high_id_prerequisite(self):
+        old = fixture(); plan = copy.deepcopy(old)
+        task = copy.deepcopy(plan['tasks'][0]); task['id'] = 'APP-003'
+        plan['tasks'].insert(1, task)
+        plan['tasks'][2]['dependsOn'].append('APP-003')
+        self.assertEqual(check_plan(plan, brownfield=True), [])
+        self.assertEqual(check_revision(old, plan), [])
+        self.assertTrue(check_plan(plan))
+
+    def test_brownfield_cycle(self):
+        plan = fixture(); plan['tasks'][0]['dependsOn'] = ['APP-002']
+        self.assertTrue(any('prerequisite' in e for e in check_plan(plan, brownfield=True)))
+
+    def test_duplicate_numeric_ids(self):
+        plan = fixture(); task = copy.deepcopy(plan['tasks'][0]); task['id'] = 'APP-0001'
+        plan['tasks'].append(task)
+        self.assertTrue(any('duplicate numeric' in e for e in check_plan(plan, brownfield=True)))
+
+    def test_history_unchanged(self):
+        old = fixture(); old['tasks'][0]['status'] = 'DONE'; plan = copy.deepcopy(old)
+        self.assertEqual(check_revision(old, plan), [])
+        plan['tasks'][0]['title'] = 'Changed'
+        self.assertTrue(any('non-TODO' in e for e in check_revision(old, plan)))
+        plan = copy.deepcopy(old); plan['tasks'][0]['status'] = 'TODO'
+        self.assertTrue(check_revision(old, plan))
+
+    def test_active_preserved(self):
+        old = fixture(); old['tasks'][0]['status'] = 'BLOCKED'; plan = copy.deepcopy(old)
+        plan['tasks'][0]['status'] = 'TODO'
+        self.assertTrue(any('non-TODO' in e for e in check_revision(old, plan)))
+
+    def test_removed_id_and_reuse(self):
+        old = fixture(); plan = copy.deepcopy(old)
+        plan['tasks'][0]['id'] = 'APP-000'; plan['tasks'][1]['dependsOn'] = ['APP-000']
+        errors = check_revision(old, plan)
+        self.assertTrue(any('removed' in e for e in errors))
+        self.assertTrue(any('previous maximum' in e for e in errors))
+
+    def test_planning_cannot_finish_tasks(self):
+        old = fixture(); plan = copy.deepcopy(old); plan['tasks'][0]['status'] = 'DONE'
+        self.assertTrue(any('advance task status' in e for e in check_revision(old, plan)))
+        plan = copy.deepcopy(old); task = copy.deepcopy(plan['tasks'][0]); task.update(id='APP-003', status='DONE')
+        plan['tasks'].append(task)
+        self.assertTrue(any('new task must start TODO' in e for e in check_revision(old, plan)))
+
+    def test_supersede_and_replace(self):
+        old = fixture(); plan = copy.deepcopy(old)
+        replacement = copy.deepcopy(plan['tasks'][1]); replacement['id'] = 'APP-003'
+        plan['tasks'][1].update(status='SUPERSEDED', supersededReason='Owner approved replacement')
+        plan['tasks'].append(replacement)
+        self.assertEqual(check_revision(old, plan), [])
+        self.assertTrue(check_plan(plan))
+        plan['tasks'][2]['dependsOn'] = ['APP-002']
+        self.assertTrue(any('is SUPERSEDED' in e for e in check_plan(plan, brownfield=True)))
+
+    def test_superseded_does_not_cover_mvp(self):
+        plan = fixture(); plan['tasks'][1]['status'] = 'SUPERSEDED'
+        errors = check_plan(plan, brownfield=True)
+        self.assertTrue(any('supersession reason' in e for e in errors))
+        self.assertTrue(any('Uncovered' in e for e in errors))
+
+    def test_retire_requirement(self):
+        old = fixture(); plan = copy.deepcopy(old)
+        plan['requirements'][0]['retiredReason'] = 'Owner approved scope removal'
+        self.assertTrue(any('live task maps' in e for e in check_plan(plan, brownfield=True)))
+        plan['tasks'][1].update(status='SUPERSEDED', supersededReason='Requirement retired')
+        self.assertEqual(check_revision(old, plan), [])
+        self.assertTrue(check_plan(plan))
+
+    def test_requirement_history(self):
+        old = fixture(); plan = copy.deepcopy(old)
+        plan['requirements'][0]['description'] = 'Different behavior'
+        self.assertTrue(any('historical requirement changed' in e for e in check_revision(old, plan)))
+
+    def test_adoption_document_contract(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in REQUIRED:
+                path = root / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_text('Example', encoding='utf-8')
+            skill = '---\nname: example-task\ndescription: Example skill.\n---\nInstructions.\n'
+            (root / 'SKILL.md').write_text(skill, encoding='utf-8')
+            path = root / '.agents/skills/example-task/SKILL.md'; path.parent.mkdir(parents=True); path.write_text(skill, encoding='utf-8')
+            (root / 'docs/TASKS.json').write_text(json.dumps(fixture()), encoding='utf-8')
+            (root / 'docs/IMPLEMENTATION_ROADMAP.md').write_text('APP-001\nAPP-002', encoding='utf-8')
+            self.assertEqual(check_repository(root, baseline=True), [])
+            errors = check_repository(root, brownfield=True)
+            self.assertEqual(len(errors), len(BROWNFIELD_REQUIRED))
+            for name in BROWNFIELD_REQUIRED:
+                (root / name).write_text('Observed baseline', encoding='utf-8')
+            self.assertEqual(check_repository(root, brownfield=True, previous=fixture()), [])
 
 
 if __name__ == '__main__':

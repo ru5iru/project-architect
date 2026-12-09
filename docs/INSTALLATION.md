@@ -53,3 +53,7 @@ For a clone-based installation, first review `git status` and upstream changes. 
 - Private clone denied: check the remote URL and authenticated account permissions.
 - No terminal or file output: request the plan and file contents; do not expect a generated or verified archive.
 - Python not found: use `python3` or `py -3` if appropriate; the planning instructions do not require Python at runtime.
+
+## Using version 1.1 with an existing codebase
+
+Install/update the skill as above, then open the **target project** in the agent and invoke `$project-architect` with an adoption, feature, audit, modernization or replanning goal. Do not clone the skill over the project. Updating the planning skill does not change the generated project's own task skill or checker. See [existing project guide](EXISTING_PROJECT_GUIDE.md) for opt-in adoption and exact prompts.
