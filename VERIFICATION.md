@@ -10,10 +10,10 @@ Observed 2026-12-10 on Linux 6.18 with Python 3.13.18, in a cloud sandbox. These
 - `python scripts/check_repository.py examples/golden --baseline`: PASS, exit 0.
 - `git diff --check`: PASS, exit 0.
 - Negative check: changing one README link to a missing anchor made `check_skill.py` fail with `missing anchor`, exit 1; the change was reverted.
-- Python 3.9: the five scripts parse with the 3.9 grammar (`ast.parse(..., feature_version=(3, 9))`). No 3.9 interpreter was available, so the tests have NOT RUN on 3.9. CI now lists 3.9, but that workflow has not run.
+- Python 3.11: `test_checker.py` and `test_check_skill.py` (22 tests each), `check_skill.py` and the golden check pass on Python 3.11.18 as well as 3.13.18. Hosted CI has not run.
 - Install paths and invocation for Claude Code were checked against its published documentation, not by running it.
 
-Not run for these changes: hosted GitHub Actions (including the new `master` trigger and the Python 3.9 job), every agent client, and all 19 evaluation cases. `docs/COMPATIBILITY.md` lists each as NOT RUN.
+Not run for these changes: hosted GitHub Actions (including the new `master` trigger and the Python 3.11 and 3.13 jobs), every agent client, and all 19 evaluation cases. `docs/COMPATIBILITY.md` lists each as NOT RUN.
 
 ## Observed local checks (1.0.0 release preparation)
 

@@ -2,7 +2,7 @@
 name: project-architect
 description: Refine a software project idea through focused questions, feasibility research and architectural trade-offs; turn approved requirements into a granular dependency-ordered implementation plan and a verified starter or adoption plan with AGENTS.md, a task-execution skill, engineering learning records, tests and documentation. Use for new projects, existing repository adoption, feature planning, engineering audits, incremental modernization, and roadmap revision. Do not use to implement tasks of an already generated project (use that project's own task skill) or for one-off coding questions.
 license: MIT
-compatibility: Any agent that can read this directory and follow SKILL.md. A chat-only agent produces plans and file contents as text; writing a repository needs file tools; verification, Git and archives need a shell, Git and optionally Python 3.9+. Web access is optional.
+compatibility: Any agent that can read this directory and follow SKILL.md. A chat-only agent produces plans and file contents as text; writing a repository needs file tools; verification, Git and archives need a shell, Git and optionally Python 3.11+. Web access is optional.
 metadata:
   version: "1.0.0"
 ---

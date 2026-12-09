@@ -3,7 +3,7 @@
 ## Requirements
 
 - An agent that can read the skill's files. Generating a repository also needs file-writing tools, and verification, Git history and archives need command execution. See the [capability tiers](../adapters/README.md#capability-tiers).
-- Git for cloning and updating, and Python 3.9 or newer for the optional standard-library checkers.
+- Git for cloning and updating, and Python 3.11 or newer for the optional standard-library checkers.
 - No package install or API key is required by the skill itself. Your agent may have its own requirements.
 
 ## Install

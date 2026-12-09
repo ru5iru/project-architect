@@ -95,7 +95,7 @@ The generated repository has its own instructions. Each task requires tests, a C
 
 ## Verify locally
 
-Python 3.9 or newer; no dependencies. From the repository root:
+Python 3.11 or newer; no dependencies. From the repository root:
 
 ```bash
 python scripts/test_checker.py

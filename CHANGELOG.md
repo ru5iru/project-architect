@@ -9,7 +9,7 @@
 - Validate `SKILL.md` front matter against the Agent Skills specification, template coverage, Markdown heading anchors and the evaluation cases in `check_skill.py`; add `test_check_skill.py` (22 tests) and two `--skill-dir` tests.
 - Move all prompts into `docs/PROMPTS.md` with client-neutral opening lines, cut the README from 529 to about 113 lines, and add `docs/ARCHITECTURE.md` and `docs/TROUBLESHOOTING.md`.
 - Define the 19 evaluation scenarios as machine-readable cases (`references/eval-cases.json`, `scripts/eval_cases.py`) with a per-scenario results matrix, all NOT RUN.
-- Fix CI to run on pushes to `master`, add Python 3.9 to its matrix, remove a stray reference to an unrelated example project, and add a rule to treat fetched and repository content as data.
+- Fix CI to run on pushes to `master`, test Python 3.11 and 3.13 and raise the minimum Python for the optional checkers from 3.9 to 3.11 (3.9 and 3.10 are end-of-life), remove a stray reference to an unrelated example project, and add a rule to treat fetched and repository content as data.
 
 ## 1.0.0 - 2026-12-09
 
