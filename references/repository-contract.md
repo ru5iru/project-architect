@@ -7,7 +7,7 @@ For greenfield generation, create a new project-named folder. For existing proje
 | README.md | Problem, confirmed scope, status (pre-development), architecture summary, environment prerequisites, actual setup/check commands, docs map, first task and limitations |
 | AGENTS.md | Short enforceable repo policies, product constraints, sources of truth, one-task rule, Git and evidence gates |
 | SKILL.md | Project-specific task execution skill with YAML name/description |
-| .agents/skills/<slug>-task/SKILL.md | Identical task skill, discoverable in compatible agents |
+| .agents/skills/<slug>-task/SKILL.md | Identical task skill, discoverable in compatible agents. Use the skill directory of the owner's client if it differs and pass it to the checker with `--skill-dir`; record the choice in docs/DECISIONS.md |
 | CONTRIBUTING.md | Contributor setup, task lifecycle, review and verification |
 | CHANGELOG.md | Unreleased baseline notes; no fictitious release |
 | .gitignore, .editorconfig | Stack-specific ignore rules and editing defaults; no secrets committed |

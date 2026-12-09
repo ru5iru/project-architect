@@ -163,5 +163,28 @@ class BrownfieldTests(unittest.TestCase):
             self.assertEqual(check_repository(root, brownfield=True, previous=fixture()), [])
 
 
+class SkillDirTests(unittest.TestCase):
+    def build(self, root, skill_dir):
+        for name in REQUIRED:
+            path = root / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_text('Example', encoding='utf-8')
+        skill = '---\nname: example-task\ndescription: Example skill.\n---\nInstructions.\n'
+        (root / 'SKILL.md').write_text(skill, encoding='utf-8')
+        copy = root / skill_dir / 'example-task' / 'SKILL.md'; copy.parent.mkdir(parents=True); copy.write_text(skill, encoding='utf-8')
+        (root / 'docs/TASKS.json').write_text(json.dumps(fixture()), encoding='utf-8')
+        (root / 'docs/IMPLEMENTATION_ROADMAP.md').write_text('APP-001\nAPP-002', encoding='utf-8')
+
+    def test_custom_skill_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); self.build(root, '.claude/skills')
+            self.assertEqual(check_repository(root, True, skill_dir='.claude/skills'), [])
+            self.assertTrue(any('missing or differs' in e for e in check_repository(root, True)))
+
+    def test_skill_dir_must_stay_inside_repository(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); self.build(root, '.agents/skills')
+            for bad in ('../outside', '/etc', '.'):
+                self.assertTrue(any('--skill-dir' in e for e in check_repository(root, True, skill_dir=bad)), bad)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
