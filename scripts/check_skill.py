@@ -12,6 +12,7 @@ REQUIRED = (
     'references/discovery.md references/planning.md references/repository-contract.md '
     'references/engineering-policy.md references/evaluation.md references/brownfield-discovery.md '
     'references/repository-analysis.md references/brownfield-contract.md references/feature-planning.md references/modernization.md '
+    'references/eval-cases.json scripts/eval_cases.py '
     'assets/templates/AGENTS.md assets/templates/TASK_SKILL.md assets/templates/TASK_RECORD.md '
     'assets/templates/ADR.md assets/templates/TASKS.example.json assets/templates/AGENT_START_PROMPT.md '
     'assets/templates/pull_request_template.md assets/templates/CURRENT_STATE.md assets/templates/GAP_ANALYSIS.md '
@@ -74,6 +75,47 @@ def heading_anchors(text):
         seen[slug] = count + 1
         anchors.add(slug if count == 0 else f'{slug}-{count}')
     return anchors
+
+
+CASE_KEYS = ('id', 'title', 'mode', 'minTier', 'prompt', 'expect', 'failIf')
+
+
+def check_eval_cases(root):
+    """Validate references/eval-cases.json and that docs/COMPATIBILITY.md has a row for every case."""
+    path = root / 'references' / 'eval-cases.json'
+    if not path.is_file():
+        return [f'Missing {path.relative_to(root)}']
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError as exc:
+        return [f'eval-cases.json is not valid JSON: {exc}']
+    errors, seen = [], set()
+    tiers = data.get('tiers') if isinstance(data, dict) else None
+    cases = data.get('cases') if isinstance(data, dict) else None
+    if not isinstance(tiers, list) or not isinstance(cases, list) or not cases:
+        return ['eval-cases.json needs a tiers list and a non-empty cases list']
+    for case in cases:
+        cid = case.get('id') if isinstance(case, dict) else None
+        if not isinstance(cid, str) or not re.fullmatch(r'E\d{2}', cid):
+            errors.append(f'eval case has an invalid id: {cid!r}')
+            continue
+        if cid in seen:
+            errors.append(f'eval case {cid} is duplicated')
+        seen.add(cid)
+        for key in CASE_KEYS:
+            if key not in case:
+                errors.append(f'eval case {cid} is missing {key}')
+        if case.get('minTier') not in tiers:
+            errors.append(f'eval case {cid} has an unknown minTier {case.get("minTier")!r}')
+        for key in ('expect', 'failIf'):
+            value = case.get(key)
+            if not (isinstance(value, list) and value and all(isinstance(v, str) and v.strip() for v in value)):
+                errors.append(f'eval case {cid}: {key} must be a non-empty list of strings')
+    matrix = root / 'docs' / 'COMPATIBILITY.md'
+    listed = set(re.findall(r'^\| (E\d{2}) \|', matrix.read_text(encoding='utf-8'), re.M)) if matrix.is_file() else set()
+    errors += [f'docs/COMPATIBILITY.md has no row for eval case {cid}' for cid in sorted(seen - listed)]
+    errors += [f'docs/COMPATIBILITY.md lists unknown eval case {cid}' for cid in sorted(listed - seen)]
+    return errors
 
 
 def _unquote(value):
@@ -158,6 +200,7 @@ def main():
     errors = [f'Missing/empty: {name}' for name in REQUIRED
               if not (ROOT / name).is_file() or not (ROOT / name).stat().st_size]
     errors += [f'No template for required generated file: {m}' for m in missing_templates(ROOT)]
+    errors += check_eval_cases(ROOT)
     skill = ROOT / 'SKILL.md'
     if skill.is_file():
         data, problems = check_frontmatter(skill.read_text(encoding='utf-8'))
@@ -200,7 +243,7 @@ def main():
     if errors:
         print('\n'.join(f'ERROR: {e}' for e in errors))
         return 1
-    print('PASS: skill manifest, required distribution files, template coverage, example backlog, relative Markdown links and anchors.')
+    print('PASS: skill manifest, required distribution files, template coverage, evaluation cases, example backlog, relative Markdown links and anchors.')
     return 0
 
 

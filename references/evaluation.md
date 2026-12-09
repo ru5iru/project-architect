@@ -1,5 +1,7 @@
 # Evaluate the skill before relying on it
 
+The scenarios below are also defined as machine-readable cases in [eval-cases.json](eval-cases.json) (IDs E01 to E19, with prompts, expected behavior, failure conditions and minimum capability tier). Print one with `python scripts/eval_cases.py show <ID>` and record each result in [docs/COMPATIBILITY.md](../docs/COMPATIBILITY.md). Nothing has been recorded yet, so every cell there is NOT RUN.
+
 These are suggested human/agent acceptance scenarios, not executed end-to-end tests. Use fresh sessions with the skill enabled; record actual observations and refine when failures recur.
 
 | Scenario | Expected behavior |

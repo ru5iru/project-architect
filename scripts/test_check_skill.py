@@ -1,8 +1,9 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from check_repository import check_repository
-from check_skill import ROOT, check_frontmatter, heading_anchors, missing_templates, parse_frontmatter, slugify
+from check_skill import ROOT, check_eval_cases, check_frontmatter, heading_anchors, missing_templates, parse_frontmatter, slugify
 
 GOOD = ('---\nname: project-architect\ndescription: Plan projects. Use for ideas.\n'
         'license: MIT\ncompatibility: Any agent.\nmetadata:\n  version: "1.0.0"\n---\n# Body\n')
@@ -99,6 +100,60 @@ class AnchorTests(unittest.TestCase):
             self.assertIn('missing anchor b.md#nope', out.getvalue())
             self.assertNotIn('missing anchor b.md#real', out.getvalue())
             self.assertNotIn('missing anchor #a', out.getvalue())
+
+
+class EvalCaseTests(unittest.TestCase):
+    CASE = {'id': 'E01', 'title': 't', 'mode': 'greenfield', 'minTier': 'chat', 'prompt': 'p',
+            'expect': ['x'], 'failIf': ['y']}
+
+    def build(self, root, cases, matrix_ids):
+        (root / 'references').mkdir()
+        (root / 'docs').mkdir()
+        (root / 'references' / 'eval-cases.json').write_text(
+            json.dumps({'tiers': ['chat', 'files', 'shell'], 'cases': cases}), encoding='utf-8')
+        rows = ''.join(f'| {i} | s | chat | NOT RUN |\n' for i in matrix_ids)
+        (root / 'docs' / 'COMPATIBILITY.md').write_text('| ID | S |\n| --- | --- |\n' + rows, encoding='utf-8')
+
+    def test_repository_cases_are_valid_and_listed(self):
+        self.assertEqual(check_eval_cases(ROOT), [])
+
+    def test_valid_minimal_case(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.build(Path(tmp), [self.CASE], ['E01'])
+            self.assertEqual(check_eval_cases(Path(tmp)), [])
+
+    def test_invalid_cases_are_rejected(self):
+        bad_tier = dict(self.CASE, minTier='gpu')
+        no_expect = dict(self.CASE, id='E02', expect=[])
+        missing = {k: v for k, v in self.CASE.items() if k != 'prompt'}
+        bad_id = dict(self.CASE, id='case-1')
+        for case in (bad_tier, no_expect, dict(missing, id='E03'), bad_id):
+            with tempfile.TemporaryDirectory() as tmp:
+                self.build(Path(tmp), [case], [case['id']])
+                self.assertTrue(check_eval_cases(Path(tmp)), case)
+
+    def test_duplicate_and_matrix_drift_are_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.build(Path(tmp), [self.CASE, self.CASE], ['E01'])
+            self.assertTrue(any('duplicated' in e for e in check_eval_cases(Path(tmp))))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.build(Path(tmp), [self.CASE], ['E01', 'E09'])
+            self.assertTrue(any('unknown eval case E09' in e for e in check_eval_cases(Path(tmp))))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.build(Path(tmp), [self.CASE], [])
+            self.assertTrue(any('no row for eval case E01' in e for e in check_eval_cases(Path(tmp))))
+
+    def test_helper_lists_and_shows_cases(self):
+        import contextlib, io
+        import eval_cases
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(eval_cases.main(['list']), 0)
+            self.assertEqual(eval_cases.main(['show', 'e10']), 0)
+        self.assertIn('E19', out.getvalue())
+        self.assertIn('Fail if:', out.getvalue())
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(eval_cases.main(['show', 'E99']), 1)
 
 
 class GoldenExampleTests(unittest.TestCase):
