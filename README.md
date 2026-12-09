@@ -28,6 +28,291 @@ initial agent-ready repository. Do not implement roadmap features.
 
 For ChatGPT, provide a ZIP of the entire skill in a conversation with file access and explicitly ask it to follow the skill. Native installation and discovery vary by client. See the [installation guide](docs/INSTALLATION.md) for Git clone, manual setup and other agents.
 
+## How to use the skill — copy-and-paste prompts
+
+Choose the scenario that matches your current stage. The prompts below use a fictional resume generator as a running example; replace its details with your own idea. You do not need to use every prompt or repeat information the agent already has. Start with scenario 1 for a rough idea, or skip to scenario 6 if your requirements are already approved.
+
+### Before you start
+
+- **Codex:** install the full skill directory as described in [Installation](docs/INSTALLATION.md), then invoke `$project-architect` at the start of a planning session.
+- **ChatGPT:** attach the complete skill ZIP to a file-enabled conversation and replace the opening `$project-architect` line in the planning prompts with `Use the project-architect skill in the attached archive. Follow SKILL.md and its supporting resources.`
+- **Other agents:** install the skill using the client's supported mechanism, or replace the opening line with `Read and follow project-architect/SKILL.md and its supporting resources.` Adjust the path to the installed location.
+
+Repository generation requires file-writing tools; command execution is needed to verify the result and create Git artifacts. If those tools are not available, request the plan and file contents instead. The skill is a workflow, not an executable CLI command.
+
+| Scenario | Use when you want to… |
+| --- | --- |
+| [1. Explore a rough idea](#1-explore-a-rough-idea) | Refine a new idea collaboratively |
+| [2. Answer questions and settle decisions](#2-answer-questions-and-settle-decisions) | Respond to discovery questions and get recommendations |
+| [3. Compare architectures and check feasibility](#3-compare-architectures-and-check-feasibility) | Resolve a risky technology decision |
+| [4. Produce a plan only](#4-produce-a-plan-only) | Review scope, architecture and backlog without generating files |
+| [5. Resume or revise a plan](#5-resume-or-revise-a-plan) | Continue from earlier decisions or change a requirement |
+| [6. Generate the approved initial repository](#6-generate-the-approved-initial-repository) | Receive the complete pre-development baseline |
+| [7. Delegate the entire planning workflow](#7-delegate-the-entire-planning-workflow) | Get a one-shot result using documented assumptions |
+| [8. Review the generated baseline](#8-review-the-generated-baseline) | Check quality before starting development |
+| [9. Start sequential development](#9-start-sequential-development) | Switch to the generated project's task skill |
+| [10. Review and continue development](#10-review-and-continue-development) | Review a task, resume a blocker or select the next eligible task |
+
+### 1. Explore a rough idea
+
+Use this when you only have a problem or concept. Let the agent ask questions before selecting technologies.
+
+```text
+$project-architect
+
+My idea is to build a tool that generates ATS-friendly resumes in LaTeX
+from content supplied by the user.
+
+Help me refine the idea. Identify the target users, core problem, valuable
+features, possible non-goals and major technical risks. Suggest a practical
+MVP and ask only the most important unanswered questions. Explain the
+trade-offs and your recommended defaults.
+
+Keep a decision ledger of confirmed, proposed, open and deferred choices.
+Do not generate a repository or implement features yet.
+```
+
+**Expected result:** a refined concept, recommendations and focused questions, not a prematurely selected stack.
+
+### 2. Answer questions and settle decisions
+
+Continue in the same planning conversation. Supply your actual answers; the following is a concrete example.
+
+```text
+Continue with the project-architect workflow. Here are my decisions:
+- Platform: desktop-installable, preferably browser-only.
+- AI: none; deterministic processing only.
+- Input: pasted text, TXT files and manual entry.
+- Editing: structured resume editor and direct LaTeX source editing.
+- Storage: local persistence, no accounts or cloud sync.
+- Templates: multiple ATS-friendly designs.
+- Output: PDF and editable TEX files.
+
+Update the decision ledger. Recommend a suitable MVP and explain any
+conflicts or limitations. Ask only questions that materially affect scope,
+architecture or risk. Do not ask me to repeat confirmed answers.
+Do not generate the repository yet.
+```
+
+**Expected result:** consolidated requirements, non-goals, architecture recommendations and remaining decisions.
+
+### 3. Compare architectures and check feasibility
+
+Use this before committing to an uncertain or expensive technical choice.
+
+```text
+$project-architect
+
+Using the confirmed requirements for my resume generator, compare a
+browser-only PWA with a native desktop application for offline LaTeX
+compilation. Investigate viable compiler options using current official
+documentation when available.
+
+Compare complexity, offline support, package and font compatibility,
+privacy, security, licensing, performance and maintainability. Recommend
+the simplest viable approach and explain why. Separate verified facts
+from assumptions and list the sources and remaining unknowns.
+
+Define a small proof-of-concept milestone with explicit pass/fail criteria
+before dependent feature tasks. Plan the experiments; do not execute
+product implementation tasks or generate the repository yet.
+```
+
+**Expected result:** a comparison, recommendation and measurable feasibility gate. Research does not establish that the proposed compiler has actually been tested.
+
+### 4. Produce a plan only
+
+Use this when you want to review the technical plan before creating any repository.
+
+```text
+$project-architect
+
+Using our confirmed requirements and decision ledger, finalize the
+project plan only. Include:
+- Product specification, MVP requirements and non-goals.
+- Architecture, technology stack and alternatives with rationale.
+- Data model, interfaces, security, privacy and deployment approach.
+- Testing strategy and feasibility gates.
+- A granular dependency-ordered implementation roadmap with stable task
+  IDs, deliverables, acceptance criteria and verification steps.
+
+Map every MVP requirement to one or more tasks. Split unrelated work
+into independently verifiable tasks. Identify the first eligible task.
+List assumptions and unresolved decisions explicitly. Do not create
+repository files, run development tasks or write feature code yet.
+```
+
+**Expected result:** a reviewable technical plan and backlog. Repository generation is deferred until explicitly requested.
+
+### 5. Resume or revise a plan
+
+In a new conversation, attach or provide the previous decision ledger, requirements and roadmap. If continuing in the same conversation, refer to the existing decisions.
+
+```text
+$project-architect
+
+Resume planning from the decision ledger and project plan I have provided.
+Preserve all confirmed decisions except the following change: the resume
+generator must work offline after its initial installation.
+
+Assess how this affects architecture, dependencies, storage, security,
+testing, feasibility gates and the implementation backlog. Identify any
+newly affected decisions, explain trade-offs, and update only the affected
+parts of the plan. Keep unaffected requirements and stable task IDs.
+Ask me only about material unresolved choices. Do not overwrite an
+existing repository or implement any development tasks.
+```
+
+**Expected result:** an updated plan with an explicit change-impact analysis. If prior documents are unavailable, supply them rather than expecting the agent to reconstruct them from memory.
+
+### 6. Generate the approved initial repository
+
+Use this after the MVP and architecture are approved. In a new session, provide the approved planning documents as well.
+
+```text
+$project-architect
+
+The MVP, requirements and architecture in the supplied plan are approved.
+Generate the complete agent-ready initial repository in a new directory.
+
+Include the project specification, decision ledger, architecture, data
+model, interface contracts, granular roadmap and machine-readable task
+backlog, security and privacy guidance, test strategy, engineering
+standards, Git workflow, ADR and task-record templates, release guidance,
+AGENTS.md, the project-specific task SKILL.md and agent start prompt.
+
+Include minimal starter source code, configuration, synthetic fixtures,
+tests and CI appropriate for the chosen stack. Require one task at a
+time, short-lived task branches, Conventional Commits and a meaningful
+engineering learning record for every task. Keep every roadmap task TODO.
+
+Validate the baseline, document actual checks and blockers, and provide
+setup instructions, the first eligible task and a downloadable ZIP plus
+a local Git bundle if supported. Do not implement roadmap features,
+create a remote repository, push, publish or merge anything.
+```
+
+**Expected result:** the pre-development repository, its verification evidence and a handoff to the generated task agent. See [Generated repository anatomy](docs/GENERATED_REPOSITORY.md).
+
+### 7. Delegate the entire planning workflow
+
+Use this if you prefer fewer conversational turns and accept reasonable, documented assumptions.
+
+```text
+$project-architect
+
+I want to build a personal expense tracker for one user. It should work
+locally, support manual transactions and CSV import, and export backups.
+No accounts or cloud services are needed.
+
+Run the full idea-to-repository workflow in one pass. Choose the simplest
+reasonable architecture and MVP, explain your choices, and label all
+assumptions. Do not ask questions unless an unresolved decision makes a
+responsible plan impossible. Place uncertain high-risk choices behind
+explicit feasibility or owner-approval gates.
+
+Create the complete agent-ready starter repository with project-specific
+documentation, small dependency-ordered tasks, task skill, Git policies,
+learning records, tests and verification evidence. Keep all tasks TODO.
+Return the artifacts and limitations; do not implement product features
+or perform remote Git actions.
+```
+
+**Expected result:** a baseline based on explicitly delegated choices, or a conditional plan if a critical uncertainty prevents safe finalization. Use collaborative discovery instead when the decisions have significant cost or risk.
+
+### 8. Review the generated baseline
+
+Use the generated repository as input and run this before approving development. This is a review request, not a task-execution request.
+
+```text
+Review the initial repository generated by project-architect against
+its approved requirements, repository contract and engineering policy.
+Inspect the actual files and run the available baseline checks.
+
+Verify that every task is TODO, dependencies are valid and acyclic, MVP
+requirements are traceable, documentation and commands match the files,
+the root and discoverable task skills are identical, and no required
+templates contain unresolved placeholders. Check that risky technical
+assumptions have early feasibility gates and that the archive contains
+no secrets, private fixtures, caches or build artifacts.
+
+Report actual PASS, FAIL and NOT RUN checks, findings, remaining risks
+and suggested corrections. Do not modify files, start development,
+commit or merge changes without my approval.
+```
+
+**Expected result:** a baseline review report with observed evidence, not a claim that the application is finished or secure. See [Verify locally](#verify-locally).
+
+### 9. Start sequential development
+
+**Switch to the generated project directory first.** The planning skill is finished; use the project's own `AGENTS.md`, `SKILL.md` and `docs/AGENT_START_PROMPT.md`. Do not execute the following prompt in the Project Architect skill repository.
+
+```text
+Read AGENTS.md, SKILL.md and docs/AGENT_START_PROMPT.md in this generated
+project. Follow the project's task-execution skill and inspect Git status,
+the accepted main branch and docs/TASKS.json.
+
+Implement only the first eligible task, or resume the existing active
+task. Verify prerequisites, create or reuse the dedicated task branch,
+implement the smallest complete solution, add relevant tests and run
+all applicable acceptance and quality checks.
+
+Complete docs/evidence/<TASK-ID>.md with actual implementation details,
+best practices and why they matter, decisions and alternatives, design
+patterns or why none were needed, errors and vulnerabilities addressed,
+observed test results, transferable lessons and remaining risks.
+
+I authorize local task-branch commits using Conventional Commits and a
+Task: <ID> trailer. Do not push, open a PR, merge, publish or begin another
+task without my approval. Report the branch, commit, tests, documentation,
+local acceptance, integration status and blockers. Stop for review.
+```
+
+**Expected result:** one task implemented or a documented blocker; local acceptance is distinct from owner approval, CI and integration into `main`.
+
+### 10. Review and continue development
+
+Use these prompts in the generated project, not the planning skill repository.
+
+**A. Review the current task before integration:**
+
+```text
+Review the current task branch against its task acceptance criteria and
+project AGENTS.md. Inspect the actual diff, engineering learning record,
+tests, security considerations and Conventional Commit. Run the relevant
+checks and report observed results and remaining risks. Distinguish local
+acceptance from owner review, CI and integration. Do not merge, push or
+start the next task. Stop for my review.
+```
+
+**B. Resume a blocked or incomplete task:**
+
+```text
+Follow AGENTS.md and SKILL.md. Inspect the active task and its existing
+branch and engineering record. Investigate the documented blocker within
+that task's scope. Preserve existing work and record attempted fixes and
+actual verification results. If owner approval or an unavailable dependency
+is required, stop and explain the blocker. Do not bypass checks or start
+another task. Local task-branch Conventional Commits are authorized;
+remote actions and integration are not.
+```
+
+**C. Start the next task after the previous task is accepted on main:**
+
+```text
+Follow AGENTS.md and SKILL.md. Confirm that the previous task has actually
+been accepted and integrated into main, and verify that all prerequisites
+for the next eligible task are satisfied. If not, stop and report what
+is missing.
+
+Implement exactly one eligible task. Follow the project's Git, testing,
+security and engineering learning-record requirements. Local task-branch
+Conventional Commits are authorized. Report actual results and stop for
+owner review; do not push, merge or automatically continue.
+```
+
+**Expected result:** controlled, one-task-at-a-time development with a growing engineering knowledge base. Only the owner authorizes integration; an agent must not claim that CI, review or merge occurred without evidence.
+
 ## Workflow
 
 ```mermaid
