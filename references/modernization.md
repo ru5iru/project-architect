@@ -1,0 +1,7 @@
+# Incremental modernization and refactoring
+
+Start with observed technical debt, business constraints, current behavior and baseline evidence. Define measurable outcomes and compatibility invariants; distinguish refactoring (behavior-preserving) from approved behavior changes. Compare maintaining current system, incremental replacement and full rewrite; prefer the smallest reversible improvement that meets the goal, not fashionable architecture.
+
+Sequence characterization tests and reproducible build first; identify dependency/license and supported-version gates, module boundaries, migration data, consumers and deployment constraints. Plan testable slices (e.g. introduce adapter, migrate one caller, validate, retire old path only after approval). For data/schema changes plan backups and restore rehearsal, compatibility window, idempotent migration, validation/observability, rollout/canary and rollback. Explain if rollback is irreversible and require a separately approved recovery plan. For API changes plan versioning, consumer contracts and deprecation. For dependencies plan compatibility, lockfile, security and licensing checks; avoid simultaneous unrelated upgrades. Track go/no-go and stop triggers with owner approval.
+
+Return as-is and proposed architecture, migration stages, risk register, regression/compatibility tests, rollback plan and granular tasks. No production operations, dependency installs, destructive migrations or source changes during planning. Apply documentation only on approval under [brownfield contract](brownfield-contract.md).

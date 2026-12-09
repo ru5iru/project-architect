@@ -1,8 +1,8 @@
 # Project Architect
 
-A reusable Agent Skill that turns rough software ideas into well-planned, agent-ready Git repositories. Designed for collaborative discovery, disciplined sequential development, and learning from every engineering task.
+A reusable Agent Skill that turns rough software ideas and existing repositories into well-planned, agent-ready projects. Designed for collaborative discovery, disciplined sequential development, and learning from every engineering task.
 
-**Version:** 1.0.0 (initial GitHub-ready distribution; not a published release).
+**Version:** 1.1.0 (brownfield expansion; local release candidate, not published).
 
 ## What it does
 
@@ -12,8 +12,22 @@ A reusable Agent Skill that turns rough software ideas into well-planned, agent-
 4. Decomposes work into small dependency-ordered tasks with acceptance criteria and explicit gates.
 5. Generates a pre-development repository with `AGENTS.md`, a project-specific task `SKILL.md`, documentation, backlog, tests and Git scaffolding.
 6. Verifies available checks, delivers the repository and stops before implementing features.
+7. Analyzes, adopts, audits and plans improvements to existing projects without rewriting them or losing history.
 
 It does not require an AI API, server, or application runtime of its own. It is a set of instructions and supporting resources for an agent. The agent needs file-writing and command execution capabilities for full repository generation.
+
+## Choose an operating mode
+
+| Mode | Intended output |
+| --- | --- |
+| Greenfield | New idea, architecture, backlog and isolated starter repository |
+| Brownfield | Read-only current-state analysis and an approved adoption plan/diff |
+| Feature planning | Impact analysis, specification and incremental tasks for an existing feature request |
+| Engineering audit | Evidence-based findings and prioritized remediation plan (read-only) |
+| Modernization | Incremental refactor/migration plan with compatibility and rollback gates |
+| Replanning | Revision of decisions and backlog without renumbering or losing history |
+
+The skill infers the mode from your request. Existing repositories are read-only by default; explicit approval is required before writing planning or adoption files. Product feature implementation belongs to the generated project's task skill. See the [existing-project guide](docs/EXISTING_PROJECT_GUIDE.md).
 
 ## Quick start
 
@@ -30,7 +44,7 @@ For ChatGPT, provide a ZIP of the entire skill in a conversation with file acces
 
 ## How to use the skill — copy-and-paste prompts
 
-Choose the scenario that matches your current stage. The prompts below use a fictional resume generator as a running example; replace its details with your own idea. You do not need to use every prompt or repeat information the agent already has. Start with scenario 1 for a rough idea, or skip to scenario 6 if your requirements are already approved.
+Choose the scenario that matches your current stage. The prompts below use a fictional resume generator as a running example; replace its details with your own idea. You do not need to use every prompt or repeat information the agent already has. Start with scenario 1 for a rough idea, or skip to scenario 6 if your new-project requirements are already approved. For an existing repository use scenarios 11–16 below instead.
 
 ### Before you start
 
@@ -52,6 +66,12 @@ Repository generation requires file-writing tools; command execution is needed t
 | [8. Review the generated baseline](#8-review-the-generated-baseline) | Check quality before starting development |
 | [9. Start sequential development](#9-start-sequential-development) | Switch to the generated project's task skill |
 | [10. Review and continue development](#10-review-and-continue-development) | Review a task, resume a blocker or select the next eligible task |
+| [11. Adopt an existing project](#11-adopt-an-existing-project) | Assess an existing repo and propose agent-ready documentation |
+| [12. Apply approved adoption changes](#12-apply-approved-adoption-changes) | Safely merge the agreed docs and tooling into an existing repo |
+| [13. Plan a feature](#13-plan-a-feature) | Design new functionality without implementing it |
+| [14. Audit an existing project](#14-audit-an-existing-project) | Identify evidence-backed risks without editing |
+| [15. Plan modernization](#15-plan-modernization) | Plan refactoring, upgrades and migrations |
+| [16. Revise an existing roadmap](#16-revise-an-existing-roadmap) | Change the plan while preserving IDs and accepted work |
 
 ### 1. Explore a rough idea
 
@@ -313,15 +333,140 @@ owner review; do not push, merge or automatically continue.
 
 **Expected result:** controlled, one-task-at-a-time development with a growing engineering knowledge base. Only the owner authorizes integration; an agent must not claim that CI, review or merge occurred without evidence.
 
+## Existing project scenarios
+
+Open the existing project in your agent first, not the skill repository. Specify the target root/module when ambiguous. Inspect applicable existing instructions and dirty state. The following planning prompts do not authorize source changes, repository initialization, remote actions or unsafe tests. Review a proposed plan before applying any changes.
+
+### 11. Adopt an existing project
+
+Use when a repository already exists and you want it to follow the agent-driven engineering workflow.
+
+```text
+$project-architect
+Operate in brownfield mode on the existing repository in the current
+workspace. Inspect its instructions, Git state, architecture, source,
+dependencies, tests, CI, docs and current task tracker. Do not modify files.
+Ask focused questions about my goals and constraints. Identify implemented,
+partial, absent and unknown capabilities using file/symbol evidence.
+Propose a current-state report, gap analysis, granular backlog and the
+AGENTS.md, task skill, engineering/Git standards, task records and technical
+docs needed for adoption. Preserve existing history, task IDs and evidence;
+reuse existing docs rather than replacing them blindly. Inspect test commands
+before proposing safe baseline checks. No unsafe execution or installation.
+Show the exact proposed file changes and merge strategy for my approval.
+Do not implement features, reinitialize Git or apply changes yet.
+```
+
+**Expected:** evidence-backed as-is architecture, questions, proposed documentation and tracker changes, and a prioritized plan. The working tree remains unchanged.
+
+### 12. Apply approved adoption changes
+
+Use after reviewing the proposal from scenario 11; replace scope with the exact approved changes if necessary.
+
+```text
+$project-architect
+I approve the proposed documentation-only adoption changes. Apply only
+those changes in the existing repository, on a short-lived adoption branch
+from the agreed accepted base. Stop if conflicting dirty changes exist.
+Merge instructions and documentation carefully; preserve source behavior,
+existing tests, CI, Git history, tracker IDs, statuses and task records.
+New tasks start TODO. Run the agreed safe checks and document baseline
+failures separately from regressions. Local Conventional Commits are
+authorized. Do not push, merge, change remotes or start implementation.
+Show the diff, verification, limitations and next eligible task; stop.
+```
+
+**Expected:** reviewable documentation/tooling change and evidence; no product feature change. Authorize review/merge separately.
+
+### 13. Plan a feature
+
+Use for new functionality in an existing application, even if not yet adopted.
+
+```text
+$project-architect
+Plan a new feature for the existing project: add resume version comparison
+so a user can compare two saved versions before restoring one.
+Inspect relevant code, data models, interfaces, tests and conventions.
+Ask focused questions about expected behavior, constraints and edge cases.
+Compare practical implementation options, identify affected components,
+compatibility, data changes, security and regression risks. Define measurable
+acceptance criteria and small dependency-ordered tasks with tests and gates.
+Preserve existing task IDs and completed work. Propose the roadmap additions
+for approval. Do not modify files or implement the feature yet.
+```
+
+**Expected:** feature specification, impact analysis, alternatives and traceable tasks. Apply the approved plan only on a separate instruction.
+
+### 14. Audit an existing project
+
+Use for architecture, maintainability, security or quality assessment.
+
+```text
+$project-architect
+Perform a read-only engineering audit of the existing repository. Evaluate
+architecture, maintainability, security, performance, accessibility,
+dependencies, tests, docs, Git practices and deployment where applicable.
+Cite relevant files/symbols or observed checks; distinguish verified findings
+from suspected or unassessed issues. Do not expose secrets, run unsafe scripts,
+install packages, contact production services or modify any files.
+Rank findings by impact, severity and effort, explain the evidence, and
+propose small remediation tasks with acceptance and verification criteria.
+Report limitations and ask only material questions. Do not remediate issues.
+```
+
+**Expected:** read-only findings with evidence, severity, uncertainty and practical remediation plan. No writes, commits or scans outside the authorized scope.
+
+### 15. Plan modernization
+
+Use for refactoring, framework upgrades, legacy replacement or migrations.
+
+```text
+$project-architect
+Plan incremental modernization of the existing project. My goal is to
+reduce coupling and make future changes safer without breaking current users.
+Inspect the as-is architecture, code paths, dependency versions, tests and
+known constraints. Compare keeping the current design, incremental change
+and a rewrite; recommend the smallest viable approach. Ask material questions.
+Plan characterization tests before risky changes, compatibility invariants,
+migration stages, backup/restore rehearsal, rollout, rollback and stop/go gates
+where relevant. Split the work into small dependency-ordered tasks with
+measurable acceptance criteria. Preserve existing behavior and task history.
+Do not upgrade dependencies, migrate data, modify files or implement yet.
+```
+
+**Expected:** as-is/to-be plan, risk and compatibility analysis, regression tests and reversible staged roadmap. A rewrite requires separate justification and approval.
+
+### 16. Revise an existing roadmap
+
+Use when development has started or accepted requirements have changed.
+
+```text
+$project-architect
+Replan the existing project based on this change: defer cloud synchronization
+and prioritize offline backup/restore. Read the accepted decision ledger,
+current tracker, roadmap, active task and relevant engineering records.
+Show the before/after requirements, affected tasks, risks and alternatives.
+Preserve every existing task ID, accepted record and non-TODO task; new tasks
+start TODO with new IDs. Propose supersession of obsolete unstarted tasks
+without deleting history, and keep dependencies valid. Do not bypass blockers
+or force a tracker migration. Show the proposed backlog diff and verification
+approach for approval. Do not write files or implement changes yet.
+```
+
+**Expected:** reviewable decision/backlog diff. For canonical brownfield plans, compare the approved revision with the pre-change JSON using the optional previous-plan checker. Apply only approved changes; preserve records and integration state.
+
 ## Workflow
 
 ```mermaid
 flowchart TD
-  A[Idea] --> B[Discovery and questions]
+  A[New idea] --> B[Discovery and questions]
+  X[Existing project] --> Y[Read-only analysis and baseline]
+  Y --> B
   B --> C[Feasibility and decisions]
   C --> D[Architecture and MVP]
   D --> E[Granular task backlog]
-  E --> F[Starter repository]
+  E --> F[New starter or approved adoption branch]
+  E --> P[Plan or audit only]
   F --> G[Verification and handoff]
   G --> H[Separate project task skill]
 ```
@@ -357,12 +502,20 @@ For a repository generated by the skill:
 python scripts/check_repository.py /path/to/generated-project --baseline
 ```
 
-The `--baseline` switch requires all tasks to remain TODO. Omit it for ordinary development checks. Structural validation does not establish architecture correctness, security, actual CI results or agent compliance.
+The `--baseline` switch requires all tasks to remain TODO for a new project. Omit it for ordinary greenfield development checks. Existing projects opting in to the canonical adoption contract use:
+
+```bash
+python scripts/check_repository.py /path/to/adopted-project --brownfield
+python scripts/check_repository.py /path/to/adopted-project --brownfield --previous-plan /path/to/previous-TASKS.json
+```
+
+The second command is for a planning-only revision, using a snapshot from before changes. Do not use it for ordinary implementation status transitions. Brownfield mode requires four additional current-state documents, preserves dependency order independent of ID numbering, and supports explicit supersession and retirement. Keep existing trackers/checkers unless migration is approved. Structural validation does not establish architecture correctness, security, actual CI, owner acceptance, Git history preservation or agent compliance.
 
 ## Guides
 
 - [Install and update the skill](docs/INSTALLATION.md)
 - [Use the skill effectively](docs/USAGE.md)
+- [Use the skill on existing projects](docs/EXISTING_PROJECT_GUIDE.md)
 - [Understand generated repositories](docs/GENERATED_REPOSITORY.md)
 - [Publish to GitHub](docs/PUBLISHING.md)
 - [Maintain and release the skill](docs/MAINTENANCE.md)
