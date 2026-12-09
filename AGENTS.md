@@ -1,0 +1,13 @@
+# Agent instructions for maintaining Project Architect
+
+This repository contains the reusable planning skill. Root `SKILL.md` is the skill users invoke to plan new projects, not a task backlog for maintaining this repository. Do not generate an application inside this repository unless explicitly asked and use a separate directory.
+
+- Read README, CONTRIBUTING, relevant references, and the maintenance guide before editing.
+- Work on one requested change at a time. Preserve existing user changes; check Git status and use a short-lived branch. Do not modify global configuration or push/merge/release without authorization.
+- Keep skill YAML, paths, templates, docs, checker contracts and tests consistent. Keep instructions project-agnostic. Use focused, readable, standard-library tools. Do not add dependencies unnecessarily.
+- Preserve the discovery and feasibility gates, granular task planning, all-TODO baseline, one-task execution, engineering learning records, and honest verification policies.
+- Test happy paths, invalid inputs and regressions. Run `python scripts/test_checker.py`, `python scripts/check_skill.py`, and `git diff --check`. Record actual outputs; mark unavailable checks NOT RUN. Native agent execution requires separate evaluation.
+- For substantive changes create `docs/changes/<descriptive-slug>.md` with implementation, rationale/alternatives, practices and patterns, failure/security considerations, tests, learning and limitations. Update CHANGELOG.
+- Use Conventional Commits, stage only intended files, and stop after the requested change for review. No invented CI, acceptance, license approval or compatibility claims.
+
+Generated-project agents instead follow the project-specific instructions created from `assets/templates/AGENTS.md` and `assets/templates/TASK_SKILL.md`.

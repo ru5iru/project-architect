@@ -1,0 +1,13 @@
+# Contributing
+
+Read [AGENTS.md](AGENTS.md), [maintenance](docs/MAINTENANCE.md) and relevant skill references. Discuss significant workflow or contract changes before implementation. Use synthetic data only; never submit private resumes, credentials or proprietary project records.
+
+Create a focused branch from main, update the skill/resources/tests together, and run:
+
+```bash
+python scripts/test_checker.py
+python scripts/check_skill.py
+git diff --check
+```
+
+For substantive changes, add a Markdown engineering record under `docs/changes/` using the [task record template](assets/templates/TASK_RECORD.md) as a guide; adapt headings to the change and document actual results. Update CHANGELOG under Unreleased. Review staged changes and use Conventional Commits with a meaningful scope. Reference an issue ID if one exists. No direct changes to main, force pushes, or merges without owner review. Use the PR template. Local verification does not substitute for hosted CI or independent review. Do not claim compatibility with an agent without testing it.

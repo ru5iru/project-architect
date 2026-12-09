@@ -1,0 +1,55 @@
+# Installation and updates
+
+## Requirements
+
+- An agent that can read the skill and its resources. Repository generation additionally requires local file creation and, for verification, command execution.
+- Git for cloning and updating; Python 3.9+ for the optional standard-library validation tools.
+- No separate package install or API key is required by the skill itself. Your agent may have its own requirements.
+
+## Codex: user-wide installation
+
+After the owner publishes the repository, substitute the actual GitHub owner for `OWNER` below. Run in a POSIX shell (macOS/Linux/Git Bash):
+
+```bash
+mkdir -p "$HOME/.agents/skills"
+git clone https://github.com/OWNER/project-architect.git "$HOME/.agents/skills/project-architect"
+```
+
+For a workspace-only installation, from the workspace root:
+
+```bash
+mkdir -p .agents/skills
+git clone https://github.com/OWNER/project-architect.git .agents/skills/project-architect
+```
+
+PowerShell user-wide equivalent:
+
+```powershell
+$target = Join-Path $HOME '.agents/skills/project-architect'
+New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+git clone https://github.com/OWNER/project-architect.git $target
+```
+
+For a private repository, authenticate to GitHub using your normal credential manager or `gh auth login`. Do not put tokens in URLs or scripts. Clone only into a new directory. To install without a remote, extract the supplied ZIP and copy the entire `project-architect` directory into the corresponding skill directory. Do not copy only `SKILL.md`.
+
+Start or reload the agent session if required and invoke `$project-architect`. If the client does not discover the skill, explicitly ask it to read the installed `SKILL.md` and supporting files. See [OpenAI skill documentation](https://developers.openai.com/plugins/concepts/skills) and [Agent Skills specification](https://agentskills.io/specification). Client support can change.
+
+## ChatGPT
+
+Attach the full distribution ZIP to a conversation that can read files. Say: “Use the project-architect skill in the attached archive. My idea is ...”. This is a file-based workflow, not account-level installation. If your client provides native skill installation, use its documented flow. Do not assume that attaching a ZIP enables a permanent skill.
+
+## Other agents
+
+Use the agent's documented skill location, or give the agent the directory and explicitly request that it follow `SKILL.md`. Preserve relative paths. For Claude Code, consult [its skills guide](https://code.claude.com/docs/en/skills) for the supported user and project directories. Native behavior is not tested here.
+
+## Update and remove
+
+For a clone-based installation, first review `git status` and upstream changes. In the skill directory run `git pull --ff-only` if clean and you want the latest approved changes. For reproducibility, select a reviewed release tag or commit instead of tracking a moving branch. For ZIP installs replace the directory only after backing up personal modifications. Reload the agent if needed. To remove, move the skill directory out of the discovery path; keep any changes you want before deleting anything. This does not remove separately generated projects.
+
+## Troubleshooting
+
+- Not detected: verify the folder name is `project-architect`, the YAML header exists and the directory is in a supported skill location.
+- Missing references: install the whole directory, including `assets` and `references`.
+- Private clone denied: check the remote URL and authenticated account permissions.
+- No terminal or file output: request the plan and file contents; do not expect a generated or verified archive.
+- Python not found: use `python3` or `py -3` if appropriate; the planning instructions do not require Python at runtime.

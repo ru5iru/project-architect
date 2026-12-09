@@ -1,0 +1,9 @@
+{
+  "project": "Illustrative App",
+  "taskPrefix": "APP",
+  "requirements": [{"id":"FR-001","description":"Accept a valid plain-text input and reject unsupported content.","release":"MVP"}],
+  "tasks": [
+    {"id":"APP-001","phase":"0 - Bootstrap","title":"Lock dependencies","release":"MVP","kind":"setup","dependsOn":[],"requirements":[],"deliverable":"Dependency lockfile and documented reproducible install command","acceptance":["Clean install from lockfile succeeds"],"verification":["Run the chosen stack's clean install command and record output"],"gate":null,"status":"TODO"},
+    {"id":"APP-002","phase":"1 - Input","title":"Validate input contract","release":"MVP","kind":"feature","dependsOn":["APP-001"],"requirements":["FR-001"],"deliverable":"Input validator with tests","acceptance":["Valid plain text is accepted","Unsupported input returns a typed error"],"verification":["Run unit tests for valid and invalid inputs"],"gate":null,"status":"TODO"}
+  ]
+}
