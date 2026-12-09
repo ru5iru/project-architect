@@ -2,7 +2,7 @@
 
 A reusable Agent Skill that turns rough software ideas and existing repositories into well-planned, agent-ready projects. Designed for collaborative discovery, disciplined sequential development, and learning from every engineering task.
 
-**Version:** 1.1.0 (brownfield expansion; local release candidate, not published).
+**Version:** 1.0.0 · **License:** [MIT](LICENSE)
 
 ## What it does
 
@@ -519,9 +519,11 @@ The second command is for a planning-only revision, using a snapshot from before
 - [Understand generated repositories](docs/GENERATED_REPOSITORY.md)
 - [Publish to GitHub](docs/PUBLISHING.md)
 - [Maintain and release the skill](docs/MAINTENANCE.md)
-- [Licensing decision](docs/LICENSING.md)
+- [License and reuse](docs/LICENSING.md)
 - [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Verification](VERIFICATION.md)
 
 ## Status and license
 
-The workflow and supporting scripts are provided; native agent installation and full idea-to-repository agent execution have not been verified. The owner has not selected a software license. Keep the initial GitHub repository private until licensing and publication are approved. No open-source license is implied by this package. See [licensing](docs/LICENSING.md).
+Project Architect is distributed under the [MIT License](LICENSE). See [licensing](docs/LICENSING.md) for reuse of the skill, templates and examples, and licensing considerations for generated projects.
+
+Native agent installation and full end-to-end agent execution have not been verified. See [verification](VERIFICATION.md) for observed checks and remaining limitations.

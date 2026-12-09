@@ -7,7 +7,7 @@ from check_repository import check_plan
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
-    'SKILL.md README.md AGENTS.md CONTRIBUTING.md CHANGELOG.md SECURITY.md VERIFICATION.md '
+    'SKILL.md README.md LICENSE AGENTS.md CONTRIBUTING.md CHANGELOG.md SECURITY.md VERIFICATION.md '
     'references/discovery.md references/planning.md references/repository-contract.md '
     'references/engineering-policy.md references/evaluation.md references/brownfield-discovery.md '
     'references/repository-analysis.md references/brownfield-contract.md references/feature-planning.md references/modernization.md '
