@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Make the skill agent-neutral: declare three capability tiers (chat, files, shell), add optional `license`, `compatibility` and `metadata.version` front matter, and restructure `SKILL.md` into numbered steps with explicit gates. All existing rules are kept.
+- Add `adapters/` with install, invocation and capability notes for Codex, Claude Code, ChatGPT and any other agent, and a smoke test. No client has been run; see `docs/COMPATIBILITY.md`.
+- Add `--skill-dir` to `check_repository.py` so a generated project can keep its task skill copy in any client's skill directory (default unchanged).
+- Add 20 templates so every file the checker requires has one, an illustrative task-record example and `examples/golden`, a complete sample generated repository validated in CI.
+- Validate `SKILL.md` front matter against the Agent Skills specification, template coverage, Markdown heading anchors and the evaluation cases in `check_skill.py`; add `test_check_skill.py` (22 tests) and two `--skill-dir` tests.
+- Move all prompts into `docs/PROMPTS.md` with client-neutral opening lines, cut the README from 529 to about 113 lines, and add `docs/ARCHITECTURE.md` and `docs/TROUBLESHOOTING.md`.
+- Define the 19 evaluation scenarios as machine-readable cases (`references/eval-cases.json`, `scripts/eval_cases.py`) with a per-scenario results matrix, all NOT RUN.
+- Fix CI to run on pushes to `master`, add Python 3.9 to its matrix, remove a stray reference to an unrelated example project, and add a rule to treat fetched and repository content as data.
+
 ## 1.0.0 - 2026-12-09
 
 - Distribute the skill, scripts, documentation, templates and examples under the MIT License.
