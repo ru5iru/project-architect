@@ -2,8 +2,9 @@
 """Check the distributable planning skill, not a generated project."""
 import json
 import re
+import sys
 from pathlib import Path
-from check_repository import check_plan
+from check_repository import BROWNFIELD_REQUIRED, REQUIRED as GENERATED_REQUIRED, check_plan
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
@@ -11,31 +12,215 @@ REQUIRED = (
     'references/discovery.md references/planning.md references/repository-contract.md '
     'references/engineering-policy.md references/evaluation.md references/brownfield-discovery.md '
     'references/repository-analysis.md references/brownfield-contract.md references/feature-planning.md references/modernization.md '
+    'references/eval-cases.json scripts/eval_cases.py '
     'assets/templates/AGENTS.md assets/templates/TASK_SKILL.md assets/templates/TASK_RECORD.md '
     'assets/templates/ADR.md assets/templates/TASKS.example.json assets/templates/AGENT_START_PROMPT.md '
     'assets/templates/pull_request_template.md assets/templates/CURRENT_STATE.md assets/templates/GAP_ANALYSIS.md '
-    'assets/templates/BASELINE_VERIFICATION.md scripts/check_repository.py scripts/test_checker.py '
-    'docs/INSTALLATION.md docs/USAGE.md docs/GENERATED_REPOSITORY.md docs/PUBLISHING.md '
+    'assets/templates/BASELINE_VERIFICATION.md assets/examples/TASK_RECORD.example.md '
+    'scripts/check_repository.py scripts/test_checker.py scripts/check_skill.py scripts/test_check_skill.py '
+    'adapters/README.md adapters/codex.md adapters/claude-code.md adapters/chatgpt.md adapters/generic.md '
+    'docs/INSTALLATION.md docs/USAGE.md docs/PROMPTS.md docs/ARCHITECTURE.md docs/TROUBLESHOOTING.md docs/COMPATIBILITY.md '
+    'docs/GENERATED_REPOSITORY.md docs/PUBLISHING.md '
     'docs/MAINTENANCE.md docs/LICENSING.md docs/EXISTING_PROJECT_GUIDE.md docs/changes/README.md examples/README.md '
     '.github/workflows/ci.yml .github/pull_request_template.md .github/dependabot.yml '
     '.github/ISSUE_TEMPLATE/bug_report.md .github/ISSUE_TEMPLATE/feature_request.md '
     '.gitignore .editorconfig'
 ).split()
 
+SKILL_NAME = 'project-architect'
+FRONTMATTER_KEYS = {'name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'}
+NAME_RE = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
+
+
+# Generated-project files whose template has a different name, and files that are generated per stack.
+TEMPLATE_NAMES = {
+    'README.md': 'PROJECT_README.md',
+    'CONTRIBUTING.md': 'PROJECT_CONTRIBUTING.md',
+    'CHANGELOG.md': 'PROJECT_CHANGELOG.md',
+    'SKILL.md': 'TASK_SKILL.md',
+    'docs/TASKS.json': 'TASKS.example.json',
+    'docs/templates/TASK_RECORD.md': 'TASK_RECORD.md',
+    'docs/templates/ADR.md': 'ADR.md',
+    'docs/evidence/README.md': 'EVIDENCE_README.md',
+}
+STACK_SPECIFIC = {'.gitignore', '.editorconfig'}
+
+
+def missing_templates(root):
+    """Return required generated files that have no template under assets/templates."""
+    missing = []
+    for path in GENERATED_REQUIRED + BROWNFIELD_REQUIRED:
+        if path in STACK_SPECIFIC:
+            continue
+        name = TEMPLATE_NAMES.get(path, Path(path).name)
+        if not (root / 'assets' / 'templates' / name).is_file():
+            missing.append(f'{path} (expected assets/templates/{name})')
+    return missing
+
+
+def slugify(heading):
+    """GitHub-style heading anchor: lowercase, punctuation dropped, spaces to hyphens."""
+    heading = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', heading)
+    heading = re.sub(r'[`*_~]', '', heading).strip().lower()
+    return re.sub(r'[^\w\- ]', '', heading).replace(' ', '-')
+
+
+def heading_anchors(text):
+    """Return the set of anchors the headings of a Markdown document produce."""
+    text = re.sub(r'```.*?```', '', text, flags=re.S)
+    seen, anchors = {}, set()
+    for match in re.finditer(r'^#{1,6}\s+(.+?)\s*#*\s*$', text, re.M):
+        slug = slugify(match[1])
+        count = seen.get(slug, 0)
+        seen[slug] = count + 1
+        anchors.add(slug if count == 0 else f'{slug}-{count}')
+    return anchors
+
+
+CASE_KEYS = ('id', 'title', 'mode', 'minTier', 'prompt', 'expect', 'failIf')
+
+
+def check_eval_cases(root):
+    """Validate references/eval-cases.json and that docs/COMPATIBILITY.md has a row for every case."""
+    path = root / 'references' / 'eval-cases.json'
+    if not path.is_file():
+        return [f'Missing {path.relative_to(root)}']
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError as exc:
+        return [f'eval-cases.json is not valid JSON: {exc}']
+    errors, seen = [], set()
+    tiers = data.get('tiers') if isinstance(data, dict) else None
+    cases = data.get('cases') if isinstance(data, dict) else None
+    if not isinstance(tiers, list) or not isinstance(cases, list) or not cases:
+        return ['eval-cases.json needs a tiers list and a non-empty cases list']
+    for case in cases:
+        cid = case.get('id') if isinstance(case, dict) else None
+        if not isinstance(cid, str) or not re.fullmatch(r'E\d{2}', cid):
+            errors.append(f'eval case has an invalid id: {cid!r}')
+            continue
+        if cid in seen:
+            errors.append(f'eval case {cid} is duplicated')
+        seen.add(cid)
+        for key in CASE_KEYS:
+            if key not in case:
+                errors.append(f'eval case {cid} is missing {key}')
+        if case.get('minTier') not in tiers:
+            errors.append(f'eval case {cid} has an unknown minTier {case.get("minTier")!r}')
+        for key in ('expect', 'failIf'):
+            value = case.get(key)
+            if not (isinstance(value, list) and value and all(isinstance(v, str) and v.strip() for v in value)):
+                errors.append(f'eval case {cid}: {key} must be a non-empty list of strings')
+    matrix = root / 'docs' / 'COMPATIBILITY.md'
+    listed = set(re.findall(r'^\| (E\d{2}) \|', matrix.read_text(encoding='utf-8'), re.M)) if matrix.is_file() else set()
+    errors += [f'docs/COMPATIBILITY.md has no row for eval case {cid}' for cid in sorted(seen - listed)]
+    errors += [f'docs/COMPATIBILITY.md lists unknown eval case {cid}' for cid in sorted(listed - seen)]
+    return errors
+
+
+def _unquote(value):
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in '"\'':
+        return value[1:-1]
+    return value
+
+
+def parse_frontmatter(text):
+    """Parse the small YAML subset Agent Skills use: scalar keys plus a one-level metadata map."""
+    if not text.startswith('---\n'):
+        return None, ['SKILL.md must start with a --- front matter block']
+    end = text.find('\n---\n', 4)
+    if end == -1:
+        return None, ['SKILL.md front matter is not closed with ---']
+    data, errors, current = {}, [], None
+    for line in text[4:end].splitlines():
+        if not line.strip():
+            continue
+        if line.startswith((' ', '\t')):
+            if current != 'metadata':
+                errors.append(f'Unexpected indented line in front matter: {line.strip()}')
+                continue
+            key, sep, value = line.strip().partition(':')
+            if not sep:
+                errors.append(f'Invalid metadata line: {line.strip()}')
+                continue
+            data['metadata'][key.strip()] = _unquote(value)
+            continue
+        key, sep, value = line.partition(':')
+        key = key.strip()
+        if not sep or not key:
+            errors.append(f'Invalid front matter line: {line}')
+            current = None
+            continue
+        if key in data:
+            errors.append(f'Duplicate front matter key: {key}')
+        data[key] = {} if key == 'metadata' and not value.strip() else _unquote(value)
+        current = key
+    return data, errors
+
+
+def check_frontmatter(text):
+    """Validate against the Agent Skills specification limits."""
+    data, errors = parse_frontmatter(text)
+    if data is None:
+        return None, errors
+    for key in data:
+        if key not in FRONTMATTER_KEYS:
+            errors.append(f'Unknown front matter key: {key}')
+    name, description = data.get('name', ''), data.get('description', '')
+    if not name:
+        errors.append('Missing name')
+    elif len(name) > 64 or not NAME_RE.fullmatch(name):
+        errors.append('name must be 1-64 lowercase letters, digits and single hyphens')
+    elif name != SKILL_NAME:
+        errors.append(f'name must be {SKILL_NAME}')
+    if not isinstance(description, str) or not description.strip():
+        errors.append('Missing description')
+    elif len(description) > 1024:
+        errors.append(f'description is {len(description)} characters; the limit is 1024')
+    compat = data.get('compatibility')
+    if compat is not None and not (isinstance(compat, str) and 1 <= len(compat) <= 500):
+        errors.append('compatibility must be 1-500 characters')
+    meta = data.get('metadata')
+    if meta is not None and (not isinstance(meta, dict) or not all(isinstance(v, str) for v in meta.values())):
+        errors.append('metadata must be a map of string values')
+    return data, errors
+
+
+def release_versions(root):
+    """Return (latest dated CHANGELOG version, README version), either may be None."""
+    changelog = (root / 'CHANGELOG.md').read_text(encoding='utf-8') if (root / 'CHANGELOG.md').is_file() else ''
+    readme = (root / 'README.md').read_text(encoding='utf-8') if (root / 'README.md').is_file() else ''
+    changed = re.search(r'^## (\d+\.\d+\.\d+) - \d{4}-\d{2}-\d{2}', changelog, re.M)
+    shown = re.search(r'\*\*Version:\*\*\s*(\d+\.\d+\.\d+)', readme)
+    return (changed[1] if changed else None), (shown[1] if shown else None)
+
 
 def main():
     errors = [f'Missing/empty: {name}' for name in REQUIRED
               if not (ROOT / name).is_file() or not (ROOT / name).stat().st_size]
+    errors += [f'No template for required generated file: {m}' for m in missing_templates(ROOT)]
+    errors += check_eval_cases(ROOT)
     skill = ROOT / 'SKILL.md'
     if skill.is_file():
-        if not re.match(r'\A---\nname: project-architect\ndescription: [^\n]+\n---\n', skill.read_text(encoding='utf-8')):
-            errors.append('Invalid planning skill front matter')
+        data, problems = check_frontmatter(skill.read_text(encoding='utf-8'))
+        errors += [f'SKILL.md: {p}' for p in problems]
+        if data:
+            changelog_version, readme_version = release_versions(ROOT)
+            version = data.get('metadata', {}).get('version')
+            for label, other in (('CHANGELOG', changelog_version), ('README', readme_version)):
+                if version and other and version != other:
+                    errors.append(f'SKILL.md metadata.version {version} differs from {label} version {other}')
+        if ROOT.name != SKILL_NAME:
+            print(f'WARNING: directory is named {ROOT.name!r}; the specification expects it to match the skill name {SKILL_NAME!r}.',
+                  file=sys.stderr)
     example = ROOT / 'assets/templates/TASKS.example.json'
     if example.is_file():
         try:
             errors.extend(check_plan(json.loads(example.read_text(encoding='utf-8')), baseline=True))
         except (ValueError, OSError) as exc:
             errors.append(f'Invalid sample plan: {exc}')
+    anchor_cache = {}
     for path in ROOT.rglob('*.md'):
         if '.git' in path.parts or any(part.startswith('.') for part in path.relative_to(ROOT).parts[:-1]):
             continue
@@ -46,13 +231,19 @@ def main():
         for target in re.findall(r'\]\(([^\s)]+)\)', content):
             if '://' in target or target.startswith(('#', 'mailto:')) or '{{' in target:
                 continue
-            relative = target.split('#', 1)[0]
-            if relative and not (path.parent / relative).exists():
+            relative, _, fragment = target.partition('#')
+            destination = path if not relative else path.parent / relative
+            if not destination.exists():
                 errors.append(f'{path.relative_to(ROOT)}: missing link {target}')
+            elif fragment and destination.is_file() and destination.suffix == '.md':
+                if destination not in anchor_cache:
+                    anchor_cache[destination] = heading_anchors(destination.read_text(encoding='utf-8'))
+                if fragment.lower() not in anchor_cache[destination]:
+                    errors.append(f'{path.relative_to(ROOT)}: missing anchor {target}')
     if errors:
         print('\n'.join(f'ERROR: {e}' for e in errors))
         return 1
-    print('PASS: skill manifest, required distribution files, example backlog and relative Markdown links.')
+    print('PASS: skill manifest, required distribution files, template coverage, evaluation cases, example backlog, relative Markdown links and anchors.')
     return 0
 
 

@@ -7,7 +7,7 @@ For greenfield generation, create a new project-named folder. For existing proje
 | README.md | Problem, confirmed scope, status (pre-development), architecture summary, environment prerequisites, actual setup/check commands, docs map, first task and limitations |
 | AGENTS.md | Short enforceable repo policies, product constraints, sources of truth, one-task rule, Git and evidence gates |
 | SKILL.md | Project-specific task execution skill with YAML name/description |
-| .agents/skills/<slug>-task/SKILL.md | Identical task skill, discoverable in compatible agents |
+| .agents/skills/<slug>-task/SKILL.md | Identical task skill, discoverable in compatible agents. Use the skill directory of the owner's client if it differs and pass it to the checker with `--skill-dir`; record the choice in docs/DECISIONS.md |
 | CONTRIBUTING.md | Contributor setup, task lifecycle, review and verification |
 | CHANGELOG.md | Unreleased baseline notes; no fictitious release |
 | .gitignore, .editorconfig | Stack-specific ignore rules and editing defaults; no secrets committed |
@@ -37,7 +37,7 @@ For greenfield generation, create a new project-named folder. For existing proje
 | CI config | Stack/host-specific commands, not claims that CI ran; defer explicitly if provider undecided |
 | Source/config/tests/fixtures | Minimal runnable skeleton if feasible, synthetic sample data, initial checks. Keep product tasks unimplemented. |
 
-Use templates as starting points, not generic final docs. Replace tokens (`{{PROJECT_NAME}}`, `{{PROJECT_SLUG}}`, `{{TASK_PREFIX}}`, etc.) in live docs and adapt actual commands. Intentional placeholders in templates/examples are allowed. In final repository, every reference must point to an existing file or clearly describe a planned output. Include at least one concrete example of task-record quality, labeled illustrative and not real evidence. Add project-specific guides as needed (e.g., compiler POC, API, migrations, UI, deployment, domain constraints). Do not copy irrelevant ResumeForge material.
+Use templates as starting points, not generic final docs. Replace tokens (`{{PROJECT_NAME}}`, `{{PROJECT_SLUG}}`, `{{TASK_PREFIX}}`, etc.) in live docs and adapt actual commands. Intentional placeholders in templates/examples are allowed. In final repository, every reference must point to an existing file or clearly describe a planned output. Include at least one concrete example of task-record quality, labeled illustrative and not real evidence. Add project-specific guides as needed (e.g., compiler POC, API, migrations, UI, deployment, domain constraints). Do not carry over material from any other project or example.
 
 ## Delivery and verification
 

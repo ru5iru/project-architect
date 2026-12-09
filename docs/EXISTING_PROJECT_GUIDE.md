@@ -4,7 +4,7 @@ Project Architect supports brownfield adoption, feature planning, engineering au
 
 ## 1. Identify the target and choose a goal
 
-Open the existing repository in the agent and check its working-tree state. No need to move files, create a fresh repo or reinitialize Git. Specify the target path/module if ambiguous. Select the goal from the [README prompts](../README.md#existing-project-scenarios): adoption, feature planning, audit, modernization, or revision of an existing plan. The agent should infer the mode from your goal; no special command-line flag is required to select a skill mode.
+Open the existing repository in the agent and check its working-tree state. No need to move files, create a fresh repo or reinitialize Git. Specify the target path/module if ambiguous. Select the goal from the [prompt library](PROMPTS.md#existing-project-scenarios): adoption, feature planning, audit, modernization, or revision of an existing plan. The agent should infer the mode from your goal; no special command-line flag is required to select a skill mode.
 
 ## 2. Inspect and refine, without edits
 
@@ -12,19 +12,7 @@ Ask the agent to read applicable repository instructions, manifests/lockfiles, d
 
 ## 3. Approve a plan, then approve the adoption diff separately
 
-Expect a gap/impact analysis and a granular task plan with acceptance criteria, dependencies and risk gates. For feature planning, audit and modernization, a report may be sufficient. If you want documentation added to the repository, first review exact proposed file changes, merge strategy, tracker handling and accepted integration branch. Then use this prompt:
-
-```text
-$project-architect
-I approve the documentation and planning changes you proposed for this
-existing repository. Apply only those changes on a short-lived branch
-from the agreed accepted base. Preserve product code and behavior, Git
-history, existing user changes, tests, CI, tracker IDs and evidence.
-Do not install dependencies or run unsafe commands. Run the safe checks
-we agreed on and compare with the recorded baseline. Prepare a local
-Conventional Commit; local task/plan commits are authorized. Do not push,
-open a PR or merge. Stop and show the diff and evidence for review.
-```
+Expect a gap/impact analysis and a granular task plan with acceptance criteria, dependencies and risk gates. For feature planning, audit and modernization, a report may be sufficient. If you want documentation added to the repository, first review exact proposed file changes, merge strategy, tracker handling and accepted integration branch. Then use [scenario 12](PROMPTS.md#12-apply-approved-adoption-changes) from the prompt library, which authorizes only the approved documentation and planning changes on a short-lived branch and stops for review.
 
 If the proposal is not approved or conflicts with existing instructions or dirty changes, stop before editing. No automatic overwrites of AGENTS.md, README, SKILL.md, tracker, CI or tests. If another tracker is already canonical, preserve it; approve any adapter or migration explicitly. Do not treat absence of Project Architect files as a software defect.
 

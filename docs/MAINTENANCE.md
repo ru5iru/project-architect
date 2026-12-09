@@ -9,7 +9,7 @@ Use a short-lived branch from current `master` (`fix/validator-invalid-plan`, `d
 ## Release checklist
 
 1. Retain the [MIT License](../LICENSE) and copyright notice in the distribution; review changed code, templates and examples for secrets, unsafe instructions and third-party notices.
-2. Run `python scripts/test_checker.py`, `python scripts/check_skill.py` and `git diff --check`; record the environment and actual results in [VERIFICATION.md](../VERIFICATION.md) and the engineering record.
+2. Run `python scripts/test_checker.py`, `python scripts/test_check_skill.py`, `python scripts/check_skill.py`, `python scripts/check_repository.py examples/golden --baseline` and `git diff --check`; record the environment and actual results in [VERIFICATION.md](../VERIFICATION.md) and the engineering record.
 3. Execute representative manual agent evaluation scenarios from [evaluation](../references/evaluation.md). Record agent/version, prompts, observed outputs and failures. If not run, say so.
 4. Keep README, the dated CHANGELOG section and installation examples consistent with the selected version. Use SemVer for subsequent changes: breaking contract changes major, backward-compatible additions minor, fixes patch.
 5. Commit only the intended release files and verify the exact commit. After owner authorization, create an annotated tag on that commit and build a source ZIP from tracked files. For version 1.0.0:

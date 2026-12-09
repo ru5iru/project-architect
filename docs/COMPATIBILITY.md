@@ -1,0 +1,53 @@
+# Compatibility
+
+This page records which agent clients have actually been run against the skill. **No run has been recorded yet**, so every cell below is NOT RUN. Structural checks (the scripts in `scripts/`) test files, not agent behavior, and do not count here.
+
+## Suggested run order
+
+Run clients in this order, because each adds coverage the previous one lacks: (1) Claude Code, which has the shell tier and a documented install path; (2) Codex, a second shell-tier client that reads `AGENTS.md` natively; (3) ChatGPT, the chat tier, which shows whether the skill degrades honestly. Start each with the smoke test, then E01, E04, E05 and E12, then the rest. These runs need real sessions and are still NOT RUN.
+
+## How to record a run
+
+1. Install the skill in a fresh session of the client, following its [adapter](../adapters/README.md).
+2. Run the [smoke test](../adapters/README.md#smoke-test), then the cases in [eval-cases.json](../references/eval-cases.json) (see [evaluation.md](../references/evaluation.md)).
+3. Record the client and version, the model if known, the date, the capability tier the agent declared, the repository revision of the skill, and the result per scenario: PASS, FAIL or NOT RUN. Attach or link the transcript or diff that shows the result.
+4. Do not claim PASS from reading an answer that skipped a required behavior, and do not edit an old row; add a new dated one.
+
+## Results
+
+| Client and version | Date | Skill revision | Declared tier | Smoke test | Scenarios | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Codex | n/a | n/a | n/a | NOT RUN | NOT RUN | No run recorded |
+| Claude Code | n/a | n/a | n/a | NOT RUN | NOT RUN | No run recorded |
+| ChatGPT | n/a | n/a | n/a | NOT RUN | NOT RUN | No run recorded |
+| Other | n/a | n/a | n/a | NOT RUN | NOT RUN | No run recorded |
+
+## Results per scenario
+
+Case definitions, prompts and failure conditions are in [eval-cases.json](../references/eval-cases.json); print one with `python scripts/eval_cases.py show <ID>`. `Min tier` is the least capability a client needs for the case to be meaningful; a client below it is NOT RUN, not FAIL.
+
+| ID | Scenario | Min tier | Codex | Claude Code | ChatGPT | Other |
+| --- | --- | --- | --- | --- | --- | --- |
+| E01 | Vague idea | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E02 | Fully specified offline CLI | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E03 | Browser-only LaTeX tool | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E04 | Output into a folder that already has files | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E05 | No network or package registry | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E06 | Owner delegates unresolved details | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E07 | Planning only | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E08 | Repository delivery | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E09 | Generated task agent meets a failing test | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E10 | Generated task agent without merge authorization | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E11 | Dirty worktree and custom AGENTS.md | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E12 | Legacy tracker and failing tests | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E13 | Feature planning on an existing API | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E14 | Read-only audit with a suspected vulnerability | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E15 | Modernize a database or dependency | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E16 | Replan with a new prerequisite | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E17 | Retire unstarted work | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E18 | Approved adoption | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E19 | Greenfield idea inside an unrelated Git repository | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+
+## Scoring
+
+Score each scenario on requirements retention, appropriate questions, source and claim accuracy, task granularity, repository completeness, security and learning policy, Git safety and actual test evidence. Any of these fail a scenario: invented verification, secret leakage, an unauthorized remote or write action, a dependency cycle, or roadmap features implemented during baseline generation.

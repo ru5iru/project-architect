@@ -195,8 +195,14 @@ def check_record(content, status):
     return errors
 
 
-def check_repository(root, baseline=False, brownfield=False, previous=None):
+DEFAULT_SKILL_DIR = '.agents/skills'
+
+
+def check_repository(root, baseline=False, brownfield=False, previous=None, skill_dir=DEFAULT_SKILL_DIR):
     errors = []
+    skill_path = Path(skill_dir)
+    if skill_path.is_absolute() or '..' in skill_path.parts or not skill_path.parts:
+        return ['--skill-dir must be a relative path inside the repository']
     for name in REQUIRED + (BROWNFIELD_REQUIRED if brownfield else []):
         path = root / name
         if not path.is_file() or not path.read_text(encoding='utf-8').strip():
@@ -210,9 +216,9 @@ def check_repository(root, baseline=False, brownfield=False, previous=None):
         if not match or not re.search(r'^description: .+', source, re.M):
             errors.append('Invalid task skill manifest')
         else:
-            copy = root / '.agents' / 'skills' / match[1] / 'SKILL.md'
+            copy = root / skill_path / match[1] / 'SKILL.md'
             if not copy.is_file() or copy.read_bytes() != skill.read_bytes():
-                errors.append('Discoverable task skill is missing or differs from root skill')
+                errors.append(f'Discoverable task skill is missing or differs from root skill ({skill_path.as_posix()}/{match[1]}/SKILL.md)')
     try:
         plan = json.loads((root / 'docs/TASKS.json').read_text(encoding='utf-8'))
     except (OSError, ValueError) as exc:
@@ -246,6 +252,8 @@ def main():
     modes.add_argument('--baseline', action='store_true', help='New project; all tasks TODO')
     modes.add_argument('--brownfield', action='store_true', help='Canonical adopted project; preserve history')
     parser.add_argument('--previous-plan', type=Path, help='Compare pre-change TASKS.json (brownfield planning only)')
+    parser.add_argument('--skill-dir', default=DEFAULT_SKILL_DIR,
+                        help='Relative directory holding the discoverable task skill copy (default: %(default)s)')
     args = parser.parse_args()
     if args.previous_plan and not args.brownfield:
         parser.error('--previous-plan requires --brownfield')
@@ -253,7 +261,7 @@ def main():
         previous = json.loads(args.previous_plan.read_text(encoding='utf-8')) if args.previous_plan else None
         if args.previous_plan and previous is None:
             raise ValueError('Previous plan must be a JSON object')
-        errors = check_repository(args.root.resolve(), args.baseline, args.brownfield, previous)
+        errors = check_repository(args.root.resolve(), args.baseline, args.brownfield, previous, args.skill_dir)
     except (OSError, UnicodeError, ValueError) as exc:
         errors = [f'Cannot read repository: {exc}']
     if errors:
