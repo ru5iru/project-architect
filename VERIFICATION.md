@@ -1,5 +1,13 @@
 # Verification — Project Architect 1.1.0
 
+## 1.1.0 release preparation
+
+Observed 2026-12-12 on Linux 6.18 with Python 3.11.18 and 3.13.18, in a cloud sandbox, for the commit `cb92e53` (branch `release/v1.1.0`).
+
+- All three test files, `check_skill.py` and the golden check: PASS on Python 3.11.18 (35, 22 and 6 tests).
+- Source ZIP via `git -c core.autocrlf=false archive` of `cb92e53`: LICENSE and dotfiles present, no `.git`. From the extracted contents the three test files (35, 22, 6 tests), `check_skill.py` and the golden check passed (Python 3.13.18).
+- Not run: hosted CI on the release commit, the tag, any GitHub Release, every agent client and all 22 evaluation cases. The earlier plan to wait for one real client result before releasing was waived by the owner.
+
 ## 1.1.0 changes: vertical slices and living documents (branch `improve/vertical-slices-and-living-docs`)
 
 Observed 2026-12-12 on Linux 6.18, Python 3.11.18 and 3.13.18, in a cloud sandbox.
