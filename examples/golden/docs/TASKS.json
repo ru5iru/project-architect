@@ -53,7 +53,9 @@
         "Run the parser unit tests for the sample, empty and malformed inputs"
       ],
       "gate": null,
-      "status": "TODO"
+      "status": "TODO",
+      "surface": "internal",
+      "wiredBy": "CLC-003"
     },
     {
       "id": "CLC-003",
@@ -65,6 +67,7 @@
         "CLC-002"
       ],
       "requirements": [
+        "FR-001",
         "FR-002"
       ],
       "deliverable": "Rule checks, a reporter printing line-numbered violations, and a non-zero exit code on violations",
@@ -76,7 +79,8 @@
         "Run the CLI on a clean and a violating fixture and compare output and exit codes"
       ],
       "gate": null,
-      "status": "TODO"
+      "status": "TODO",
+      "surface": "CLI: changelog-check FILE prints line-numbered violations and sets the exit code"
     },
     {
       "id": "CLC-004",

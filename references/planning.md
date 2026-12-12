@@ -13,16 +13,26 @@
 
 Use a JSON object with `project`, `taskPrefix`, `requirements` (array of `{id, description, release}`), `tasks` (array). See `assets/templates/TASKS.example.json`. The JSON is canonical for IDs, task content and state. Render a matching Markdown roadmap including ID, title, phase, release, dependencies, deliverable, acceptance, verification, requirement IDs and gate. Do not maintain conflicting status in Markdown; refer to JSON.
 
-Task fields: `id`, `phase`, `title`, `release` (`MVP`/`LATER`), `kind` (`setup`, `spike`, `feature`, `test`, `docs`, `security`, `release`, `maintenance`), `dependsOn` (array), `requirements` (array), `deliverable`, `acceptance` (array of observable criteria), `verification` (array of concrete commands or manual evidence steps), `gate` (null or explicit owner/technical stop-go criterion), `status` (`TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`). Task IDs are stable, ordered, and never renumbered after development starts. Use a unique project prefix (uppercase 2–8 letters), three or more digits.
+Task fields: `id`, `phase`, `title`, `release` (`MVP`/`LATER`), `kind` (`setup`, `spike`, `feature`, `test`, `docs`, `security`, `release`, `maintenance`), `dependsOn` (array), `requirements` (array), `deliverable`, `acceptance` (array of observable criteria), `verification` (array of concrete commands or manual evidence steps), `gate` (null or explicit owner/technical stop-go criterion), `status` (`TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`), `surface` (where a user or caller can exercise the result: a route, command or endpoint, or `internal`) and, for an `internal` feature task, `wiredBy` (the later task that makes it reachable). A new project's `feature` tasks must declare `surface`. Task IDs are stable, ordered, and never renumbered after development starts. Use a unique project prefix (uppercase 2–8 letters), three or more digits.
 
 A task is small enough when the agent can explain a single outcome, inspect a bounded set of files, test it independently of unrelated features, and produce an atomic reviewable commit. Use contract-first splits and testable vertical slices, not tiny mechanical steps that cannot produce evidence. If an investigation is needed, make it an evidence-producing spike with explicit pass/fail/next decision, not a vague “research X”.
 
 Example too large: “Build editor, autosave, import and export.” Better: define schema; implement create/update operations; implement validation; create editor form; add autosave debounce and error behavior; add import validation; add export; verify recovery. Adjust dependency order based on actual contracts. Test cases can accompany each change rather than being separate tickets unless they independently establish a useful test foundation.
 
+## Vertical slices, not only modules
+
+A module with passing unit tests is not a working feature. In a real build of this kind, 159 planned tasks were marked done with every check green, and an audit then found the compiler not wired in, autosave not connected to the forms and an offline status hard-coded to `true`. Plan so that cannot happen:
+
+- **Walking skeleton first.** By the end of phase 1, one thin path runs through every layer a user touches (input to storage to output), even if rough. Later tasks widen it.
+- **Every MVP requirement has a task whose acceptance is observable at a real entry point** (a route, command or endpoint). Give that task a user-facing `surface`. The checker rejects an MVP requirement covered only by `internal` tasks.
+- **A task that adds a module names its caller.** Mark it `internal` and set `wiredBy` to the task that connects it, or fold the wiring into the same task. Do not leave an "app layer" that no task owns.
+- **Stand-ins stay honest.** A stub, fixture or constant that replaces real behavior must be labeled, must never be shown to a user as the real thing (a status, an export, a button), and must name the task that removes it.
+- **End each phase by using the product.** Add a task per phase that walks the specification's scenarios on the built artifact and records what was observed.
+
 Suggested sequence (adapt, do not blindly reproduce):
 - Phase 0: reproducible bootstrap, critical feasibility and licensing gates.
 - Phase 1: architecture foundation, quality tooling and contracts.
-- Phase 2+: domain core, persistence, input, end-to-end feature slices, integrations, UX.
+- Phase 2+: widen the first slice: domain core, persistence, input, integrations, UX. Each phase ends with a user-level walk-through.
 - Cross-cutting security, test, accessibility, documentation alongside affected tasks.
 - Release: compatibility, performance, operational readiness, backup/rollback, distribution.
 - Later: optional enhancements only when relevant; explicit release markers.

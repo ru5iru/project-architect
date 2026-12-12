@@ -14,6 +14,8 @@ REQUIRED = ['README.md', 'AGENTS.md', 'SKILL.md', 'CONTRIBUTING.md', 'CHANGELOG.
             'docs/evidence/STARTER_VERIFICATION.md', 'docs/evidence/README.md'] + [f'docs/{d}.md' for d in DOCS]
 BROWNFIELD_REQUIRED = [f'docs/{name}.md' for name in (
     'CURRENT_STATE', 'REPOSITORY_ANALYSIS', 'GAP_ANALYSIS', 'BASELINE_VERIFICATION')]
+# Sections a record must also have when its task declares a `surface` (the vertical-slice schema).
+SURFACE_HEADINGS = ['Exercised through', 'Stand-ins introduced', 'Documents affected']
 HEADINGS = ['Objective and scope', 'Implementation', 'Best practices followed',
             'Decisions and alternatives', 'Design patterns and principles',
             'Errors and vulnerabilities', 'Verification', 'Transferable learning',
@@ -31,6 +33,10 @@ def string_list(value, required=False):
 
 def check_plan(plan, baseline=False, brownfield=False):
     errors = []
+    if isinstance(plan, list):
+        return ['Plan is an array, which is a legacy tracker shape. Keep it and add an adapter or a scoped '
+                'backlog instead of converting it (see references/brownfield-contract.md, "Backlog and historical state"); '
+                'this checker validates an object with project, taskPrefix, requirements and tasks']
     if not isinstance(plan, dict):
         return ['Plan must be an object']
     prefix = plan.get('taskPrefix')
@@ -51,7 +57,8 @@ def check_plan(plan, baseline=False, brownfield=False):
         if 'retiredReason' in req and (not brownfield or not nonempty(req['retiredReason'])):
             errors.append(f'{rid}: invalid retirement reason')
         reqs[rid] = req
-    seen, covered = {}, set()
+    seen, covered, reachable = {}, set(), set()
+    uses_surface = any(isinstance(t, dict) and 'surface' in t for t in tasks)
     active = 0
     last_number = -1
     numbers = set()
@@ -82,6 +89,16 @@ def check_plan(plan, baseline=False, brownfield=False):
         statuses = ('TODO', 'IN_PROGRESS', 'BLOCKED', 'DONE') + (('SUPERSEDED',) if brownfield else ())
         if status not in statuses:
             errors.append(f'{tid}: invalid status')
+        surface, wired_by = task.get('surface'), task.get('wiredBy')
+        if 'surface' in task and not nonempty(surface):
+            errors.append(f'{tid}: surface must be "internal" or the entry point a user or caller uses')
+        elif baseline and task.get('kind') == 'feature' and 'surface' not in task:
+            errors.append(f'{tid}: feature task needs a surface (the entry point where it can be exercised, or "internal")')
+        internal = nonempty(surface) and surface.strip().lower() == 'internal'
+        if internal and task.get('kind') == 'feature' and not nonempty(wired_by):
+            errors.append(f'{tid}: internal feature task needs wiredBy (the task that makes it reachable)')
+        if 'wiredBy' in task and (not internal or not nonempty(wired_by)):
+            errors.append(f'{tid}: wiredBy applies only to internal tasks and must name a task ID')
         if status == 'SUPERSEDED' and not nonempty(task.get('supersededReason')):
             errors.append(f'{tid}: missing supersession reason')
         if 'supersededReason' in task and status != 'SUPERSEDED':
@@ -121,12 +138,24 @@ def check_plan(plan, baseline=False, brownfield=False):
                     errors.append(f'{tid}: live task maps to retired requirement {rid}')
                 elif release == 'MVP' and status != 'SUPERSEDED':
                     covered.add(rid)
+                    if nonempty(surface) and not internal:
+                        reachable.add(rid)
         seen[tid] = task
+    for tid, task in seen.items():
+        target = task.get('wiredBy')
+        if nonempty(target):
+            other = seen.get(target)
+            if other is None or target == tid:
+                errors.append(f'{tid}: wiredBy {target} is not another task in the plan')
+            elif other.get('status') == 'SUPERSEDED' or (nonempty(other.get('surface')) and other['surface'].strip().lower() == 'internal') or 'surface' not in other:
+                errors.append(f'{tid}: wiredBy {target} must be a live task with a user-facing surface')
     if active > 1:
         errors.append('More than one active/blocked task')
     for rid, req in reqs.items():
         if req['release'] == 'MVP' and 'retiredReason' not in req and rid not in covered:
             errors.append(f'Uncovered MVP requirement {rid}')
+        elif uses_surface and req['release'] == 'MVP' and 'retiredReason' not in req and rid not in reachable:
+            errors.append(f'MVP requirement {rid} has no task reachable through a real entry point (give one a user-facing surface)')
     return errors
 
 
@@ -173,9 +202,10 @@ def check_revision(previous, proposed):
     return errors
 
 
-def check_record(content, status):
+def check_record(content, status, task=None):
     errors = []
-    for heading in HEADINGS:
+    headings = HEADINGS + (SURFACE_HEADINGS if isinstance(task, dict) and 'surface' in task else [])
+    for heading in headings:
         if not re.search(r'^## ' + re.escape(heading) + r'\s*$', content, re.M):
             errors.append(f'Missing heading: {heading}')
     if status == 'DONE':
@@ -183,9 +213,10 @@ def check_record(content, status):
             errors.append('Unresolved record placeholders')
         if not re.search(r'^Local acceptance: PASS\s*$', content, re.M):
             errors.append('DONE requires local PASS')
-        if not re.search(r'^Integration gate: (PENDING|ACCEPTED)\s*$', content, re.M):
-            errors.append('Missing integration gate')
-        for heading in HEADINGS:
+        gate = re.search(r'^Integration gate:(.*)$', content, re.M)
+        if gate and gate[1].strip() not in ('PENDING', 'ACCEPTED'):
+            errors.append('Invalid integration gate (omit the line; the pull request and merge commit are the evidence)')
+        for heading in headings:
             pattern = r'^## ' + re.escape(heading) + r'[ \t]*\n(.*?)(?=^## |\Z)'
             section = re.search(pattern, content, re.M | re.S)
             if section and not section[1].strip():
@@ -241,7 +272,7 @@ def check_repository(root, baseline=False, brownfield=False, previous=None, skil
             if not record.is_file():
                 errors.append(f'Missing record {tid}')
             else:
-                errors += [f'{tid}: {e}' for e in check_record(record.read_text(encoding='utf-8'), task['status'])]
+                errors += [f'{tid}: {e}' for e in check_record(record.read_text(encoding='utf-8'), task['status'], task)]
     return errors
 
 
