@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Require vertical slices in new plans: tasks declare a `surface` (a real entry point or `internal`) and internal feature tasks name a `wiredBy` task; every MVP requirement needs a task reachable through a real entry point. Records of such tasks add "Exercised through", "Stand-ins introduced" and "Documents affected". Older plans still validate. Motivated by the audit of a real 239-task project; see `docs/changes/vertical-slices-and-living-docs.md`.
+- Stop recording `Integration gate` in new task records (the merged pull request is the evidence); old records still pass. Add owner-approved task batches.
+- Add `scripts/check_doc_freshness.py`, which warns when design documents have not changed across many completed tasks, and a clearer message for array-shaped legacy plans.
+- Add evaluation cases E20 to E22 (unwired module, stand-in shown as real, walking skeleton).
 - Make the skill agent-neutral: declare three capability tiers (chat, files, shell), add optional `license`, `compatibility` and `metadata.version` front matter, and restructure `SKILL.md` into numbered steps with explicit gates. All existing rules are kept.
 - Add `adapters/` with install, invocation and capability notes for Codex, Claude Code, ChatGPT and any other agent, and a smoke test. No client has been run; see `docs/COMPATIBILITY.md`.
 - Add `--skill-dir` to `check_repository.py` so a generated project can keep its task skill copy in any client's skill directory (default unchanged).
