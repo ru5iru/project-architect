@@ -8,14 +8,14 @@ For one project, from its root:
 
 ```bash
 mkdir -p .claude/skills
-git clone --branch v1.0.0 https://github.com/ru5iru/project-architect.git .claude/skills/project-architect
+git clone --branch v1.1.0 https://github.com/ru5iru/project-architect.git .claude/skills/project-architect
 ```
 
 For all your projects:
 
 ```bash
 mkdir -p "$HOME/.claude/skills"
-git clone --branch v1.0.0 https://github.com/ru5iru/project-architect.git "$HOME/.claude/skills/project-architect"
+git clone --branch v1.1.0 https://github.com/ru5iru/project-architect.git "$HOME/.claude/skills/project-architect"
 ```
 
 The tag must exist on the remote. To install without a remote, copy the whole extracted directory to the same location.

@@ -1,6 +1,6 @@
-# Verification — Project Architect 1.0.0
+# Verification — Project Architect 1.1.0
 
-## Unreleased changes: branch `improve/vertical-slices-and-living-docs`
+## 1.1.0 changes: vertical slices and living documents (branch `improve/vertical-slices-and-living-docs`)
 
 Observed 2026-12-12 on Linux 6.18, Python 3.11.18 and 3.13.18, in a cloud sandbox.
 
@@ -12,7 +12,7 @@ Observed 2026-12-12 on Linux 6.18, Python 3.11.18 and 3.13.18, in a cloud sandbo
 - Against a real project (ResumeForge, full history, 196 task records): `check_doc_freshness.py` flagged seven design documents never updated since the baseline. `check_repository.py` still rejects its array-shaped plan, now with the legacy-tracker message.
 - NOT RUN: hosted CI for this branch, every agent client, and all 22 evaluation cases. The new surface rule was not replayed against ResumeForge's original plan, and ResumeForge itself was read, not built or run.
 
-## Earlier unreleased changes: branch `improve/agent-neutral-skill`
+## 1.1.0 changes: agent-neutral skill (branch `improve/agent-neutral-skill`)
 
 Observed 2026-12-10 on Linux 6.18 with Python 3.13.18, in a cloud sandbox. These describe the working tree after the branch's commits, not the 1.0.0 release.
 

@@ -2,7 +2,7 @@
 
 An agent-neutral Agent Skill that turns rough software ideas and existing repositories into well-planned, agent-ready projects, with collaborative discovery, disciplined one-task-at-a-time development and a learning record for every engineering task.
 
-**Version:** 1.0.0 · **License:** [MIT](LICENSE) · **Status:** [checks pass locally; no agent client has been tested](VERIFICATION.md)
+**Version:** 1.1.0 · **License:** [MIT](LICENSE) · **Status:** [checks pass locally; no agent client has been tested](VERIFICATION.md)
 
 ## What it does
 

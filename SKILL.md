@@ -4,7 +4,7 @@ description: Refine a software project idea through focused questions, feasibili
 license: MIT
 compatibility: Any agent that can read this directory and follow SKILL.md. A chat-only agent produces plans and file contents as text; writing a repository needs file tools; verification, Git and archives need a shell, Git and optionally Python 3.11+. Web access is optional.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Project Architect
