@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.1.0 - 2026-12-12
+
 - Require vertical slices in new plans: tasks declare a `surface` (a real entry point or `internal`) and internal feature tasks name a `wiredBy` task; every MVP requirement needs a task reachable through a real entry point. Records of such tasks add "Exercised through", "Stand-ins introduced" and "Documents affected". Older plans still validate. Motivated by the audit of a real 239-task project; see `docs/changes/vertical-slices-and-living-docs.md`.
 - Stop recording `Integration gate` in new task records (the merged pull request is the evidence); old records still pass. Add owner-approved task batches.
 - Add `scripts/check_doc_freshness.py`, which warns when design documents have not changed across many completed tasks, and a clearer message for array-shaped legacy plans.
