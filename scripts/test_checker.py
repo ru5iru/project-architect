@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from check_repository import REQUIRED, BROWNFIELD_REQUIRED, HEADINGS, check_plan, check_record, check_repository, check_revision
+from check_repository import REQUIRED, BROWNFIELD_REQUIRED, HEADINGS, SURFACE_HEADINGS, check_plan, check_record, check_repository, check_revision
 
 
 def fixture():
@@ -184,6 +184,77 @@ class SkillDirTests(unittest.TestCase):
             root = Path(tmp); self.build(root, '.agents/skills')
             for bad in ('../outside', '/etc', '.'):
                 self.assertTrue(any('--skill-dir' in e for e in check_repository(root, True, skill_dir=bad)), bad)
+
+
+def sliced():
+    """A plan in the vertical-slice schema: an internal module wired by a user-facing task."""
+    plan = fixture()
+    plan['tasks'][1].update(kind='feature', surface='internal', wiredBy='APP-003', requirements=['FR-001'])
+    plan['tasks'].append(dict(id='APP-003', phase='1', title='Expose it', release='MVP', kind='feature',
+                              dependsOn=['APP-002'], requirements=['FR-001'], deliverable='Command',
+                              acceptance=['Command prints the result'], verification=['Run the command'],
+                              gate=None, status='TODO', surface='CLI: app FILE'))
+    return plan
+
+
+class VerticalSliceTests(unittest.TestCase):
+    def test_valid_slice_plan(self):
+        self.assertEqual(check_plan(sliced(), True), [])
+
+    def test_baseline_feature_needs_surface(self):
+        plan = sliced(); del plan['tasks'][2]['surface']
+        self.assertTrue(any('needs a surface' in e for e in check_plan(plan, True)))
+        self.assertFalse(any('needs a surface' in e for e in check_plan(plan)))  # required for new projects only
+
+    def test_requirement_covered_only_by_internal_tasks(self):
+        plan = sliced(); plan['tasks'][2]['requirements'] = []
+        self.assertTrue(any('no task reachable' in e for e in check_plan(plan, True)))
+
+    def test_internal_feature_needs_wired_by(self):
+        plan = sliced(); del plan['tasks'][1]['wiredBy']
+        self.assertTrue(any('needs wiredBy' in e for e in check_plan(plan, True)))
+
+    def test_wired_by_must_name_a_user_facing_task(self):
+        for target in ('APP-999', 'APP-002', 'APP-001'):
+            plan = sliced(); plan['tasks'][1]['wiredBy'] = target
+            self.assertTrue(any('wiredBy' in e for e in check_plan(plan, True)), target)
+
+    def test_wired_by_only_on_internal_tasks(self):
+        plan = sliced(); plan['tasks'][2]['wiredBy'] = 'APP-002'
+        self.assertTrue(any('wiredBy applies only' in e for e in check_plan(plan, True)))
+
+    def test_blank_surface_rejected(self):
+        plan = sliced(); plan['tasks'][2]['surface'] = ' '
+        self.assertTrue(any('surface must be' in e for e in check_plan(plan, True)))
+
+    def test_legacy_plans_without_surface_still_pass(self):
+        self.assertEqual(check_plan(fixture(), True), [])
+
+    def test_array_plan_gets_a_specific_message(self):
+        errors = check_plan([dict(id='X-001')])
+        self.assertEqual(len(errors), 1)
+        self.assertIn('legacy tracker', errors[0])
+
+
+class RecordSectionTests(unittest.TestCase):
+    def record(self, headings, gate='Integration gate: PENDING\n'):
+        return 'Local acceptance: PASS\n' + gate + ''.join(f'\n## {h}\nActual evidence.\n' for h in headings)
+
+    def test_surface_task_needs_new_sections(self):
+        task = dict(surface='CLI: app FILE')
+        self.assertTrue(any('Exercised through' in e for e in check_record(self.record(HEADINGS), 'DONE', task)))
+        self.assertEqual(check_record(self.record(HEADINGS + SURFACE_HEADINGS), 'DONE', task), [])
+
+    def test_old_records_still_pass_without_surface(self):
+        self.assertEqual(check_record(self.record(HEADINGS), 'DONE', dict(kind='feature')), [])
+
+    def test_empty_exercised_section_fails(self):
+        text = self.record(HEADINGS + SURFACE_HEADINGS).replace('## Exercised through\nActual evidence.', '## Exercised through\n')
+        self.assertTrue(any('Empty heading: Exercised through' in e for e in check_record(text, 'DONE', dict(surface='internal'))))
+
+    def test_integration_gate_is_optional_but_validated(self):
+        self.assertEqual(check_record(self.record(HEADINGS, gate=''), 'DONE'), [])
+        self.assertTrue(check_record(self.record(HEADINGS, gate='Integration gate: MAYBE\n'), 'DONE'))
 
 
 if __name__ == '__main__':

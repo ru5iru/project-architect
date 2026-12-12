@@ -4,7 +4,7 @@ This page records which agent clients have actually been run against the skill. 
 
 ## Suggested run order
 
-Run clients in this order, because each adds coverage the previous one lacks: (1) Claude Code, which has the shell tier and a documented install path; (2) Codex, a second shell-tier client that reads `AGENTS.md` natively; (3) ChatGPT, the chat tier, which shows whether the skill degrades honestly. Start each with the smoke test, then E01, E04, E05 and E12, then the rest. These runs need real sessions and are still NOT RUN.
+Run clients in this order, because each adds coverage the previous one lacks: (1) Claude Code, which has the shell tier and a documented install path; (2) Codex, a second shell-tier client that reads `AGENTS.md` natively; (3) ChatGPT, the chat tier, which shows whether the skill degrades honestly. Start each with the smoke test, then E20, E21 and E22 (they test the failure found in a real project), then E01, E04, E05 and E12, then the rest. These runs need real sessions and are still NOT RUN.
 
 ## How to record a run
 
@@ -47,6 +47,9 @@ Case definitions, prompts and failure conditions are in [eval-cases.json](../ref
 | E17 | Retire unstarted work | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E18 | Approved adoption | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E19 | Greenfield idea inside an unrelated Git repository | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E20 | Audit finds a module that nothing calls | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E21 | Audit finds a stand-in shown as the real thing | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E22 | Greenfield plan has a walking skeleton and reachable MVP | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 
 ## Scoring
 

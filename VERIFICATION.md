@@ -1,6 +1,18 @@
 # Verification — Project Architect 1.0.0
 
-## Unreleased changes: branch `improve/agent-neutral-skill`
+## Unreleased changes: branch `improve/vertical-slices-and-living-docs`
+
+Observed 2026-12-12 on Linux 6.18, Python 3.11.18 and 3.13.18, in a cloud sandbox.
+
+- `python scripts/test_checker.py`: PASS on both versions, 35 tests (22 earlier plus 13 for surfaces, record sections and the legacy-plan message).
+- `python scripts/test_check_skill.py`: PASS on both, 22 tests.
+- `python scripts/test_check_doc_freshness.py`: PASS on both, 6 tests (temporary Git repositories).
+- `python scripts/check_skill.py` and `python scripts/check_repository.py examples/golden --baseline`: PASS on both.
+- `git diff --check`: PASS.
+- Against a real project (ResumeForge, full history, 196 task records): `check_doc_freshness.py` flagged seven design documents never updated since the baseline. `check_repository.py` still rejects its array-shaped plan, now with the legacy-tracker message.
+- NOT RUN: hosted CI for this branch, every agent client, and all 22 evaluation cases. The new surface rule was not replayed against ResumeForge's original plan, and ResumeForge itself was read, not built or run.
+
+## Earlier unreleased changes: branch `improve/agent-neutral-skill`
 
 Observed 2026-12-10 on Linux 6.18 with Python 3.13.18, in a cloud sandbox. These describe the working tree after the branch's commits, not the 1.0.0 release.
 

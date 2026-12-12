@@ -48,7 +48,7 @@ Four things must agree, and each pair is enforced by a check:
 | `SKILL.md` front matter follows the Agent Skills specification | `scripts/check_skill.py` (front matter) |
 | Templates, checker and a complete sample project agree | CI runs `check_repository.py examples/golden --baseline` |
 
-The scripts use only the Python standard library and check structure, not whether a design is good. `scripts/test_checker.py` and `scripts/test_check_skill.py` test the checkers themselves.
+The scripts use only the Python standard library and check structure, not whether a design is good. `scripts/test_checker.py`, `scripts/test_check_skill.py` and `scripts/test_check_doc_freshness.py` test the scripts themselves. `scripts/check_doc_freshness.py` is separate because it reads Git history: it warns when design documents have not changed across many completed tasks.
 
 ## Design rules
 

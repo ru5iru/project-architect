@@ -2,13 +2,17 @@
 
 ## Unreleased
 
+- Require vertical slices in new plans: tasks declare a `surface` (a real entry point or `internal`) and internal feature tasks name a `wiredBy` task; every MVP requirement needs a task reachable through a real entry point. Records of such tasks add "Exercised through", "Stand-ins introduced" and "Documents affected". Older plans still validate. Motivated by the audit of a real 239-task project; see `docs/changes/vertical-slices-and-living-docs.md`.
+- Stop recording `Integration gate` in new task records (the merged pull request is the evidence); old records still pass. Add owner-approved task batches.
+- Add `scripts/check_doc_freshness.py`, which warns when design documents have not changed across many completed tasks, and a clearer message for array-shaped legacy plans.
+- Add evaluation cases E20 to E22 (unwired module, stand-in shown as real, walking skeleton).
 - Make the skill agent-neutral: declare three capability tiers (chat, files, shell), add optional `license`, `compatibility` and `metadata.version` front matter, and restructure `SKILL.md` into numbered steps with explicit gates. All existing rules are kept.
 - Add `adapters/` with install, invocation and capability notes for Codex, Claude Code, ChatGPT and any other agent, and a smoke test. No client has been run; see `docs/COMPATIBILITY.md`.
 - Add `--skill-dir` to `check_repository.py` so a generated project can keep its task skill copy in any client's skill directory (default unchanged).
 - Add 20 templates so every file the checker requires has one, an illustrative task-record example and `examples/golden`, a complete sample generated repository validated in CI.
 - Validate `SKILL.md` front matter against the Agent Skills specification, template coverage, Markdown heading anchors and the evaluation cases in `check_skill.py`; add `test_check_skill.py` (22 tests) and two `--skill-dir` tests.
 - Move all prompts into `docs/PROMPTS.md` with client-neutral opening lines, cut the README from 529 to about 113 lines, and add `docs/ARCHITECTURE.md` and `docs/TROUBLESHOOTING.md`.
-- Define the 19 evaluation scenarios as machine-readable cases (`references/eval-cases.json`, `scripts/eval_cases.py`) with a per-scenario results matrix, all NOT RUN.
+- Define the 22 evaluation scenarios as machine-readable cases (`references/eval-cases.json`, `scripts/eval_cases.py`) with a per-scenario results matrix, all NOT RUN.
 - Fix CI to run on pushes to `master`, test Python 3.11 and 3.13 and raise the minimum Python for the optional checkers from 3.9 to 3.11 (3.9 and 3.10 are end-of-life), remove a stray reference to an unrelated example project, and add a rule to treat fetched and repository content as data.
 
 ## 1.0.0 - 2026-12-09
