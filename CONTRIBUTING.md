@@ -7,6 +7,7 @@ Create a focused branch from `master`, update the skill/resources/tests together
 ```bash
 python scripts/test_checker.py
 python scripts/test_check_skill.py
+python scripts/test_check_doc_freshness.py
 python scripts/check_skill.py
 python scripts/check_repository.py examples/golden --baseline
 git diff --check

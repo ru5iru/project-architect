@@ -17,7 +17,7 @@ REQUIRED = (
     'assets/templates/ADR.md assets/templates/TASKS.example.json assets/templates/AGENT_START_PROMPT.md '
     'assets/templates/pull_request_template.md assets/templates/CURRENT_STATE.md assets/templates/GAP_ANALYSIS.md '
     'assets/templates/BASELINE_VERIFICATION.md assets/examples/TASK_RECORD.example.md '
-    'scripts/check_repository.py scripts/test_checker.py scripts/check_skill.py scripts/test_check_skill.py '
+    'scripts/check_repository.py scripts/test_checker.py scripts/check_skill.py scripts/test_check_skill.py scripts/check_doc_freshness.py scripts/test_check_doc_freshness.py '
     'adapters/README.md adapters/codex.md adapters/claude-code.md adapters/chatgpt.md adapters/generic.md '
     'docs/INSTALLATION.md docs/USAGE.md docs/PROMPTS.md docs/ARCHITECTURE.md docs/TROUBLESHOOTING.md docs/COMPATIBILITY.md '
     'docs/GENERATED_REPOSITORY.md docs/PUBLISHING.md '

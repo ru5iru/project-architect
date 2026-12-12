@@ -12,6 +12,7 @@ git remote -v
 git log -5 --oneline
 python scripts/test_checker.py
 python scripts/test_check_skill.py
+python scripts/test_check_doc_freshness.py
 python scripts/check_skill.py
 python scripts/check_repository.py examples/golden --baseline
 git diff --check

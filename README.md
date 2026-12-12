@@ -100,11 +100,12 @@ Python 3.11 or newer; no dependencies. From the repository root:
 ```bash
 python scripts/test_checker.py
 python scripts/test_check_skill.py
+python scripts/test_check_doc_freshness.py
 python scripts/check_skill.py
 python scripts/check_repository.py examples/golden --baseline
 ```
 
-For a project the skill generated, run `python scripts/check_repository.py /path/to/project --baseline` (new projects, all tasks TODO) or `--brownfield` (adopted projects; see the [existing project guide](docs/EXISTING_PROJECT_GUIDE.md)). Add `--skill-dir <dir>` when the task skill copy lives outside `.agents/skills`.
+For a project the skill generated, run `python scripts/check_repository.py /path/to/project --baseline` (new projects, all tasks TODO) or `--brownfield` (adopted projects; see the [existing project guide](docs/EXISTING_PROJECT_GUIDE.md)). Add `--skill-dir <dir>` when the task skill copy lives outside `.agents/skills`. To see whether a long-running project's design documents have fallen behind its tasks, run `python scripts/check_doc_freshness.py /path/to/project` (needs full Git history; a warning is a prompt to review, not a failure).
 
 Structural checks do not prove architecture quality, security, CI results, owner acceptance or agent compliance.
 
