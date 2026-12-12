@@ -16,6 +16,17 @@ The skill's own text caused part of this: tasks were split by module, acceptance
 - **Legacy plans.** An array-shaped plan now gets a message naming the legacy tracker shape and pointing to the existing-project contract.
 - **Evaluation.** Cases E20 to E22 test an unwired module, a stand-in shown as real, and a greenfield plan with a walking skeleton.
 
+## Replay on a real plan
+
+I converted ResumeForge's original 159-task plan to the new schema and ran the checker on it (my mapping of tasks to its 12 requirements, and my reading of which 43 tasks a user touches; the plan had neither). Results:
+
+- **The coverage rule would not have caught the failure.** The plan already had user-facing tasks for 11 of 12 requirements. The twelfth, privacy, reported as uncovered only because my mapping left out the deletion controls its spec names. Every compiler and viewer module had an obvious `wiredBy` target (the compile-controls task), so the edges are satisfied on paper.
+- **The rule did add noise.** 19 internal tasks (schemas, design tokens, routing, regression matrix, CSP and privacy audits) had no wiring task. The fix is in the planning guide: foundations are `setup`, not `feature`.
+- **The record rule is what would have caught it.** Of the 43 user-facing tasks, 26 of 30 in phases 1 to 5 list an app-level file (`src/app/` or `routes.tsx`) in their record, against 0 of 13 in phases 6 to 8 (PDF viewer, compile controls, source editor, downloads, validation panel, restore dialog, storage settings, offline indicator). Those 13 components were built and tested but never mounted. This is a proxy: it reads the record's changed-file list, not behavior.
+- **"End-to-end" tasks passed without proving it.** RF-115 and RF-144 combined module-level integration tests with a browser test of the editor route and IndexedDB. The planning guide and policy now say that calling modules is not a walk-through.
+
+So the strongest controls are "Exercised through" and a real phase-end walk-through. The checker enforces only that the sections exist. A reviewer still has to read them, and E20 to E22 are the real test of whether an agent behaves differently.
+
 ## Alternatives rejected
 
 - **A `lite` profile for small projects.** The evidence (a heavy baseline in one project that ran to 195 tasks anyway) does not show harm. Revisit if a small project reports the overhead.

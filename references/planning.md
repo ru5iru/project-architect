@@ -27,7 +27,8 @@ A module with passing unit tests is not a working feature. In a real build of th
 - **Every MVP requirement has a task whose acceptance is observable at a real entry point** (a route, command or endpoint). Give that task a user-facing `surface`. The checker rejects an MVP requirement covered only by `internal` tasks.
 - **A task that adds a module names its caller.** Mark it `internal` and set `wiredBy` to the task that connects it, or fold the wiring into the same task. Do not leave an "app layer" that no task owns.
 - **Stand-ins stay honest.** A stub, fixture or constant that replaces real behavior must be labeled, must never be shown to a user as the real thing (a status, an export, a button), and must name the task that removes it.
-- **End each phase by using the product.** Add a task per phase that walks the specification's scenarios on the built artifact and records what was observed.
+- **Reserve `feature` for behavior.** Foundations that deliver no behavior alone (design tokens, schemas, routing, tooling) are `setup` tasks, so `wiredBy` stays meaningful.
+- **End each phase by using the product.** Add a task per phase that walks the specification's scenarios on the built application through its real entry point (browser, command or API) and records what was observed. Calling modules from a test, however many modules it chains, is an integration test, not a walk-through. In the real build above, tasks named "end-to-end" passed on module-level tests while 13 user-facing components from phases 6 to 8 were never mounted in the app.
 
 Suggested sequence (adapt, do not blindly reproduce):
 - Phase 0: reproducible bootstrap, critical feasibility and licensing gates.
