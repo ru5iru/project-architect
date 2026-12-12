@@ -8,14 +8,14 @@ User-wide, in a POSIX shell (macOS, Linux, Git Bash), pinned to a release tag:
 
 ```bash
 mkdir -p "$HOME/.agents/skills"
-git clone --branch v1.0.0 https://github.com/ru5iru/project-architect.git "$HOME/.agents/skills/project-architect"
+git clone --branch v1.1.0 https://github.com/ru5iru/project-architect.git "$HOME/.agents/skills/project-architect"
 ```
 
 For one workspace, from its root:
 
 ```bash
 mkdir -p .agents/skills
-git clone --branch v1.0.0 https://github.com/ru5iru/project-architect.git .agents/skills/project-architect
+git clone --branch v1.1.0 https://github.com/ru5iru/project-architect.git .agents/skills/project-architect
 ```
 
 PowerShell, user-wide:
@@ -23,7 +23,7 @@ PowerShell, user-wide:
 ```powershell
 $target = Join-Path $HOME '.agents/skills/project-architect'
 New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
-git clone --branch v1.0.0 https://github.com/ru5iru/project-architect.git $target
+git clone --branch v1.1.0 https://github.com/ru5iru/project-architect.git $target
 ```
 
 The tag must exist on the remote. Authenticate with your normal credential manager or `gh auth login`; never put tokens in URLs. To install without a remote, copy the whole extracted directory into the same location, keeping `LICENSE`.

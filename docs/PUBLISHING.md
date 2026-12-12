@@ -29,7 +29,7 @@ Follow the [maintenance checklist](MAINTENANCE.md) to synchronize the version, c
 Publish a release branch, merge a PR, publish a tag and create a GitHub Release only within the owner's authorization. To publish the selected tag:
 
 ```bash
-git push origin refs/tags/v1.0.0
+git push origin refs/tags/v1.1.0
 ```
 
 A local tag must be published before remote tag-based installation works. For a separately authorized GitHub Release, select the existing tag, use the matching CHANGELOG section for notes, attach the verified ZIP, and disclose unrun agent evaluations. Do not claim hosted CI or independent approval from local test results. Share the [installation guide](INSTALLATION.md) with users.

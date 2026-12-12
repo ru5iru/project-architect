@@ -10,7 +10,7 @@ Find the symptom, then the fix. If nothing matches, run the [smoke test](../adap
 | The skill runs but links or references are missing | Only `SKILL.md` was copied | Install the whole directory, including `references/`, `assets/` and `scripts/` |
 | The agent only sees part of the references | Partial upload or a size limit | Re-attach the complete ZIP, or paste the references the current step needs |
 | `git clone` is denied | Wrong remote URL or no access | Check the URL and your account; authenticate with your credential manager or `gh auth login`. Do not put tokens in URLs |
-| `git clone --branch v1.0.0` fails | The tag is not on the remote | List tags with `git ls-remote --tags <url>` or clone the default branch and check out a reviewed commit |
+| `git clone --branch v1.1.0` fails | The tag is not on the remote | List tags with `git ls-remote --tags <url>` or clone the default branch and check out a reviewed commit |
 
 ## Behavior in a session
 
