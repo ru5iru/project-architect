@@ -168,7 +168,7 @@ class GoldenExampleTests(unittest.TestCase):
 class RoleSkillTests(unittest.TestCase):
     def test_repository_role_skills_are_valid(self):
         self.assertEqual(check_role_skills(ROOT), [])
-        self.assertEqual(len(list((ROOT / 'skills').glob('*/SKILL.md'))), 5)
+        self.assertEqual(len(list((ROOT / 'skills').glob('*/SKILL.md'))), 7)
 
     def test_name_must_match_folder_and_use_prefix(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -176,7 +176,8 @@ class RoleSkillTests(unittest.TestCase):
             (folder / 'SKILL.md').write_text('---\nname: pa-y\ndescription: Role.\n---\nBody\n', encoding='utf-8')
             self.assertTrue(any('name must be pa-x' in e for e in check_role_skills(root)))
             (folder / 'SKILL.md').write_text('---\nname: pa-x\ndescription: Role.\n---\nBody\n', encoding='utf-8')
-            self.assertEqual(check_role_skills(root), [])
+            self.assertEqual([e for e in check_role_skills(root) if 'is missing' not in e], [])
+            self.assertTrue(any('pa-qa/SKILL.md is missing' in e for e in check_role_skills(root)))
             other = root / 'skills' / 'builder'; other.mkdir()
             (other / 'SKILL.md').write_text('---\nname: builder\ndescription: Role.\n---\nBody\n', encoding='utf-8')
             self.assertTrue(any('start with pa-' in e for e in check_role_skills(root)))

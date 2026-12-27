@@ -10,7 +10,7 @@ A small command-line tool that checks the heading structure of a Markdown change
 README.md, docs/PROJECT_SPECIFICATION.md, docs/ARCHITECTURE.md, docs/DECISIONS.md, the task in docs/TASKS.json and its predecessors' records. Read the code you will change. If sources contradict each other, stop and resolve it before editing.
 
 ## Rules
-1. One task per invocation, unless the owner approves a batch of consecutive tasks from one phase (each keeps its own record, commit and checks; the batch stops at the first failure). Take the first eligible TODO task whose prerequisites are accepted on the integration branch, or resume the active one. Do not parallelize or start the next task on your own.
+1. One task per invocation, unless the owner approves a batch of consecutive tasks from one phase (each keeps its own record, commit and checks; the batch stops at the first failure). Take the first eligible TODO task whose prerequisites are accepted on the integration branch, or resume the active one. Do not start the next task on your own. Tasks run in parallel only when the plan sets `maxActive` above 1, the lead assigns them, and their `touches` do not overlap.
 2. Check `git status` and the branch first. Keep the owner's changes. Work on a short-lived `task/<id>-<slug>` branch, never on the integration branch.
 3. Copy docs/templates/TASK_RECORD.md to docs/evidence/<ID>.md, set the task IN_PROGRESS, make the smallest coherent change, and test it, including failure paths.
 4. Before DONE, use the result through its real entry point (the task's `surface`) and record the input and what you observed. A check you did not run is NOT RUN, never PASS.
@@ -21,6 +21,14 @@ README.md, docs/PROJECT_SPECIFICATION.md, docs/ARCHITECTURE.md, docs/DECISIONS.m
 
 ## Git
 Conventional Commits with a `Task: <ID>` trailer. Stage explicit paths and review the diff. Commit locally only when authorized. No push, PR, merge, tag, force-push or history rewrite without approval. Roll back accepted work with a reviewed revert.
+
+## Team
+Roles the owner may call: Business Analyst, Product Manager, Architect, UI/UX Designer, Developer, QA/Tester, DevOps/Security. Each speaks only when called, asks one question at a time with a recommendation and alternatives, and records decisions in docs/DECISIONS.md.
+
+External skills by role (a role uses one only if it is available, and says so if it is not):
+None named.
+
+Diagram format: not yet chosen. Ask the owner before drawing if it is not chosen.
 
 ## Commands and conventions
 `python tools/check_repository.py .` checks the plan and records. `python -m unittest discover -s tests` runs the tests once they exist (CLC-001 creates them). Test the parser on small strings and the CLI on hand-written fixture files under `tests/fixtures/`, including empty, missing, invalid-encoding and out-of-order cases. Gate: CLC-002 depends on the parser decision in docs/adr/0001-plain-python-standard-library.md.

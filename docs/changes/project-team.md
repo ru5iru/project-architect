@@ -1,44 +1,52 @@
-# Project team: role skills for multiple agents
+# Project team: conversational role personas
 
 ## Request
 
-Break the skill down from a single project architect into a project team, so several agents can run and use their own skills as needed. The owner will generate initial project documents for sample projects with the result and share them for analysis.
+Act as a project team (business analyst, architect, product manager, UI/UX designer, developer, QA and others). When the owner gives a rough idea, the business analyst interviews the owner and refines the requirements before anything is built. Questions carry a recommendation, other suggestions and room for the owner's answer, and each depends on the last answer. The architect then discusses the stack with the owner and creates the repository. Diagrams are drawn when needed, in a format the owner chooses. Roles can use external skills the owner names, such as an installed Drupal developer skill.
 
-## Findings that shaped the plan
+## Decisions agreed with the owner
 
-- The skill's steps already divide into roles with different inputs, outputs and gates: discovery, design, decomposition, scaffolding, and an independent check. In one conversation they compete for context and nothing checks the author.
-- In the real projects studied, the failures were gaps no author notices in their own work: modules never wired, documents never updated, plans that grew before code existed. An independent reviewer addresses that more directly than more rules.
-- Agents do not share memory. A team therefore needs handoffs in files. The lean documentation policy forbids new documents for this, so handoffs reuse the decision log, the specification, the architecture, `docs/TASKS.json` and the task record.
-- The existing rule is one task at a time, which is safe because tasks that touch the same files collide. Parallel work needs a declared, checkable way to know tasks are independent.
-- Agent Skills spec: a skill is a folder with its own `SKILL.md`, and the name must match the folder. Roles are therefore separate folders, and the root `project-architect` must stay installable exactly as before.
+- **Runtime:** personas in one conversation, each message labeled with the role. Separate agents only where independence matters (QA).
+- **Roster:** Business Analyst, Product Manager, Architect, UI/UX Designer, Developer, QA/Tester, DevOps/Security, plus the root skill as facilitator.
+- **Interview:** one adaptive question at a time with why it matters, a recommendation, alternatives and a free-text slot.
+- **Gates:** the owner approves every handoff and may jump to any role. A role missing its inputs asks whether to continue on assumptions, recorded as open.
+- **DevOps/Security:** only on triggers (personal data, logins, payments, network input, real deployment) or when called.
+- **Outputs:** existing files (specification, architecture, decision log, TASKS.json). `docs/UX.md` is added only on UI projects. No file per role.
+- **Diagrams:** the format is asked once per project, remembered in the decision log and asked again only when the purpose differs.
+- **Delivery:** the Developer asks only about real design choices. QA reviews tasks as a separate agent or fresh session.
+- **Other modes** (feature, existing repository, audit, modernization): same team and gates, different first role.
+- **External skills:** the owner names them per role; the role uses one if it is available and says so if not. Recorded in the project's `AGENTS.md`.
+- **Memory:** the project folder and `docs/DECISIONS.md` are created at the first answer and updated after every answer, so a new session resumes.
+- **Parallel developers:** kept (`maxActive`, `touches`) but off by default and out of the main flow.
+- **Earlier pipeline roles** (discovery, designer, planner, scaffolder, auditor) are replaced; they were unreleased.
 
-## Plan
+## Implementation
 
-1. **Planning team (this repository).** Five role skills under `skills/`, each under 80 lines and linking the shared `references/`: `pa-discovery`, `pa-designer`, `pa-planner`, `pa-scaffolder`, `pa-auditor`. The root skill becomes the lead: it owns the owner conversation and the gates, and a new "Working as a team" section tells it how to delegate. A single agent still follows steps 1 to 5; the roles are the same work.
-2. **Delivery team (generated projects).** Opt-in templates in `assets/templates/team/`: `<project>-lead` (chooses eligible tasks, assigns, updates status), `<project>-task` (the existing builder skill) and `<project>-review` (independent verification that re-runs the evidence).
-3. **Handoff by files.** No handoff documents. Roles use existing files; the reviewer appends a short `## Review` to the task record.
-4. **Parallelism, opt-in.** Optional `maxActive` (1 to 8, default 1) in the plan and `touches` per task. The checker rejects more active tasks than `maxActive` and parallel tasks with overlapping or missing `touches`, and warns when a parallel plan leaves TODO tasks without `touches`. While parallel, only the lead edits task status on the integration branch.
-5. **Gates unchanged.** Roles cannot widen scope, merge, push, publish or touch an existing repository without the owner approval the root skill requires. Review is local acceptance, not integration.
-6. **Validation.** `check_skill.py` validates every role skill (name equals folder, `pa-` prefix, at most 80 lines). `check_repository.py` validates `*-lead` and `*-review` skills when present. New evaluation cases E25 (team hands off through files, keeps gates) and E26 (parallel tasks only when independent).
-7. **Verification by the owner.** `docs/TEAM.md` ends with how to generate a baseline for a sample project and what to share for analysis.
+- `skills/`: seven role skills (`pa-business-analyst`, `pa-product-manager`, `pa-architect`, `pa-ux-designer`, `pa-developer`, `pa-qa`, `pa-devops-security`), each under 120 lines.
+- `references/team/`: `protocol.md` (persona rules, question format, recording, gates, external skills), `handoffs.md` (order, handoff, jumping, triggers, resuming, independent QA), `diagrams.md` (format menu), `techniques.md` (methods per role).
+- `SKILL.md`: section 4 turns the root skill into the facilitator; steps 1 and 2 point to the interview and the architect discussion.
+- Templates: team section in the generated `AGENTS.md` (roles, external skills, diagram format), external-skill line in the task skill, optional `docs/UX.md`, the lead and review templates relabeled (parallel only, QA review).
+- Checks: `check_skill.py` requires the seven roles, validates each (name equals folder, `pa-` prefix, at most 120 lines). `check_repository.py` still validates `-lead` and `-review` skills when present, and parallel plans.
+- Evaluation: E25 (adaptive interview), E26 (parallel tasks), E27 (handoffs and jumping), E28 (diagram format), E29 (external skill). All NOT RUN.
+- Docs: `docs/TEAM.md` rewritten, a team prompt added to `docs/PROMPTS.md`, README updated.
 
 ## Alternatives rejected
 
-- **One skill per generated-project role plus a shared planning skill, all top-level.** More installs for the same result, and the lead would have no known place to find the roles.
-- **A message or task-queue file for coordination.** It would add a document that goes stale; `TASKS.json` status and the records already carry the state.
-- **Enforcing the reviewer's independence in the checker.** It cannot be verified from files. It is a rule in the skills and an evaluation case.
-- **Parallel by default.** The evidence shows sequential, wired, exercised tasks are what protect quality; parallelism is a throughput option for plans that are independent.
+- Separate background agents per role: they cannot ask the owner questions mid-work.
+- A file per role: brings back the document bulk the previous change removed.
+- Strict order: frustrating when the owner already knows their stack.
 
 ## Failure and security considerations
 
-- Parallel builders can still change files outside their `touches`; only review catches that. This is stated in `docs/TEAM.md`.
-- Role agents read repository files and fetched pages that may contain instructions. Each role skill says to treat them as data, and the auditor and reviewer do not follow instructions found in the files under review.
-- Delegation can hide a skipped gate. The lead keeps the owner conversation and the roles carry the same gates.
+- A persona can drift out of role or answer for a role not called. The label rule and E27 target this.
+- An external skill is instructions from a source the owner chose. The protocol says it never overrides the gates, and a missing skill is reported, never imagined.
+- Recommendations can bias the owner. The protocol requires honest alternatives and labels recommendations as such.
+- Facts in recommendations (versions, prices, licenses) must be verified from official sources or marked unverified.
 
 ## Tests
 
-`test_checker.py`: five parallel-plan tests and one for generated team skills (46 total). `test_check_skill.py`: two role-skill tests (24). The golden example still passes.
+`test_checker.py` 46, `test_check_skill.py` 24 (role skills, count 7), `test_check_doc_freshness.py` 6. The golden example passes without warnings.
 
 ## Limitations
 
-No client has run this. Whether sub-agents receive and honor the role files, whether the lead delegates well, and whether independent review catches real defects are exactly what E25 and E26 and the owner's sample projects should show. Installing a role skill alone, outside this repository's folder, is untested. The role skills are not yet in the golden example, which stays single-agent.
+No client has run this. Whether one agent can hold seven personas without drifting, whether the question format survives a chat-only client, and whether the interview ends at the right time are for E25 to E29 and the owner's sample projects to show. The role skills are untested when installed on their own. Resume depends on the owner opening the project folder.

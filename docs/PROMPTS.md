@@ -42,6 +42,7 @@ Repository generation needs file tools; verification, Git artifacts and archives
 | [14. Audit an existing project](#14-audit-an-existing-project) | Identify evidence-backed risks without editing |
 | [15. Plan modernization](#15-plan-modernization) | Plan refactoring, upgrades and migrations |
 | [16. Revise an existing roadmap](#16-revise-an-existing-roadmap) | Change the plan while preserving IDs and accepted work |
+| [17. Work with the project team](#17-work-with-the-project-team) | Talk to a business analyst, architect and other roles instead of one planner |
 
 ## New-project scenarios
 
@@ -427,3 +428,23 @@ approach for approval. Do not write files or implement changes yet.
 ```
 
 **Expected:** reviewable decision/backlog diff. For canonical brownfield plans, compare the approved revision with the pre-change JSON using the optional previous-plan checker. Apply only approved changes; preserve records and integration state.
+
+## Team scenarios
+
+### 17. Work with the project team
+
+Use this when you want to be interviewed and to discuss choices with specialist roles. See [Working as a team](TEAM.md).
+
+```text
+Use the project-architect skill.
+
+I want to build <rough idea>.
+
+Act as the project team. Start with the business analyst and interview me
+one question at a time, each with your recommendation, alternatives and room
+for my own answer. Record my answers in the project folder as we go. Ask me
+before choosing a stack or a diagram format. External skills: developer, use
+<skill name> if it is installed.
+```
+
+To continue later: `Use the project-architect skill and resume this project.` To call a role directly: `Architect, let's choose the stack now.`

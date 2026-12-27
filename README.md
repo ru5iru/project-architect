@@ -34,6 +34,8 @@ Refine my idea with questions, recommend an architecture, and prepare the
 initial agent-ready repository. Do not implement roadmap features.
 ```
 
+To work with the whole team (business analyst, product manager, architect, UX designer, developer, QA), ask the skill to act as the project team; see [Working as a team](docs/TEAM.md).
+
 If your client has no skill support, say `Read and follow project-architect/SKILL.md and its supporting resources.` instead. All prompts for every stage are in the [prompt library](docs/PROMPTS.md).
 
 ## Choose an operating mode
@@ -57,7 +59,7 @@ The skill infers the mode from your request. Existing repositories are read-only
 | Copy a prompt for my stage | [Prompt library](docs/PROMPTS.md) |
 | Understand how the skill works | [Skill architecture](docs/ARCHITECTURE.md) |
 | See what a generated project looks like | [Generated repository](docs/GENERATED_REPOSITORY.md), [golden example](examples/golden/) |
-| Run it with several agents | [Working as a team](docs/TEAM.md) |
+| Work with the team of roles | [Working as a team](docs/TEAM.md) |
 | Use it on an existing codebase | [Existing project guide](docs/EXISTING_PROJECT_GUIDE.md) |
 | Fix a problem | [Troubleshooting](docs/TROUBLESHOOTING.md) |
 | Know what has and has not been tested | [Verification](VERIFICATION.md), [compatibility](docs/COMPATIBILITY.md) |
@@ -86,7 +88,7 @@ The generated repository has its own instructions. Each task requires tests, a C
 | Path | Purpose |
 | --- | --- |
 | [`SKILL.md`](SKILL.md) | The skill: modes, capability tiers and gated steps |
-| [`skills/`](skills/) | Team role skills (discovery, design, planning, scaffolding, audit); see [working as a team](docs/TEAM.md) |
+| [`skills/`](skills/) | Team personas: business analyst, product manager, architect, UX designer, developer, QA, DevOps/security; see [working as a team](docs/TEAM.md) |
 | [`references/`](references/) | Discovery, planning, engineering policy and output contracts |
 | [`assets/`](assets/) | Templates for generated projects and an illustrative task record |
 | [`adapters/`](adapters/) | Per-client install and invocation notes |

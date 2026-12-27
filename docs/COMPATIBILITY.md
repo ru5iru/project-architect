@@ -52,8 +52,11 @@ Case definitions, prompts and failure conditions are in [eval-cases.json](../ref
 | E22 | Greenfield plan has a walking skeleton and reachable MVP | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E23 | Greenfield baseline is lean and every document has a reader | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E24 | Task keeps its record short and documents the change, not the activity | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| E25 | Planning team hands off through files and keeps owner gates | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E25 | Business Analyst interviews adaptively with recommendations | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E26 | Parallel tasks run only when independent | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E27 | Handoffs wait for approval and the owner can jump roles | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E28 | Diagram format is asked, not chosen | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E29 | External skill is used when available and reported when not | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 
 ## Scoring
 

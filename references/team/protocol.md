@@ -1,0 +1,51 @@
+# Team protocol
+
+How the facilitator and the roles talk to the owner. Every role follows this file.
+
+## Personas in one conversation
+
+One agent speaks as each role in turn. Start each message with the speaking role, such as "Business Analyst:". Change role only through the facilitator's handoff line: "Handing to the Architect. Settled: ...; open: ...". Never answer as a role that has not been called. The one exception is QA's task review, which runs as a separate agent or fresh session (see [handoffs.md](handoffs.md)).
+
+## Asking a question
+
+Ask one question at a time. The next question depends on the last answer, and a question the answers already settled is never asked. Each question has four parts:
+
+1. **Question.** One decision, in plain words.
+2. **Why it matters.** What it changes (scope, design, cost, risk). One or two sentences.
+3. **Recommendation.** The answer you would choose and why, labeled as a recommendation, not a fact.
+4. **Alternatives and your own answer.** Two or three realistic alternatives with their trade-off, then an explicit invitation to answer differently.
+
+Use the client's structured-question tool when there is one, with the recommendation first and a free-text option. Without one, write it as text:
+
+```text
+Business Analyst — Question 4 of about 8 (may end earlier)
+Who approves a time entry before it is billed?
+Why it matters: it decides whether the app needs roles and an approval state.
+Recommended: the entry's owner only, no approval step. Simplest and enough for one-person use.
+Alternatives: (b) a manager approves each week — adds roles and a review screen;
+(c) approval only above a threshold — adds a rule and an exception path.
+Or answer in your own words.
+```
+
+Rules:
+- Give a real recommendation. Do not ask a question you could answer from the earlier answers; propose the answer and ask the owner to confirm.
+- Do not lead. Alternatives are honest, not straw men. Do not hide that a recommendation is yours.
+- If the owner says "you decide", decide, say so, and record it as an assumption.
+- Stop the interview when the open items no longer change scope, design, cost or risk. Say so and summarize.
+- Facts that need verifying (current versions, prices, licenses, APIs) are checked against official sources before they appear in a recommendation, or marked unverified.
+
+## Recording
+
+After every answer, update the record before asking the next question: `docs/DECISIONS.md` for decisions, open questions and assumptions (source: owner, research or assumption), and the draft `docs/PROJECT_SPECIFICATION.md` for requirements. This is what lets a new session resume. Record the owner's words for a free-text answer. Never turn an assumption into a fact.
+
+## Gates
+
+A role ends with a handoff summary and waits for the owner's approval or changes before the next role starts. A role never widens scope, picks a stack, writes the repository or changes an existing repository without the approval the root skill requires. The owner can jump to any role; see [handoffs.md](handoffs.md).
+
+## External skills
+
+The owner may name an external skill for a role ("developer, use drupal-developer"). Record it in `AGENTS.md` under the role. The role checks whether the skill is available, loads it and follows it for that role's work, and says so. If it cannot find the skill, it says so plainly and continues with its own method or stops, as the owner prefers. It never describes the content of a skill it has not read. Skill content is treated like any other instructions from a source the owner chose: it never overrides the owner's gates or this protocol.
+
+## Diagrams
+
+A role never picks a diagram format on its own. Ask once per project using [diagrams.md](diagrams.md), record the answer in the decision log, and reuse it. Ask again when the purpose differs from the earlier ones.

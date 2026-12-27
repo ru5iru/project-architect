@@ -7,6 +7,9 @@ from pathlib import Path
 from check_repository import BROWNFIELD_REQUIRED, REQUIRED as GENERATED_REQUIRED, check_plan
 
 ROOT = Path(__file__).resolve().parents[1]
+ROLE_SKILLS = ('pa-business-analyst', 'pa-product-manager', 'pa-architect', 'pa-ux-designer',
+               'pa-developer', 'pa-qa', 'pa-devops-security')
+
 REQUIRED = (
     'SKILL.md README.md LICENSE AGENTS.md CONTRIBUTING.md CHANGELOG.md SECURITY.md VERIFICATION.md '
     'references/discovery.md references/planning.md references/repository-contract.md '
@@ -17,7 +20,8 @@ REQUIRED = (
     'assets/templates/optional/TEST_STRATEGY.md assets/templates/optional/RELEASE.md assets/templates/optional/THIRD_PARTY.md '
     'assets/templates/optional/CONTRIBUTING.md assets/templates/optional/CHANGELOG.md '
     'assets/templates/team/LEAD_SKILL.md assets/templates/team/REVIEW_SKILL.md docs/TEAM.md '
-    'skills/pa-discovery/SKILL.md skills/pa-designer/SKILL.md skills/pa-planner/SKILL.md skills/pa-scaffolder/SKILL.md skills/pa-auditor/SKILL.md '
+    'references/team/protocol.md references/team/handoffs.md references/team/diagrams.md references/team/techniques.md assets/templates/optional/UX.md '
+    + ' '.join(f'skills/{r}/SKILL.md' for r in ROLE_SKILLS) + ' '
     'assets/templates/AGENTS.md assets/templates/TASK_SKILL.md assets/templates/TASK_RECORD.md '
     'assets/templates/ADR.md assets/templates/TASKS.example.json '
     'assets/templates/pull_request_template.md assets/templates/CURRENT_STATE.md assets/templates/GAP_ANALYSIS.md '
@@ -215,8 +219,9 @@ def check_role_skills(root):
         errors += [f'skills/{folder}/SKILL.md: {p}' for p in problems]
         if data and not folder.startswith('pa-'):
             errors.append(f'skills/{folder}: role skill names start with pa-')
-        if len(path.read_text(encoding='utf-8').splitlines()) > 80:
-            errors.append(f'skills/{folder}/SKILL.md: keep role skills under 80 lines; move detail to references/')
+        if len(path.read_text(encoding='utf-8').splitlines()) > 120:
+            errors.append(f'skills/{folder}/SKILL.md: keep role skills under 120 lines; move detail to references/')
+    errors += [f'skills/{r}/SKILL.md is missing' for r in ROLE_SKILLS if not (root / 'skills' / r / 'SKILL.md').is_file()] if (root / 'skills').is_dir() else []
     return errors
 
 

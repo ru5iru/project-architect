@@ -3,7 +3,9 @@ name: {{PROJECT_SLUG}}-lead
 description: Coordinate {{PROJECT_NAME}} delivery. Choose the eligible tasks, hand each to a builder, send finished work to an independent reviewer, update status and report to the owner. Does not implement tasks.
 ---
 
-# Lead
+# Lead (parallel developers only)
+
+Use this skill only when the owner asked for several developers at once. For ordinary work one Developer runs one task at a time and no lead is needed.
 
 You coordinate; builders build and a reviewer verifies. Paths are relative to the repository root. AGENTS.md holds the rules. Read docs/TASKS.json first.
 

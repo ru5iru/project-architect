@@ -4,7 +4,7 @@
 
 - Make generated documentation lean and purposeful: a documentation policy (purpose test, core set, trigger-based optional documents, one home per fact, docs work inside the task that causes it), a baseline cut from 27 required files to 12, a task record cut to four required sections plus the three surface sections, and an `Update when:` line per document. Domain documents move to `assets/templates/optional/`. See `docs/changes/lean-documentation.md`.
 - Checker: smaller `REQUIRED` and `HEADINGS` (older projects still pass), an optional roadmap, advisory warnings for missing `Update when:`, long records and many docs tasks, and a `--brownfield` hint for replanned plans.
-- Add a project team: five planning role skills under `skills/` (`pa-discovery`, `pa-designer`, `pa-planner`, `pa-scaffolder`, `pa-auditor`), a "Working as a team" section in `SKILL.md`, opt-in lead and review skills for generated projects, optional `maxActive` and `touches` for parallel tasks with checker support, and evaluation cases E25 and E26. See `docs/TEAM.md` and `docs/changes/project-team.md`.
+- Add a project team of conversational personas: seven role skills under `skills/` (business analyst, product manager, architect, UI/UX designer, developer, QA, DevOps/security), shared protocol, handoff, diagram and technique references under `references/team/`, the root skill as facilitator, an optional `docs/UX.md`, external-skill support recorded in `AGENTS.md`, optional parallel tasks (`maxActive`, `touches`) with checker support, and evaluation cases E25 to E29. See `docs/TEAM.md` and `docs/changes/project-team.md`.
 - Reword "Documents affected" to design documents only. Add evaluation cases E23 and E24. Slim the golden example.
 
 ## 1.1.0 - 2026-12-12

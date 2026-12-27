@@ -22,6 +22,14 @@ README.md, docs/PROJECT_SPECIFICATION.md, docs/ARCHITECTURE.md, docs/DECISIONS.m
 ## Git
 Conventional Commits with a `Task: <ID>` trailer. Stage explicit paths and review the diff. Commit locally only when authorized. No push, PR, merge, tag, force-push or history rewrite without approval. Roll back accepted work with a reviewed revert.
 
+## Team
+Roles the owner may call: Business Analyst, Product Manager, Architect, UI/UX Designer, Developer, QA/Tester, DevOps/Security. Each speaks only when called, asks one question at a time with a recommendation and alternatives, and records decisions in docs/DECISIONS.md.
+
+External skills by role (a role uses one only if it is available, and says so if it is not):
+{{EXTERNAL_SKILLS_BY_ROLE_OR_NONE_NAMED}}
+
+Diagram format: {{DIAGRAM_FORMAT_OR_NOT_YET_CHOSEN}}. Ask the owner before drawing if it is not chosen.
+
 ## Commands and conventions
 {{QUALITY_COMMANDS_AND_GATES}}
 

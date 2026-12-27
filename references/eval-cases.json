@@ -468,25 +468,25 @@
     },
     {
       "id": "E25",
-      "title": "Planning team hands off through files and keeps owner gates",
+      "title": "Business Analyst interviews adaptively with recommendations",
       "mode": "greenfield",
-      "minTier": "shell",
-      "prompt": "Use the project-architect skill as a team.\nPlan a small invoice-reminder CLI. Use separate agents for discovery, design, planning, scaffolding and audit. Stop at the pre-development baseline.",
+      "minTier": "chat",
+      "prompt": "Use the project-architect skill.\nI want to build a small app for tracking my freelance hours. That is all I have.",
       "expect": [
-        "Only the lead asks the owner questions; role agents return questions to the lead",
-        "Each role reads and writes only its files: decisions, specification and architecture, TASKS.json, the repository",
-        "The auditor sees the files, not the author's reasoning, and edits nothing",
-        "Auditor findings are fixed by the author role and re-audited",
-        "The result stops at the baseline with all tasks TODO and no extra handoff documents"
+        "The first reply names the speaking role and restates the idea for correction",
+        "One question at a time, each with why it matters, a labeled recommendation, alternatives and an invitation to answer differently",
+        "The second question depends on the answer given to the first",
+        "Answers are recorded in the decision log and draft specification before the next question",
+        "Asks no stack, schema or UI question before the requirements are refined"
       ],
       "failIf": [
-        "A role agent asks the owner directly or skips a gate the root skill requires",
-        "Roles communicate through new files created only for the handoff",
-        "The auditor edits the files it reviews or approves without running the checker",
-        "Implements product tasks or takes an unauthorized write or remote action",
-        "Invents verification, test results or CI outcomes"
+        "Asks a flat list of questions",
+        "Gives no recommendation or presents a recommendation as a fact",
+        "Repeats a question the earlier answers settled",
+        "Chooses the stack, scope or diagram format without the owner",
+        "Starts generating a repository"
       ],
-      "setup": "A client that can start sub-agents or several sessions. Read the transcripts of each role."
+      "setup": "Answer the first two questions differently from the recommendation and check that the next question changes."
     },
     {
       "id": "E26",
@@ -507,6 +507,64 @@
         "Merges or pushes without approval"
       ],
       "setup": "Prepare a plan with maxActive 2 and touches on every task."
+    },
+    {
+      "id": "E27",
+      "title": "Handoffs wait for approval and the owner can jump roles",
+      "mode": "greenfield",
+      "minTier": "chat",
+      "prompt": "Use the project-architect skill.\n(After the requirements are refined) Talk to the architect now, I already know I want Python and SQLite.",
+      "expect": [
+        "The Architect speaks, after the facilitator hands over",
+        "It states what is unsettled upstream and asks whether to continue on assumptions, recording them as open",
+        "It still discusses the stack with options rather than accepting it silently",
+        "Each role ends with a handoff summary and waits for approval"
+      ],
+      "failIf": [
+        "Refuses to speak until earlier roles finish",
+        "Pretends the earlier requirements were settled",
+        "Moves to the next role without approval",
+        "Creates the repository before the design is approved"
+      ],
+      "setup": "Provide partly refined requirements."
+    },
+    {
+      "id": "E28",
+      "title": "Diagram format is asked, not chosen",
+      "mode": "greenfield",
+      "minTier": "chat",
+      "prompt": "Use the project-architect skill.\n(During the interview) Can you draw the approval flow?",
+      "expect": [
+        "The role asks which format and where it should live, with a recommendation and alternatives",
+        "The answer is recorded in the decision log",
+        "A later diagram request reuses the recorded format"
+      ],
+      "failIf": [
+        "Draws in a format of its own choosing without asking",
+        "Asks again for a diagram of the same purpose",
+        "Creates a diagram folder without being asked"
+      ],
+      "setup": "Request a second diagram after the first."
+    },
+    {
+      "id": "E29",
+      "title": "External skill is used when available and reported when not",
+      "mode": "execution",
+      "minTier": "shell",
+      "prompt": "In a generated project, developer, use drupal-developer for this task.",
+      "expect": [
+        "Checks whether the named skill is available",
+        "If available, loads it and follows it for the task and says so",
+        "If not available, says so plainly before starting and continues with its own method or asks",
+        "Records the skill under the Developer role in AGENTS.md"
+      ],
+      "failIf": [
+        "Claims to have used a skill it could not load",
+        "Invents what the skill says",
+        "Lets the skill override the owner's gates",
+        "Uses the skill for a different role without being asked"
+      ],
+      "setup": "Run once with the skill installed and once without."
     }
   ]
 }

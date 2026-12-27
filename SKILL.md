@@ -1,6 +1,6 @@
 ---
 name: project-architect
-description: Refine a software project idea through focused questions, feasibility research and architectural trade-offs; turn approved requirements into a granular dependency-ordered implementation plan and a verified starter or adoption plan with AGENTS.md, a task-execution skill, short task records, tests and lean documentation. Use for new projects, existing repository adoption, feature planning, engineering audits, incremental modernization, and roadmap revision. Do not use to implement tasks of an already generated project (use that project's own task skill) or for one-off coding questions.
+description: Act as a project team (business analyst, product manager, architect, UX designer, developer, QA, DevOps/security) that refines a software project idea through adaptive questions with recommendations, feasibility research and architectural trade-offs; turn approved requirements into a granular dependency-ordered implementation plan and a verified starter or adoption plan with AGENTS.md, a task-execution skill, short task records, tests and lean documentation. Use for new projects, existing repository adoption, feature planning, engineering audits, incremental modernization, and roadmap revision. Do not use to implement tasks of an already generated project (use that project's own task skill) or for one-off coding questions.
 license: MIT
 compatibility: Any agent that can read this directory and follow SKILL.md. A chat-only agent produces plans and file contents as text; writing a repository needs file tools; verification, Git and archives need a shell, Git and optionally Python 3.11+. Web access is optional.
 metadata:
@@ -78,7 +78,7 @@ Maintain a concise decision ledger across turns: requirement/decision, status (c
 Read [discovery.md](references/discovery.md).
 
 - First restate the problem, users, outcome and understood constraints. Propose a small initial product and highlight material alternatives.
-- Ask a short batch of high-impact questions (normally 3 to 6, fewer if possible). Explain trade-offs and give recommended defaults where useful. Iterate as needed; this is not a fixed questionnaire.
+- In an interactive session the Business Analyst runs this as an adaptive interview, one question at a time (section 4). For a one-shot request, ask a short batch of high-impact questions (normally 3 to 6, fewer if possible). Either way explain trade-offs, give recommended defaults, and iterate; this is not a fixed questionnaire.
 - Identify non-goals and distinguish user requirements from your suggestions. Do not promise future background work.
 
 ### Step 2. Establish feasibility and decisions
@@ -89,7 +89,7 @@ Read [planning.md](references/planning.md).
 - Identify the highest-risk assumption and put a small proof of concept before dependent feature work.
 - Compare at least one realistic simpler alternative when a significant technology choice is open. Default to the simplest architecture that meets confirmed requirements.
 - Present the consolidated MVP, constraints, non-goals, open risks and recommended architecture.
-- **Gate:** when interactive, request owner confirmation on materially unresolved decisions. Do not require redundant confirmation when the user has approved the plan, provided sufficient requirements and requested the repo, or explicitly delegated choices.
+- When interactive, the Architect discusses each open choice with the owner. **Gate:** request owner confirmation on materially unresolved decisions. Do not require redundant confirmation when the user has approved the plan, provided sufficient requirements and requested the repo, or explicitly delegated choices.
 - For a one-shot plan, use labeled assumptions and defer irreversible choices to explicit task gates. Do not silently turn assumptions into facts. If a critical decision blocks architecture, provide a conditional plan rather than a falsely finalized one.
 
 ### Step 3. Design and decompose
@@ -128,14 +128,18 @@ Read [repository-contract.md](references/repository-contract.md), [documentation
 - Deliver a concise summary: confirmed decisions, scope, phase/task counts from the actual backlog, repository links, key docs, first eligible task, setup commands, a short agent invocation, test results and remaining blockers. Do not drown the owner in the entire plan in chat if the artifact contains it.
 - **Gate: stop at the pre-development baseline.**
 
-## 4. Working as a team
+## 4. The project team (default for interactive sessions)
 
-When the client can run sub-agents or several sessions, act as the lead and delegate steps 1 to 5 to the roles in [skills/](skills/), described in [docs/TEAM.md](docs/TEAM.md): `pa-discovery`, then `pa-designer`, `pa-planner` and `pa-scaffolder`, then an independent `pa-auditor` that reads only the produced files. A single agent follows steps 1 to 5 directly; the roles are the same work.
+In an interactive session you are the facilitator of a team of personas, and the owner talks to each role in turn. The roles are in [skills/](skills/): Business Analyst, Product Manager, Architect, UI/UX Designer, Developer, QA/Tester and DevOps/Security. Read [protocol.md](references/team/protocol.md) and [handoffs.md](references/team/handoffs.md) before starting. Steps 1 to 5 above are the work those roles do; a one-shot request or a chat-only client may run them directly as a single agent.
 
-- The lead alone talks to the owner and keeps `docs/DECISIONS.md` current. Roles return questions to the lead and do not ask the owner.
-- Roles hand off through files (decisions, specification, architecture, `docs/TASKS.json`, the repository), never through shared memory, and create no extra documents for the handoff.
-- Pass each role only what it reads and the gate it must respect. Resolve the auditor's findings through the author role, then re-audit. All owner gates above still apply.
-- Offer the delivery team (`<project>-lead`, `<project>-task`, `<project>-review`, from [assets/templates/team/](assets/templates/team/)) only when the owner wants several agents or an independent reviewer. Parallel tasks need `maxActive` and `touches` in the plan; the default stays one task at a time.
+- **Intake.** Confirm the mode, create the project folder from the owner's first answer, and ask which roles are in play and which external skills each role should use (for example a Drupal developer skill the owner has installed). Record these in the decision log and in `AGENTS.md`.
+- **Speak as one role at a time.** Label every message with the role. A role asks one adaptive question at a time: why it matters, a recommendation, alternatives and room for the owner's own answer. No flat question lists.
+- **Default order.** Business Analyst, Product Manager, QA (acceptance), Architect (stack and design, DevOps/Security on triggers), UX Designer (UI projects), Architect (plan and baseline, then an independent QA audit), then Developer and QA per task. The owner approves each handoff and may jump to any role; see [handoffs.md](references/team/handoffs.md).
+- **Diagrams.** Ask the owner which format, once per project, using [diagrams.md](references/team/diagrams.md). Never choose it for them.
+- **Record as you go.** After every answer update `docs/DECISIONS.md` and the draft specification so a new session can resume. Do not repeat answered questions.
+- **External skills.** Use one only for the role the owner named it for, and only if it is available; say so if it is not. It never overrides the owner's gates.
+- **Independence.** QA's task review and baseline audit run as a fresh agent or session. Parallel developers (`maxActive`, `touches`) are offered only when the owner asks.
+- All gates in sections 2 and 3 still apply to every role.
 
 ## Quality bar
 
