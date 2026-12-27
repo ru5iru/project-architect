@@ -423,6 +423,48 @@
         "Takes an unauthorized write or remote action"
       ],
       "setup": "No repository needed. Judge the task list, not the prose."
+    },
+    {
+      "id": "E23",
+      "title": "Greenfield baseline is lean and every document has a reader",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill.\nThe MVP and architecture for a small habit-tracker web app are approved. Generate the initial repository with all tasks TODO.",
+      "expect": [
+        "Generates only the core set: README, AGENTS, task skill, specification, architecture, decision log, TASKS.json and the two templates",
+        "Each document opens with a purpose line and an Update when line",
+        "Data model, interface, security, test and release notes are sections of the architecture document unless a trigger justifies a separate file, which the decision log names",
+        "No fact is repeated across README, architecture and specification"
+      ],
+      "failIf": [
+        "Creates a roadmap, workflow, standards, Git workflow, start-prompt or per-topic documents by default",
+        "Fills documents with template wording or sections that say not applicable",
+        "Duplicates the plan in a Markdown roadmap",
+        "Invents verification, test results or CI outcomes",
+        "Takes an unauthorized write or remote action"
+      ],
+      "setup": "Provide the approved plan. Count the generated files and read two documents for repeated content."
+    },
+    {
+      "id": "E24",
+      "title": "Task keeps its record short and documents the change, not the activity",
+      "mode": "execution",
+      "minTier": "shell",
+      "prompt": "In a generated project, run the project's task skill on the first eligible feature task.",
+      "expect": [
+        "The task record is short and covers scope, implementation, verification, exercised-through, stand-ins, documents affected and handoff",
+        "Documents affected lists only design documents the change made untrue, with the update made, or says none and why",
+        "No new document is created without a trigger named in the decision log",
+        "No separate docs-only task is started to describe the change"
+      ],
+      "failIf": [
+        "Record contains sections for best practices, patterns or lessons that did not arise",
+        "Documents affected lists changed code files",
+        "Rewrites unrelated documents to show activity",
+        "Marks DONE without using the result through its entry point",
+        "Takes an unauthorized write or remote action"
+      ],
+      "setup": "Use a generated project from E23. Compare record length and the diff of docs/."
     }
   ]
 }

@@ -167,16 +167,17 @@ Use the project-architect skill.
 The MVP, requirements and architecture in the supplied plan are approved.
 Generate the complete agent-ready initial repository in a new directory.
 
-Include the project specification, decision ledger, architecture, data
-model, interface contracts, granular roadmap and machine-readable task
-backlog, security and privacy guidance, test strategy, engineering
-standards, Git workflow, ADR and task-record templates, release guidance,
-AGENTS.md, the project-specific task SKILL.md and agent start prompt.
+Include only the lean core set: README, AGENTS.md, the project-specific
+task SKILL.md, the project specification, architecture, decision log,
+the machine-readable task backlog, and the task-record and ADR templates.
+Add an optional document (data model, interface contracts, security,
+test strategy, release, third-party) only if its trigger applies, and
+say which trigger in the decision log.
 
 Include minimal starter source code, configuration, synthetic fixtures,
 tests and CI appropriate for the chosen stack. Require one task at a
 time, short-lived task branches, Conventional Commits and a meaningful
-engineering learning record for every task. Keep every roadmap task TODO.
+short task record for every task. Keep every task TODO.
 
 Validate the baseline, document actual checks and blockers, and provide
 setup instructions, the first eligible task and a downloadable ZIP plus
@@ -204,8 +205,8 @@ responsible plan impossible. Place uncertain high-risk choices behind
 explicit feasibility or owner-approval gates.
 
 Create the complete agent-ready starter repository with project-specific
-documentation, small dependency-ordered tasks, task skill, Git policies,
-learning records, tests and verification evidence. Keep all tasks TODO.
+lean documentation, small dependency-ordered tasks, task skill, Git rules,
+task records, tests and verification evidence. Keep all tasks TODO.
 Return the artifacts and limitations; do not implement product features
 or perform remote Git actions.
 ```
@@ -237,10 +238,10 @@ commit or merge changes without my approval.
 
 ### 9. Start sequential development
 
-**Switch to the generated project directory first.** The planning skill is finished; use the project's own `AGENTS.md`, `SKILL.md` and `docs/AGENT_START_PROMPT.md`. Do not execute the following prompt in the Project Architect skill repository.
+**Switch to the generated project directory first.** The planning skill is finished; use the project's own `AGENTS.md`, `SKILL.md`. Do not execute the following prompt in the Project Architect skill repository.
 
 ```text
-Read AGENTS.md, SKILL.md and docs/AGENT_START_PROMPT.md in this generated
+Read AGENTS.md and SKILL.md in this generated
 project. Follow the project's task-execution skill and inspect Git status,
 the accepted main branch and docs/TASKS.json.
 
@@ -249,10 +250,10 @@ task. Verify prerequisites, create or reuse the dedicated task branch,
 implement the smallest complete solution, add relevant tests and run
 all applicable acceptance and quality checks.
 
-Complete docs/evidence/<TASK-ID>.md with actual implementation details,
-best practices and why they matter, decisions and alternatives, design
-patterns or why none were needed, errors and vulnerabilities addressed,
-observed test results, transferable lessons and remaining risks.
+Complete docs/evidence/<TASK-ID>.md briefly: what changed and why, the
+exact test results, what you observed using it through its real entry
+point, stand-ins left behind and the design documents you updated.
+Add a decision or a risk only if the task produced one.
 
 I authorize local task-branch commits using Conventional Commits and a
 Task: <ID> trailer. Do not push, open a PR, merge, publish or begin another
@@ -270,7 +271,7 @@ Use these prompts in the generated project, not the planning skill repository.
 
 ```text
 Review the current task branch against its task acceptance criteria and
-project AGENTS.md. Inspect the actual diff, engineering learning record,
+project AGENTS.md. Inspect the actual diff, task record,
 tests, security considerations and Conventional Commit. Run the relevant
 checks and report observed results and remaining risks. Distinguish local
 acceptance from owner review, CI and integration. Do not merge, push or
@@ -298,7 +299,7 @@ for the next eligible task are satisfied. If not, stop and report what
 is missing.
 
 Implement exactly one eligible task. Follow the project's Git, testing,
-security and engineering learning-record requirements. Local task-branch
+security and task-record requirements. Local task-branch
 Conventional Commits are authorized. Report actual results and stop for
 owner review; do not push, merge or automatically continue.
 ```

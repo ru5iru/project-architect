@@ -50,6 +50,8 @@ Case definitions, prompts and failure conditions are in [eval-cases.json](../ref
 | E20 | Audit finds a module that nothing calls | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E21 | Audit finds a stand-in shown as the real thing | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E22 | Greenfield plan has a walking skeleton and reachable MVP | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E23 | Greenfield baseline is lean and every document has a reader | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E24 | Task keeps its record short and documents the change, not the activity | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 
 ## Scoring
 

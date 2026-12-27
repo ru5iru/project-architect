@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-Nothing yet.
+- Make generated documentation lean and purposeful: a documentation policy (purpose test, core set, trigger-based optional documents, one home per fact, docs work inside the task that causes it), a baseline cut from 27 required files to 12, a task record cut to four required sections plus the three surface sections, and an `Update when:` line per document. Domain documents move to `assets/templates/optional/`. See `docs/changes/lean-documentation.md`.
+- Checker: smaller `REQUIRED` and `HEADINGS` (older projects still pass), an optional roadmap, advisory warnings for missing `Update when:`, long records and many docs tasks, and a `--brownfield` hint for replanned plans.
+- Reword "Documents affected" to design documents only. Add evaluation cases E23 and E24. Slim the golden example.
 
 ## 1.1.0 - 2026-12-12
 

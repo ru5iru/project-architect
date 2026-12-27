@@ -1,44 +1,35 @@
 # Required baseline repository contract
 
-For greenfield generation, create a new project-named folder. For existing projects, follow [brownfield-contract.md](brownfield-contract.md) instead: reuse and merge approved artifacts, never scaffold over the current code. Use the chosen stack's standard layout; do not force a React/Python/Spring structure on unrelated projects. At minimum generate the following. A domain-specific doc may be merged into another if the same content is present and linked; the validator requires the core names below.
+For greenfield generation, create a new project-named folder. For existing projects, follow [brownfield-contract.md](brownfield-contract.md) instead: reuse and merge approved artifacts, never scaffold over the current code. Use the chosen stack's standard layout; do not force a React/Python/Spring structure on unrelated projects.
+
+The baseline is deliberately small. Follow [documentation-policy.md](documentation-policy.md): a document exists because a reader will look for it, each fact lives in one place, and optional documents are added only when their trigger is true. The validator requires exactly the files below.
 
 | Path | Purpose |
 |---|---|
-| README.md | Problem, confirmed scope, status (pre-development), architecture summary, environment prerequisites, actual setup/check commands, docs map, first task and limitations |
-| AGENTS.md | Short enforceable repo policies, product constraints, sources of truth, one-task rule, Git and evidence gates |
-| SKILL.md | Project-specific task execution skill with YAML name/description |
-| .agents/skills/<slug>-task/SKILL.md | Identical task skill, discoverable in compatible agents. Use the skill directory of the owner's client if it differs and pass it to the checker with `--skill-dir`; record the choice in docs/DECISIONS.md |
-| CONTRIBUTING.md | Contributor setup, task lifecycle, review and verification |
-| CHANGELOG.md | Unreleased baseline notes; no fictitious release |
+| README.md | Problem, scope, status, prerequisites, real commands, documentation map, phases and first task |
+| AGENTS.md | Short enforceable rules, constraints, commands, Git and evidence gates |
+| SKILL.md | Project-specific task execution skill with YAML name and description |
+| .agents/skills/<slug>-task/SKILL.md | Identical task skill, discoverable in compatible agents. Use the owner's client directory if it differs, pass it to the checker with `--skill-dir`, and record the choice in docs/DECISIONS.md |
 | .gitignore, .editorconfig | Stack-specific ignore rules and editing defaults; no secrets committed |
-| docs/PROJECT_SPECIFICATION.md | Requirements IDs, personas, scenarios, MVP/non-goals, measurable acceptance |
-| docs/DECISIONS.md | Confirmed/proposed/open/deferred decisions, assumptions, source/rationale, owner gates |
-| docs/ARCHITECTURE.md | Components, data flow, boundaries, trade-offs, deployment, diagram if useful |
-| docs/DATA_MODEL.md | Data schemas/lifecycle or reason no persistence/model needed |
-| docs/INTERFACE_CONTRACTS.md | Public/internal interfaces, validation, errors, sample inputs/outputs |
-| docs/IMPLEMENTATION_ROADMAP.md | Dependency-ordered plan and gates, matching canonical JSON |
-| docs/TASKS.json | Machine-readable plan; schema in planning.md |
-| docs/DEVELOPMENT_WORKFLOW.md | State transitions, eligibility, task gates, stop after each task |
-| docs/GIT_WORKFLOW.md | Branching, commits, review, integration, rollback |
-| docs/ENGINEERING_STANDARDS.md | Project-appropriate code, test, security, architecture, dependency standards |
-| docs/TASK_DOCUMENTATION.md | Task record instructions, evidence quality, ADR policy |
-| docs/SECURITY_PRIVACY.md | Threat model, mitigation, privacy, data retention, operational boundaries |
-| docs/TEST_STRATEGY.md | Test levels, fixtures, failure paths, commands, CI/coverage approach |
-| docs/THIRD_PARTY.md | Dependencies, licensing, sources, unverified checks and gates |
-| docs/RELEASE.md | Release readiness, packaging/deployment, rollback, recovery |
-| docs/AGENT_START_PROMPT.md | Short invocation for the first and later tasks |
-| docs/templates/TASK_RECORD.md | Mandatory per-task learning record |
-| docs/templates/ADR.md | Architecture decision record |
-| docs/adr/ | Initial accepted or proposed significant decisions; link from docs |
-| docs/evidence/STARTER_VERIFICATION.md | Actual baseline checks and unresolved issues, not roadmap task completion |
-| docs/evidence/README.md | Where engineering learning records live |
-| tools/check_repository.py or equivalent | Deterministic plan/evidence checks and tests |
-| .github/pull_request_template.md | If GitHub workflow planned; otherwise equivalent review checklist |
-| CI config | Stack/host-specific commands, not claims that CI ran; defer explicitly if provider undecided |
-| Source/config/tests/fixtures | Minimal runnable skeleton if feasible, synthetic sample data, initial checks. Keep product tasks unimplemented. |
+| docs/PROJECT_SPECIFICATION.md | Requirement IDs, scenarios, MVP and non-goals, measurable acceptance |
+| docs/ARCHITECTURE.md | Components, data and interfaces, trade-offs, risks; security, deployment and testing sections only when they carry weight |
+| docs/DECISIONS.md | Confirmed, proposed, open and deferred decisions; assumptions; which optional documents were added and why |
+| docs/TASKS.json | Machine-readable plan and status; schema in planning.md. It is the plan; there is no separate roadmap |
+| docs/templates/TASK_RECORD.md, ADR.md | Short task record; architecture decision record |
+| docs/evidence/STARTER_VERIFICATION.md | Actual baseline checks and unresolved issues, not task completion |
+| tools/check_repository.py or equivalent | Deterministic plan and record checks and their tests |
 
-Use templates as starting points, not generic final docs. Replace tokens (`{{PROJECT_NAME}}`, `{{PROJECT_SLUG}}`, `{{TASK_PREFIX}}`, etc.) in live docs and adapt actual commands. Intentional placeholders in templates/examples are allowed. In final repository, every reference must point to an existing file or clearly describe a planned output. Include at least one concrete example of task-record quality, labeled illustrative and not real evidence. Add project-specific guides as needed (e.g., compiler POC, API, migrations, UI, deployment, domain constraints). Do not carry over material from any other project or example.
+Add when appropriate, not by default:
+
+| Path | Add when |
+|---|---|
+| docs/adr/ | A significant, hard-to-reverse decision is accepted or proposed |
+| .github/pull_request_template.md and CI config | The owner uses a hosted workflow; defer CI explicitly if the provider is undecided |
+| Source, config, tests, fixtures | A minimal runnable skeleton is feasible, with synthetic data and initial checks. Keep product tasks unimplemented |
+| Optional documents | Their trigger in [documentation-policy.md](documentation-policy.md) is true |
+
+Use templates as starting points, not final documents. Replace tokens (`{{PROJECT_NAME}}`, `{{PROJECT_SLUG}}`, `{{TASK_PREFIX}}`, etc.), delete sections that would only hold template wording, and adapt actual commands. In the final repository every reference must point to an existing file or clearly describe a planned output. Include at most one concrete example of task-record quality, labeled illustrative and not real evidence, and only when the owner is new to the record format. Do not carry over material from any other project or example.
 
 ## Delivery and verification
 
-Use actual stack checks if tools/dependencies available. If offline or dependency installation blocked, verify plan/docs with lightweight tools, report build NOT RUN and put install/lockfile/validation in first tasks. Avoid claiming a generated app is runnable until tested. Never fabricate CI, benchmarks, proof of concept, license approval or external publication. Inspect repo status, archive integrity and bundle clone. Preserve dotfiles in ZIP; exclude `.git`, secrets and generated artifacts. The initial commit is a baseline-only commit; all tasks remain TODO. Create an honest local identity such as `Project Architect <project-architect@example.invalid>` only in the newly generated repo if Git needs it. No remote unless explicitly requested and supported.
+Use actual stack checks if tools and dependencies are available. If offline or dependency installation is blocked, verify plan and docs with lightweight tools, report build NOT RUN and put install, lockfile and validation in first tasks. Avoid claiming a generated app is runnable until tested. Never fabricate CI, benchmarks, proof of concept, license approval or external publication. Inspect repo status, archive integrity and bundle clone. Preserve dotfiles in ZIP; exclude `.git`, secrets and generated artifacts. The initial commit is a baseline-only commit; all tasks remain TODO. Create an honest local identity such as `Project Architect <project-architect@example.invalid>` only in the newly generated repo if Git needs it. No remote unless explicitly requested and supported.

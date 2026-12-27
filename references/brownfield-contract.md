@@ -19,7 +19,7 @@ Reuse existing equivalents and link them, reconcile conflicts with the owner, an
 | COMPATIBILITY.md | API/data/version/client invariants | Contract-affecting change |
 | ROLLBACK_STRATEGY.md | Recovery triggers, steps, verification and residual risk | Risky changes |
 
-Generate or merge shared specification, decisions, roadmap, agent/task skills, engineering learning records, ADRs, security/testing and Git guidance only after approval. Use templates CURRENT_STATE.md, GAP_ANALYSIS.md and BASELINE_VERIFICATION.md in assets/templates. Record adoption verification under docs/evidence/STARTER_VERIFICATION.md if using the canonical contract; link existing baseline checks and state this is adoption, not initial development. Preserve existing source, tests, build scripts and workflow behavior unless separately authorized. Never require a new scaffold or fake evidence to satisfy a validator.
+Generate or merge the shared specification, decisions, agent/task skills and short task records only after approval, following the lean set in documentation-policy.md; reuse the project's existing documents rather than adding parallel ones, and add security, testing or Git guidance only where the project lacks it. Use templates CURRENT_STATE.md, GAP_ANALYSIS.md and BASELINE_VERIFICATION.md in assets/templates. Record adoption verification under docs/evidence/STARTER_VERIFICATION.md if using the canonical contract; link existing baseline checks and state this is adoption, not initial development. Preserve existing source, tests, build scripts and workflow behavior unless separately authorized. Never require a new scaffold or fake evidence to satisfy a validator.
 
 ## Backlog and historical state
 

@@ -1,6 +1,6 @@
 # Project Architect
 
-An agent-neutral Agent Skill that turns rough software ideas and existing repositories into well-planned, agent-ready projects, with collaborative discovery, disciplined one-task-at-a-time development and a learning record for every engineering task.
+An agent-neutral Agent Skill that turns rough software ideas and existing repositories into well-planned, agent-ready projects, with collaborative discovery, disciplined one-task-at-a-time development and a short, honest record for every task. Generated documentation is kept lean: only documents a reader will use, each updated when it matters.
 
 **Version:** 1.1.0 · **License:** [MIT](LICENSE) · **Status:** [checks pass locally; no agent client has been tested](VERIFICATION.md)
 

@@ -35,7 +35,9 @@ These come from `scripts/check_repository.py` on a generated project.
 | `Discoverable task skill is missing or differs from root skill (<path>)` | The skill copy is absent, in another directory, or not byte-identical | Copy the root `SKILL.md` to the path shown, or pass `--skill-dir <dir>` if the project keeps the copy elsewhere |
 | `--skill-dir must be a relative path inside the repository` | The option was absolute or used `..` | Use a relative path such as `.claude/skills` |
 | `Cannot load plan: ...` | `docs/TASKS.json` is missing or is not valid JSON | Fix the file; every task needs the fields in `TASKS.example.json` |
-| `<ID> missing from roadmap` | A task exists in the JSON but not in `docs/IMPLEMENTATION_ROADMAP.md` | Add the task to the roadmap table; the JSON is canonical |
+| `<ID> missing from roadmap` | An older project keeps an optional `docs/IMPLEMENTATION_ROADMAP.md` that lacks a task | Add the task to it, or delete the roadmap and let the JSON be the plan |
+| `HINT: ... re-run with --brownfield` | The plan was replanned (IDs out of order, requirements retired or tasks superseded) and was checked in the default mode | Run the checker with `--brownfield`; it keeps history intact |
+| `WARN: ...` | Advisory only: a core document lacks an `Update when:` line, a record is long, or many tasks are docs tasks | Add the line, shorten the record, or fold the docs work into the tasks that cause it. Warnings never fail the check |
 | `Missing record <ID>` | A task is `IN_PROGRESS`, `BLOCKED` or `DONE` without `docs/evidence/<ID>.md` | Create the record from `docs/templates/TASK_RECORD.md` |
 
 A passing checker proves structure only. It does not prove the design is sound, tests pass, CI ran or the owner approved anything.
