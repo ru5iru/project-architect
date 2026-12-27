@@ -1,5 +1,8 @@
 # Starter verification
 
+Purpose: the baseline checks actually run when this repository was generated.
+Update when: never normally; later checks belong in task records.
+
 Baseline checks only. This is not roadmap task completion. All tasks remain TODO.
 
 - Environment: not recorded; this is an illustrative sample.

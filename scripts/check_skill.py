@@ -12,9 +12,12 @@ REQUIRED = (
     'references/discovery.md references/planning.md references/repository-contract.md '
     'references/engineering-policy.md references/evaluation.md references/brownfield-discovery.md '
     'references/repository-analysis.md references/brownfield-contract.md references/feature-planning.md references/modernization.md '
-    'references/eval-cases.json scripts/eval_cases.py '
+    'references/eval-cases.json scripts/eval_cases.py references/documentation-policy.md '
+    'assets/templates/optional/DATA_MODEL.md assets/templates/optional/INTERFACE_CONTRACTS.md assets/templates/optional/SECURITY_PRIVACY.md '
+    'assets/templates/optional/TEST_STRATEGY.md assets/templates/optional/RELEASE.md assets/templates/optional/THIRD_PARTY.md '
+    'assets/templates/optional/CONTRIBUTING.md assets/templates/optional/CHANGELOG.md '
     'assets/templates/AGENTS.md assets/templates/TASK_SKILL.md assets/templates/TASK_RECORD.md '
-    'assets/templates/ADR.md assets/templates/TASKS.example.json assets/templates/AGENT_START_PROMPT.md '
+    'assets/templates/ADR.md assets/templates/TASKS.example.json '
     'assets/templates/pull_request_template.md assets/templates/CURRENT_STATE.md assets/templates/GAP_ANALYSIS.md '
     'assets/templates/BASELINE_VERIFICATION.md assets/examples/TASK_RECORD.example.md '
     'scripts/check_repository.py scripts/test_checker.py scripts/check_skill.py scripts/test_check_skill.py scripts/check_doc_freshness.py scripts/test_check_doc_freshness.py '
@@ -35,13 +38,10 @@ NAME_RE = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 # Generated-project files whose template has a different name, and files that are generated per stack.
 TEMPLATE_NAMES = {
     'README.md': 'PROJECT_README.md',
-    'CONTRIBUTING.md': 'PROJECT_CONTRIBUTING.md',
-    'CHANGELOG.md': 'PROJECT_CHANGELOG.md',
     'SKILL.md': 'TASK_SKILL.md',
     'docs/TASKS.json': 'TASKS.example.json',
     'docs/templates/TASK_RECORD.md': 'TASK_RECORD.md',
     'docs/templates/ADR.md': 'ADR.md',
-    'docs/evidence/README.md': 'EVIDENCE_README.md',
 }
 STACK_SPECIFIC = {'.gitignore', '.editorconfig'}
 
@@ -196,11 +196,20 @@ def release_versions(root):
     return (changed[1] if changed else None), (shown[1] if shown else None)
 
 
+def check_template_purposes(root):
+    """Every template for a core or optional document must state when it is updated."""
+    names = ['PROJECT_README.md', 'AGENTS.md', 'PROJECT_SPECIFICATION.md', 'ARCHITECTURE.md', 'DECISIONS.md', 'STARTER_VERIFICATION.md']
+    paths = [root / 'assets/templates' / n for n in names] + sorted((root / 'assets/templates/optional').glob('*.md'))
+    return [f'{p.relative_to(root)}: add a purpose line and an "Update when:" line'
+            for p in paths if p.is_file() and not re.search(r'^Update when:', p.read_text(encoding='utf-8'), re.M)]
+
+
 def main():
     errors = [f'Missing/empty: {name}' for name in REQUIRED
               if not (ROOT / name).is_file() or not (ROOT / name).stat().st_size]
     errors += [f'No template for required generated file: {m}' for m in missing_templates(ROOT)]
     errors += check_eval_cases(ROOT)
+    errors += check_template_purposes(ROOT)
     skill = ROOT / 'SKILL.md'
     if skill.is_file():
         data, problems = check_frontmatter(skill.read_text(encoding='utf-8'))

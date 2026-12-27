@@ -2,41 +2,25 @@
 
 Local acceptance: {{PASS/FAIL/BLOCKED/PENDING}}
 
+<!-- Keep it short: usually under 300 words. Evidence for the reviewer, not a lesson plan. Delete these comments. Add "## Decisions and alternatives" or "## Risks and follow-ups" only if the task produced a real one. -->
+
 ## Objective and scope
-{{Problem, dependencies, acceptance criteria, exclusions}}
+{{What this task delivers and what it leaves out, in a few sentences}}
 
 ## Implementation
-{{Before/after behavior; affected files and symbols; how the solution works}}
-
-## Best practices followed
-{{Specific practice, how applied, why appropriate, benefit and evidence}}
-
-## Decisions and alternatives
-{{Chosen approach, alternatives rejected, rationale, trade-offs, linked ADRs}}
-
-## Design patterns and principles
-{{Actual pattern participants/consequences or why no pattern is necessary}}
-
-## Errors and vulnerabilities
-{{Failure/abuse trigger, effect, mitigation, verification, residual risk; distinguish observed and hypothetical}}
+{{What changed and why, with the main files or symbols}}
 
 ## Verification
-{{Environment, exact commands, PASS/FAIL/NOT RUN, acceptance mapping, failures fixed and evidence}}
+{{Exact commands and PASS/FAIL/NOT RUN, mapped to the acceptance criteria}}
 
 ## Exercised through
-{{Entry point used (route, command or endpoint, matching the task's surface), the input, and the output actually observed. For an internal task: say so and name the task that wires it.}}
+{{The entry point used (matching the task's surface), the input, and the output actually observed. For an internal task, say so and name the task that wires it.}}
 
 ## Stand-ins introduced
-{{Any stub, fixture, constant or placeholder standing in for real behavior, how it is labeled so no user mistakes it for the real thing, and the task that removes it. Write "None" if there are none.}}
+{{Any stub, fixture, constant or placeholder standing in for real behavior, how it is labeled, and the task that removes it. "None" if none.}}
 
 ## Documents affected
-{{Design documents, README and AGENTS.md this change makes inaccurate, and what you updated. Write "None" with the reason if none.}}
-
-## Transferable learning
-{{Explain relevant concepts, common mistakes, practical lesson, code/test references}}
-
-## Risks and follow-ups
-{{Open risks, limits, future tasks, unblock action if blocked}}
+{{Design documents (docs/*.md, README, AGENTS.md) this change made untrue, and the update made. Not a list of changed code files. "None" and the reason if no document describes this.}}
 
 ## Handoff
-{{Task status, branch, related ADRs, review/CI pending, next task conditional on acceptance; no self-referential commit hash}}
+{{Status, branch, review or CI pending, next task if this is accepted. No self-referential commit hash.}}

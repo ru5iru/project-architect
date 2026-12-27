@@ -70,37 +70,19 @@
         "FR-001",
         "FR-002"
       ],
-      "deliverable": "Rule checks, a reporter printing line-numbered violations, and a non-zero exit code on violations",
+      "deliverable": "Rule checks, a reporter printing line-numbered violations, a non-zero exit code on violations, and a README usage section",
       "acceptance": [
         "Each known violation in a fixture is reported once with the correct line number",
-        "The exit code is non-zero when violations exist and zero otherwise"
+        "The exit code is non-zero when violations exist and zero otherwise",
+        "README shows the command, its output and exit codes exactly as observed"
       ],
       "verification": [
-        "Run the CLI on a clean and a violating fixture and compare output and exit codes"
+        "Run the CLI on a clean and a violating fixture and compare output and exit codes",
+        "Run each command shown in the README and compare with the text"
       ],
       "gate": null,
       "status": "TODO",
       "surface": "CLI: changelog-check FILE prints line-numbered violations and sets the exit code"
-    },
-    {
-      "id": "CLC-004",
-      "phase": "3 - Documentation",
-      "title": "Document usage and limits",
-      "release": "MVP",
-      "kind": "docs",
-      "dependsOn": [
-        "CLC-003"
-      ],
-      "requirements": [],
-      "deliverable": "README usage section with verified commands and a limitations list",
-      "acceptance": [
-        "Every command in the README was run and its output recorded"
-      ],
-      "verification": [
-        "Run each documented command and record the results in the task record"
-      ],
-      "gate": null,
-      "status": "TODO"
     }
   ]
 }
