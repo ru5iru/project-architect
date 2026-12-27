@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Structural repository checks. No network, subprocess or file mutation."""
 import argparse
+import fnmatch
 import json
 import re
 from pathlib import Path
@@ -29,6 +30,18 @@ def string_list(value, required=False):
     return isinstance(value, list) and (not required or bool(value)) and all(nonempty(x) for x in value)
 
 
+def paths_overlap(a, b):
+    """Conservative overlap test for two `touches` entries (paths or globs)."""
+    a, b = (re.sub(r'(/\*\*?|/)$', '', x.strip().lstrip('./')) for x in (a, b))
+    if not a or not b:
+        return True
+    if fnmatch.fnmatch(a, b) or fnmatch.fnmatch(b, a):
+        return True
+    fixed = lambda x: re.split(r'[*?\[]', x)[0].rstrip('/')
+    pa, pb = fixed(a), fixed(b)
+    return pa == pb or pa.startswith(pb + '/') or pb.startswith(pa + '/') or not pa or not pb
+
+
 def check_plan(plan, baseline=False, brownfield=False):
     errors = []
     if isinstance(plan, list):
@@ -41,6 +54,10 @@ def check_plan(plan, baseline=False, brownfield=False):
     if not nonempty(plan.get('project')) or not isinstance(prefix, str) or not re.fullmatch(r'[A-Z]{2,8}', prefix):
         errors.append('Invalid project name or task prefix')
         prefix = 'INVALID'
+    max_active = plan.get('maxActive', 1)
+    if isinstance(max_active, bool) or not isinstance(max_active, int) or not 1 <= max_active <= 8:
+        errors.append('maxActive must be an integer from 1 to 8 (default 1: one task at a time)')
+        max_active = 1
     requirements, tasks = plan.get('requirements'), plan.get('tasks')
     if not isinstance(requirements, list) or not isinstance(tasks, list) or not tasks:
         return errors + ['Requirements and nonempty tasks arrays are required']
@@ -58,6 +75,7 @@ def check_plan(plan, baseline=False, brownfield=False):
     seen, covered, reachable = {}, set(), set()
     uses_surface = any(isinstance(t, dict) and 'surface' in t for t in tasks)
     active = 0
+    running = []
     last_number = -1
     numbers = set()
     for task in tasks:
@@ -103,8 +121,11 @@ def check_plan(plan, baseline=False, brownfield=False):
             errors.append(f'{tid}: unexpected supersession reason')
         if baseline and status != 'TODO':
             errors.append(f'{tid}: baseline must be TODO')
+        if 'touches' in task and not string_list(task['touches'], required=True):
+            errors.append(f'{tid}: touches must be a non-empty list of paths or globs')
         if status in ('IN_PROGRESS', 'BLOCKED'):
             active += 1
+            running.append(task)
         for field in ('acceptance', 'verification'):
             if not string_list(task.get(field), required=True):
                 errors.append(f'{tid}: missing {field}')
@@ -147,8 +168,16 @@ def check_plan(plan, baseline=False, brownfield=False):
                 errors.append(f'{tid}: wiredBy {target} is not another task in the plan')
             elif other.get('status') == 'SUPERSEDED' or (nonempty(other.get('surface')) and other['surface'].strip().lower() == 'internal') or 'surface' not in other:
                 errors.append(f'{tid}: wiredBy {target} must be a live task with a user-facing surface')
-    if active > 1:
-        errors.append('More than one active/blocked task')
+    if active > max_active:
+        errors.append('More than one active/blocked task' if max_active == 1 else f'More than {max_active} active/blocked tasks')
+    if max_active > 1:
+        for i, first in enumerate(running):
+            for second in running[i + 1:]:
+                a, b = first.get('touches'), second.get('touches')
+                if not string_list(a, required=True) or not string_list(b, required=True):
+                    errors.append(f'{first["id"]} and {second["id"]} run in parallel but need touches (the paths each may change)')
+                elif any(paths_overlap(x, y) for x in a for y in b):
+                    errors.append(f'{first["id"]} and {second["id"]} run in parallel but their touches overlap')
     for rid, req in reqs.items():
         if req['release'] == 'MVP' and 'retiredReason' not in req and rid not in covered:
             errors.append(f'Uncovered MVP requirement {rid}')
@@ -292,6 +321,10 @@ def check_warnings(root, plan=None):
         docs = [t for t in tasks if isinstance(t, dict) and t.get('kind') == 'docs']
         if len(docs) * 10 > len(tasks) * 2 and len(docs) > 2:
             warnings.append(f'{len(docs)} of {len(tasks)} tasks are docs tasks; write documents inside the task that makes them true')
+    if isinstance(plan, dict) and isinstance(plan.get('maxActive'), int) and plan['maxActive'] > 1 and isinstance(tasks, list):
+        bare = [t['id'] for t in tasks if isinstance(t, dict) and t.get('status') == 'TODO' and 'touches' not in t and isinstance(t.get('id'), str)]
+        if bare:
+            warnings.append(f'maxActive is {plan["maxActive"]}; {len(bare)} TODO tasks have no touches and cannot run in parallel (first: {bare[0]})')
     return warnings
 
 

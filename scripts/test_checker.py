@@ -312,5 +312,45 @@ class LeanDocumentationTests(unittest.TestCase):
         self.assertEqual(check_plan(plan, brownfield=True), [])
 
 
+class ParallelTests(unittest.TestCase):
+    def plan(self, max_active=2):
+        plan = fixture(); plan['maxActive'] = max_active
+        extra = copy.deepcopy(plan['tasks'][0]); extra['id'] = 'APP-003'; plan['tasks'].append(extra)
+        plan['tasks'][0]['status'] = 'IN_PROGRESS'; extra['status'] = 'IN_PROGRESS'
+        return plan
+
+    def test_default_allows_one_active_task(self):
+        plan = self.plan(max_active=1)
+        self.assertTrue(any('More than one active' in e for e in check_plan(plan)))
+        del plan['maxActive']
+        self.assertTrue(any('More than one active' in e for e in check_plan(plan)))
+
+    def test_parallel_needs_disjoint_touches(self):
+        plan = self.plan()
+        self.assertTrue(any('need touches' in e for e in check_plan(plan)))
+        plan['tasks'][0]['touches'] = ['src/parser/**']; plan['tasks'][2]['touches'] = ['src/parser/rules.py']
+        self.assertTrue(any('overlap' in e for e in check_plan(plan)))
+        plan['tasks'][2]['touches'] = ['src/reporter/**', 'tests/reporter/']
+        self.assertEqual(check_plan(plan), [])
+
+    def test_too_many_active_and_bad_values(self):
+        plan = self.plan(max_active=1)
+        plan['maxActive'] = 0
+        self.assertTrue(any('maxActive' in e for e in check_plan(plan)))
+        plan = fixture(); plan['tasks'][0]['touches'] = []
+        self.assertTrue(any('touches must be' in e for e in check_plan(plan)))
+
+    def test_overlap_helper(self):
+        self.assertTrue(cr.paths_overlap('src/', 'src/a.py'))
+        self.assertTrue(cr.paths_overlap('src/*.py', 'src/a.py'))
+        self.assertFalse(cr.paths_overlap('src/a/**', 'src/b/**'))
+        self.assertTrue(cr.paths_overlap('**', 'src/b'))
+
+    def test_warns_when_parallel_plan_tasks_lack_touches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = fixture(); plan['maxActive'] = 2
+            self.assertTrue(any('no touches' in w for w in check_warnings(Path(tmp), plan)))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
