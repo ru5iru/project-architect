@@ -3,7 +3,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from check_repository import REQUIRED, BROWNFIELD_REQUIRED, HEADINGS, SURFACE_HEADINGS, check_plan, check_record, check_repository, check_revision
+from check_repository import REQUIRED, BROWNFIELD_REQUIRED, HEADINGS, SURFACE_HEADINGS, check_plan, check_record, check_repository, check_revision, check_warnings
+import check_repository as cr
 
 
 def fixture():
@@ -255,6 +256,60 @@ class RecordSectionTests(unittest.TestCase):
     def test_integration_gate_is_optional_but_validated(self):
         self.assertEqual(check_record(self.record(HEADINGS, gate=''), 'DONE'), [])
         self.assertTrue(check_record(self.record(HEADINGS, gate='Integration gate: MAYBE\n'), 'DONE'))
+
+
+class LeanDocumentationTests(unittest.TestCase):
+    LEGACY = ('Best practices followed', 'Design patterns and principles', 'Errors and vulnerabilities',
+              'Transferable learning', 'Risks and follow-ups')
+
+    def test_baseline_is_small(self):
+        self.assertLessEqual(len(REQUIRED), 12)
+        for name in ('docs/IMPLEMENTATION_ROADMAP.md', 'docs/DATA_MODEL.md', 'CONTRIBUTING.md', 'docs/GIT_WORKFLOW.md'):
+            self.assertNotIn(name, REQUIRED)
+
+    def test_short_record_passes_and_long_legacy_record_still_passes(self):
+        def record(headings):
+            body = ''.join(f'## {h}\nActual evidence.\n\n' for h in headings)
+            return '# X\n\nLocal acceptance: PASS\n\n' + body
+        self.assertEqual(check_record(record(HEADINGS), 'DONE'), [])
+        self.assertEqual(check_record(record(HEADINGS + list(self.LEGACY)), 'DONE'), [])
+
+    def test_roadmap_is_optional_but_checked_when_present(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in REQUIRED:
+                path = root / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_text('Example', encoding='utf-8')
+            skill = '---\nname: example-task\ndescription: Example skill.\n---\nInstructions.\n'
+            (root / 'SKILL.md').write_text(skill, encoding='utf-8')
+            copy_ = root / '.agents/skills/example-task/SKILL.md'; copy_.parent.mkdir(parents=True); copy_.write_text(skill, encoding='utf-8')
+            (root / 'docs/TASKS.json').write_text(json.dumps(fixture()), encoding='utf-8')
+            self.assertEqual(check_repository(root, True), [])
+            (root / 'docs/IMPLEMENTATION_ROADMAP.md').write_text('APP-001', encoding='utf-8')
+            self.assertTrue(any('APP-002 missing from roadmap' in e for e in check_repository(root, True)))
+
+    def test_warnings_for_missing_update_line_long_records_and_docs_tasks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'docs/evidence').mkdir(parents=True)
+            (root / 'README.md').write_text('# X\n\nNo trigger line.\n', encoding='utf-8')
+            (root / 'docs/ARCHITECTURE.md').write_text('# A\n\nUpdate when: a boundary changes.\n', encoding='utf-8')
+            (root / 'docs/evidence/APP-001.md').write_text('word ' * (cr.RECORD_WORD_LIMIT + 1), encoding='utf-8')
+            plan = fixture()
+            for task in plan['tasks']:
+                task['kind'] = 'docs'
+            plan['tasks'] += [copy.deepcopy(plan['tasks'][0]) for _ in range(2)]
+            found = check_warnings(root, plan)
+            self.assertTrue(any(w.startswith('README.md') for w in found))
+            self.assertFalse(any(w.startswith('docs/ARCHITECTURE.md') for w in found))
+            self.assertTrue(any('APP-001.md' in w for w in found))
+            self.assertTrue(any('docs tasks' in w for w in found))
+
+    def test_replanned_plan_gets_brownfield_hint(self):
+        plan = fixture(); plan['tasks'][0]['id'], plan['tasks'][1]['id'] = 'APP-002', 'APP-001'
+        plan['tasks'][1]['dependsOn'] = []; plan['tasks'][0]['dependsOn'] = []
+        errors = check_plan(plan)
+        self.assertTrue(any(m in e for e in errors for m in cr.REPLAN_MARKERS))
+        self.assertEqual(check_plan(plan, brownfield=True), [])
 
 
 if __name__ == '__main__':

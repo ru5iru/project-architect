@@ -5,21 +5,19 @@ import json
 import re
 from pathlib import Path
 
-DOCS = ('PROJECT_SPECIFICATION DECISIONS ARCHITECTURE DATA_MODEL INTERFACE_CONTRACTS '
-        'IMPLEMENTATION_ROADMAP DEVELOPMENT_WORKFLOW GIT_WORKFLOW ENGINEERING_STANDARDS '
-        'TASK_DOCUMENTATION SECURITY_PRIVACY TEST_STRATEGY THIRD_PARTY RELEASE AGENT_START_PROMPT').split()
-REQUIRED = ['README.md', 'AGENTS.md', 'SKILL.md', 'CONTRIBUTING.md', 'CHANGELOG.md',
-            '.gitignore', '.editorconfig', 'docs/TASKS.json',
-            'docs/templates/TASK_RECORD.md', 'docs/templates/ADR.md',
-            'docs/evidence/STARTER_VERIFICATION.md', 'docs/evidence/README.md'] + [f'docs/{d}.md' for d in DOCS]
+# The lean baseline (references/documentation-policy.md). Everything else is optional and added on a trigger.
+REQUIRED = ['README.md', 'AGENTS.md', 'SKILL.md', '.gitignore', '.editorconfig', 'docs/TASKS.json',
+            'docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/DECISIONS.md',
+            'docs/templates/TASK_RECORD.md', 'docs/templates/ADR.md', 'docs/evidence/STARTER_VERIFICATION.md']
+# Core documents that must open with a purpose and an "Update when:" line (warning, not error).
+CORE_DOCS = ['docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/DECISIONS.md', 'README.md', 'AGENTS.md']
+RECORD_WORD_LIMIT = 700
 BROWNFIELD_REQUIRED = [f'docs/{name}.md' for name in (
     'CURRENT_STATE', 'REPOSITORY_ANALYSIS', 'GAP_ANALYSIS', 'BASELINE_VERIFICATION')]
 # Sections a record must also have when its task declares a `surface` (the vertical-slice schema).
 SURFACE_HEADINGS = ['Exercised through', 'Stand-ins introduced', 'Documents affected']
-HEADINGS = ['Objective and scope', 'Implementation', 'Best practices followed',
-            'Decisions and alternatives', 'Design patterns and principles',
-            'Errors and vulnerabilities', 'Verification', 'Transferable learning',
-            'Risks and follow-ups', 'Handoff']
+# Every record needs these. Older, longer records are supersets and still pass.
+HEADINGS = ['Objective and scope', 'Implementation', 'Verification', 'Handoff']
 TOKEN = re.compile(r'\{\{[^\n]+?\}\}')
 
 
@@ -259,13 +257,13 @@ def check_repository(root, baseline=False, brownfield=False, previous=None, skil
         errors += check_revision(previous, plan)
     if not isinstance(plan, dict) or not isinstance(plan.get('tasks'), list):
         return errors
-    roadmap = root / 'docs/IMPLEMENTATION_ROADMAP.md'
-    roadmap_text = roadmap.read_text(encoding='utf-8') if roadmap.is_file() else ''
+    roadmap = root / 'docs/IMPLEMENTATION_ROADMAP.md'  # optional; when present it must list every task
+    roadmap_text = roadmap.read_text(encoding='utf-8') if roadmap.is_file() else None
     for task in plan['tasks']:
         if not isinstance(task, dict) or not isinstance(task.get('id'), str) or not re.fullmatch(r'[A-Z]{2,8}-\d{3,}', task['id']):
             continue
         tid = task['id']
-        if not re.search(r'(?<![\w-])' + re.escape(tid) + r'(?![\w-])', roadmap_text):
+        if roadmap_text is not None and not re.search(r'(?<![\w-])' + re.escape(tid) + r'(?![\w-])', roadmap_text):
             errors.append(f'{tid} missing from roadmap')
         if task.get('status') in ('IN_PROGRESS', 'BLOCKED', 'DONE'):
             record = root / 'docs/evidence' / f'{tid}.md'
@@ -274,6 +272,32 @@ def check_repository(root, baseline=False, brownfield=False, previous=None, skil
             else:
                 errors += [f'{tid}: {e}' for e in check_record(record.read_text(encoding='utf-8'), task['status'], task)]
     return errors
+
+
+def check_warnings(root, plan=None):
+    """Advisory findings about documentation bulk. They never fail the check."""
+    warnings = []
+    for name in CORE_DOCS:
+        path = root / name
+        if path.is_file() and not re.search(r'^\s*(?:>\s*)?Update when:', path.read_text(encoding='utf-8'), re.M):
+            warnings.append(f'{name}: add a purpose line and an "Update when:" line (references/documentation-policy.md)')
+    evidence = root / 'docs/evidence'
+    if evidence.is_dir():
+        for record in sorted(evidence.glob('*-[0-9][0-9][0-9]*.md')):
+            words = len(record.read_text(encoding='utf-8').split())
+            if words > RECORD_WORD_LIMIT:
+                warnings.append(f'{record.name}: {words} words; task records should be short (about {RECORD_WORD_LIMIT} at most)')
+    tasks = plan.get('tasks') if isinstance(plan, dict) else None
+    if isinstance(tasks, list) and tasks:
+        docs = [t for t in tasks if isinstance(t, dict) and t.get('kind') == 'docs']
+        if len(docs) * 10 > len(tasks) * 2 and len(docs) > 2:
+            warnings.append(f'{len(docs)} of {len(tasks)} tasks are docs tasks; write documents inside the task that makes them true')
+    return warnings
+
+
+REPLAN_HINT = ('If this plan was replanned (IDs out of order, requirements retired, tasks superseded), '
+               're-run with --brownfield, which keeps history intact.')
+REPLAN_MARKERS = ('IDs must be numerically ordered', 'invalid retirement reason', 'invalid status')
 
 
 def main():
@@ -295,8 +319,18 @@ def main():
         errors = check_repository(args.root.resolve(), args.baseline, args.brownfield, previous, args.skill_dir)
     except (OSError, UnicodeError, ValueError) as exc:
         errors = [f'Cannot read repository: {exc}']
+    warnings = []
+    if not errors:
+        try:
+            warnings = check_warnings(args.root.resolve(), json.loads((args.root / 'docs/TASKS.json').read_text(encoding='utf-8')))
+        except (OSError, ValueError):
+            pass
+    if warnings:
+        print('\n'.join(f'WARN: {w}' for w in warnings))
     if errors:
         print('\n'.join(f'ERROR: {e}' for e in errors))
+        if not args.brownfield and any(m in e for e in errors for m in REPLAN_MARKERS):
+            print(f'HINT: {REPLAN_HINT}')
         return 1
     print('PASS: structural repository, plan and task-record checks. Review/CI and correctness are not proven.')
     return 0
