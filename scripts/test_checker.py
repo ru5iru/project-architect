@@ -352,5 +352,26 @@ class ParallelTests(unittest.TestCase):
             self.assertTrue(any('no touches' in w for w in check_warnings(Path(tmp), plan)))
 
 
+class TeamSkillTests(unittest.TestCase):
+    def repo(self, root):
+        for name in REQUIRED:
+            path = root / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_text('Example', encoding='utf-8')
+        skill = '---\nname: example-task\ndescription: Example skill.\n---\nInstructions.\n'
+        (root / 'SKILL.md').write_text(skill, encoding='utf-8')
+        copy_ = root / '.agents/skills/example-task/SKILL.md'; copy_.parent.mkdir(parents=True); copy_.write_text(skill, encoding='utf-8')
+        (root / 'docs/TASKS.json').write_text(json.dumps(fixture()), encoding='utf-8')
+
+    def test_team_skills_are_validated_when_present(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); self.repo(root)
+            lead = root / '.agents/skills/example-lead/SKILL.md'; lead.parent.mkdir(parents=True)
+            lead.write_text('---\nname: example-lead\ndescription: Coordinates.\n---\nBody\n', encoding='utf-8')
+            self.assertEqual(check_repository(root, True), [])
+            lead.write_text('---\nname: wrong-name\ndescription: Coordinates.\n---\nBody\n', encoding='utf-8')
+            self.assertTrue(any('Invalid team skill manifest' in e for e in check_repository(root, True)))
+            lead.write_text('---\nname: example-lead\ndescription: {{WHAT}}\n---\nBody\n', encoding='utf-8')
+            self.assertTrue(any('Unresolved template token' in e for e in check_repository(root, True)))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

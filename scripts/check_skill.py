@@ -16,6 +16,8 @@ REQUIRED = (
     'assets/templates/optional/DATA_MODEL.md assets/templates/optional/INTERFACE_CONTRACTS.md assets/templates/optional/SECURITY_PRIVACY.md '
     'assets/templates/optional/TEST_STRATEGY.md assets/templates/optional/RELEASE.md assets/templates/optional/THIRD_PARTY.md '
     'assets/templates/optional/CONTRIBUTING.md assets/templates/optional/CHANGELOG.md '
+    'assets/templates/team/LEAD_SKILL.md assets/templates/team/REVIEW_SKILL.md docs/TEAM.md '
+    'skills/pa-discovery/SKILL.md skills/pa-designer/SKILL.md skills/pa-planner/SKILL.md skills/pa-scaffolder/SKILL.md skills/pa-auditor/SKILL.md '
     'assets/templates/AGENTS.md assets/templates/TASK_SKILL.md assets/templates/TASK_RECORD.md '
     'assets/templates/ADR.md assets/templates/TASKS.example.json '
     'assets/templates/pull_request_template.md assets/templates/CURRENT_STATE.md assets/templates/GAP_ANALYSIS.md '
@@ -159,7 +161,7 @@ def parse_frontmatter(text):
     return data, errors
 
 
-def check_frontmatter(text):
+def check_frontmatter(text, expected_name=SKILL_NAME):
     """Validate against the Agent Skills specification limits."""
     data, errors = parse_frontmatter(text)
     if data is None:
@@ -172,8 +174,8 @@ def check_frontmatter(text):
         errors.append('Missing name')
     elif len(name) > 64 or not NAME_RE.fullmatch(name):
         errors.append('name must be 1-64 lowercase letters, digits and single hyphens')
-    elif name != SKILL_NAME:
-        errors.append(f'name must be {SKILL_NAME}')
+    elif name != expected_name:
+        errors.append(f'name must be {expected_name}')
     if not isinstance(description, str) or not description.strip():
         errors.append('Missing description')
     elif len(description) > 1024:
@@ -199,9 +201,23 @@ def release_versions(root):
 def check_template_purposes(root):
     """Every template for a core or optional document must state when it is updated."""
     names = ['PROJECT_README.md', 'AGENTS.md', 'PROJECT_SPECIFICATION.md', 'ARCHITECTURE.md', 'DECISIONS.md', 'STARTER_VERIFICATION.md']
-    paths = [root / 'assets/templates' / n for n in names] + sorted((root / 'assets/templates/optional').glob('*.md'))
+    paths = [root / 'assets/templates' / n for n in names] + sorted((root / 'assets/templates/optional').glob('*.md')) + sorted((root / 'assets/templates/team').glob('*.md'))
     return [f'{p.relative_to(root)}: add a purpose line and an "Update when:" line'
             for p in paths if p.is_file() and not re.search(r'^Update when:', p.read_text(encoding='utf-8'), re.M)]
+
+
+def check_role_skills(root):
+    """Each team role under skills/ is a valid Agent Skill whose name matches its folder."""
+    errors = []
+    for path in sorted((root / 'skills').glob('*/SKILL.md')):
+        folder = path.parent.name
+        data, problems = check_frontmatter(path.read_text(encoding='utf-8'), expected_name=folder)
+        errors += [f'skills/{folder}/SKILL.md: {p}' for p in problems]
+        if data and not folder.startswith('pa-'):
+            errors.append(f'skills/{folder}: role skill names start with pa-')
+        if len(path.read_text(encoding='utf-8').splitlines()) > 80:
+            errors.append(f'skills/{folder}/SKILL.md: keep role skills under 80 lines; move detail to references/')
+    return errors
 
 
 def main():
@@ -210,6 +226,7 @@ def main():
     errors += [f'No template for required generated file: {m}' for m in missing_templates(ROOT)]
     errors += check_eval_cases(ROOT)
     errors += check_template_purposes(ROOT)
+    errors += check_role_skills(ROOT)
     skill = ROOT / 'SKILL.md'
     if skill.is_file():
         data, problems = check_frontmatter(skill.read_text(encoding='utf-8'))

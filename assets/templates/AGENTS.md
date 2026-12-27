@@ -10,7 +10,7 @@ Update when: a rule, command or convention changes.
 README.md, docs/PROJECT_SPECIFICATION.md, docs/ARCHITECTURE.md, docs/DECISIONS.md, the task in docs/TASKS.json and its predecessors' records. Read the code you will change. If sources contradict each other, stop and resolve it before editing.
 
 ## Rules
-1. One task per invocation, unless the owner approves a batch of consecutive tasks from one phase (each keeps its own record, commit and checks; the batch stops at the first failure). Take the first eligible TODO task whose prerequisites are accepted on the integration branch, or resume the active one. Do not parallelize or start the next task on your own.
+1. One task per invocation, unless the owner approves a batch of consecutive tasks from one phase (each keeps its own record, commit and checks; the batch stops at the first failure). Take the first eligible TODO task whose prerequisites are accepted on the integration branch, or resume the active one. Do not start the next task on your own. Tasks run in parallel only when the plan sets `maxActive` above 1, the lead assigns them, and their `touches` do not overlap.
 2. Check `git status` and the branch first. Keep the owner's changes. Work on a short-lived `task/<id>-<slug>` branch, never on the integration branch.
 3. Copy docs/templates/TASK_RECORD.md to docs/evidence/<ID>.md, set the task IN_PROGRESS, make the smallest coherent change, and test it, including failure paths.
 4. Before DONE, use the result through its real entry point (the task's `surface`) and record the input and what you observed. A check you did not run is NOT RUN, never PASS.

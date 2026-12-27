@@ -128,6 +128,15 @@ Read [repository-contract.md](references/repository-contract.md), [documentation
 - Deliver a concise summary: confirmed decisions, scope, phase/task counts from the actual backlog, repository links, key docs, first eligible task, setup commands, a short agent invocation, test results and remaining blockers. Do not drown the owner in the entire plan in chat if the artifact contains it.
 - **Gate: stop at the pre-development baseline.**
 
+## 4. Working as a team
+
+When the client can run sub-agents or several sessions, act as the lead and delegate steps 1 to 5 to the roles in [skills/](skills/), described in [docs/TEAM.md](docs/TEAM.md): `pa-discovery`, then `pa-designer`, `pa-planner` and `pa-scaffolder`, then an independent `pa-auditor` that reads only the produced files. A single agent follows steps 1 to 5 directly; the roles are the same work.
+
+- The lead alone talks to the owner and keeps `docs/DECISIONS.md` current. Roles return questions to the lead and do not ask the owner.
+- Roles hand off through files (decisions, specification, architecture, `docs/TASKS.json`, the repository), never through shared memory, and create no extra documents for the handoff.
+- Pass each role only what it reads and the gate it must respect. Resolve the auditor's findings through the author role, then re-audit. All owner gates above still apply.
+- Offer the delivery team (`<project>-lead`, `<project>-task`, `<project>-review`, from [assets/templates/team/](assets/templates/team/)) only when the owner wants several agents or an independent reviewer. Parallel tasks need `maxActive` and `touches` in the plan; the default stays one task at a time.
+
 ## Quality bar
 
 - No universal stack assumptions, unverified claims, invented tests, fabricated research, hidden external services or unsafe remote Git actions.

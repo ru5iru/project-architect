@@ -57,6 +57,7 @@ The skill infers the mode from your request. Existing repositories are read-only
 | Copy a prompt for my stage | [Prompt library](docs/PROMPTS.md) |
 | Understand how the skill works | [Skill architecture](docs/ARCHITECTURE.md) |
 | See what a generated project looks like | [Generated repository](docs/GENERATED_REPOSITORY.md), [golden example](examples/golden/) |
+| Run it with several agents | [Working as a team](docs/TEAM.md) |
 | Use it on an existing codebase | [Existing project guide](docs/EXISTING_PROJECT_GUIDE.md) |
 | Fix a problem | [Troubleshooting](docs/TROUBLESHOOTING.md) |
 | Know what has and has not been tested | [Verification](VERIFICATION.md), [compatibility](docs/COMPATIBILITY.md) |
@@ -85,6 +86,7 @@ The generated repository has its own instructions. Each task requires tests, a C
 | Path | Purpose |
 | --- | --- |
 | [`SKILL.md`](SKILL.md) | The skill: modes, capability tiers and gated steps |
+| [`skills/`](skills/) | Team role skills (discovery, design, planning, scaffolding, audit); see [working as a team](docs/TEAM.md) |
 | [`references/`](references/) | Discovery, planning, engineering policy and output contracts |
 | [`assets/`](assets/) | Templates for generated projects and an illustrative task record |
 | [`adapters/`](adapters/) | Per-client install and invocation notes |

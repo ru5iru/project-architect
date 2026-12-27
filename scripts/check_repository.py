@@ -277,6 +277,14 @@ def check_repository(root, baseline=False, brownfield=False, previous=None, skil
             copy = root / skill_path / match[1] / 'SKILL.md'
             if not copy.is_file() or copy.read_bytes() != skill.read_bytes():
                 errors.append(f'Discoverable task skill is missing or differs from root skill ({skill_path.as_posix()}/{match[1]}/SKILL.md)')
+    for role in ('lead', 'review'):
+        for candidate in sorted((root / skill_path).glob(f'*-{role}/SKILL.md')):
+            text = candidate.read_text(encoding='utf-8')
+            head = re.match(r'---\nname: ([a-z0-9]+(?:-[a-z0-9]+)*)\n', text)
+            if not head or head[1] != candidate.parent.name or not re.search(r'^description: .+', text, re.M):
+                errors.append(f'Invalid team skill manifest: {candidate.relative_to(root).as_posix()} (name must match its folder)')
+            elif TOKEN.search(text):
+                errors.append(f'Unresolved template token in {candidate.relative_to(root).as_posix()}')
     try:
         plan = json.loads((root / 'docs/TASKS.json').read_text(encoding='utf-8'))
     except (OSError, ValueError) as exc:
