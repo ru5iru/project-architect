@@ -1,5 +1,8 @@
 # Data model
 
+Purpose: how data is structured, kept and migrated.
+Update when: a table, field, constraint or retention rule changes.
+
 ## Entities
 | Entity | Fields (type, constraints) | Owner/source | Retention |
 |---|---|---|---|

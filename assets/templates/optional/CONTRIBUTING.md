@@ -1,5 +1,8 @@
 # Contributing to {{PROJECT_NAME}}
 
+Purpose: how an outside contributor sets up and submits a change.
+Update when: the setup or review process changes.
+
 ## Setup
 {{ACTUAL_SETUP_STEPS}}
 

@@ -1,5 +1,8 @@
 # Security and privacy
 
+Purpose: what is protected, from whom, and how.
+Update when: a trust boundary, data flow or mitigation changes.
+
 ## Assets and trust boundaries
 {{WHAT_MUST_BE_PROTECTED_AND_WHERE_TRUST_CHANGES}}
 

@@ -1,5 +1,8 @@
 # Third-party dependencies
 
+Purpose: which dependencies are used, from where and under which license.
+Update when: a dependency is added, upgraded or removed.
+
 | Name | Purpose | Version | License | Source checked (URL, date) | Status |
 |---|---|---|---|---|---|
 | {{NAME}} | {{WHY_NEEDED}} | {{VERSION_OR_RANGE}} | {{LICENSE}} | {{URL_AND_ACCESS_DATE}} | {{VERIFIED_OR_UNVERIFIED}} |

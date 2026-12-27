@@ -1,5 +1,8 @@
 # Project specification
 
+Purpose: what must be true for the project to count as done, with observable acceptance.
+Update when: scope or an acceptance criterion changes. Never renumber IDs.
+
 ## Problem and outcome
 {{PROBLEM_USERS_AND_DESIRED_OUTCOME}}
 
@@ -29,4 +32,4 @@ Thresholds below are hypotheses until the owner approves them and they are measu
 ## Constraints and assumptions
 {{CONSTRAINTS_AND_LABELED_ASSUMPTIONS}}
 
-Acceptable to keep minimal when: the project is a small utility. Keep at least one requirement with an observable acceptance criterion.
+Keep it as short as the project allows. A small utility needs the problem, a few requirements with observable acceptance, and the non-goals. Drop empty tables.

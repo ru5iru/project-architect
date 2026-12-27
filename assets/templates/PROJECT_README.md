@@ -2,36 +2,37 @@
 
 {{ONE_PARAGRAPH_PROBLEM_AND_OUTCOME}}
 
-**Status:** pre-development baseline. No roadmap task is implemented. See [docs/TASKS.json](docs/TASKS.json) for the plan.
+Purpose: the front door. What this is, how to run it, where everything else is.
+Update when: setup, scope, status or the documentation map changes.
 
-## Confirmed scope
-- In scope (MVP): {{MVP_SCOPE}}
-- Non-goals: {{NON_GOALS}}
+**Status:** pre-development. No task is implemented yet; the plan is [docs/TASKS.json](docs/TASKS.json).
 
-## Architecture summary
-{{TWO_TO_FIVE_SENTENCES_AND_LINK_TO_docs/ARCHITECTURE.md}}
+## Scope
+- MVP: {{MVP_SCOPE}}
+- Not doing: {{NON_GOALS}}
 
-## Prerequisites
-{{TOOLS_AND_VERSIONS_ACTUALLY_REQUIRED}}
+## Run it
+Prerequisites: {{TOOLS_AND_VERSIONS_ACTUALLY_REQUIRED}}
 
-## Commands
-Only list commands that exist in this repository and have been run, with their results recorded in [docs/evidence/STARTER_VERIFICATION.md](docs/evidence/STARTER_VERIFICATION.md).
+Only commands that exist and have been run belong here.
 
 | Purpose | Command |
 |---|---|
-| Plan and evidence check | `{{CHECK_COMMAND}}` |
+| Check the plan and records | `{{CHECK_COMMAND}}` |
 | Tests | `{{TEST_COMMAND_OR_NOT_YET_AVAILABLE}}` |
 
-## Documentation map
-| Need | File |
+## Where things are
+| To learn | Read |
 |---|---|
-| Requirements | [docs/PROJECT_SPECIFICATION.md](docs/PROJECT_SPECIFICATION.md) |
-| Decisions and open questions | [docs/DECISIONS.md](docs/DECISIONS.md) |
-| Plan and order | [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) |
-| How agents work here | [AGENTS.md](AGENTS.md) |
+| What must be true | [docs/PROJECT_SPECIFICATION.md](docs/PROJECT_SPECIFICATION.md) |
+| How it is built and why | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| What is decided, open or assumed | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| The plan and task status | [docs/TASKS.json](docs/TASKS.json) |
+| How to work here | [AGENTS.md](AGENTS.md) |
+| What a finished task did | `docs/evidence/<ID>.md` |
+
+## Phases
+{{PHASE_NAMES_WITH_ONE_LINE_GOALS}}
 
 ## First task
 {{FIRST_ELIGIBLE_TASK_ID_AND_TITLE}}
-
-## Known limitations
-{{HONEST_LIMITATIONS}}

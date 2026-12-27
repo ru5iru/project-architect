@@ -1,5 +1,8 @@
 # Changelog
 
+Purpose: what changed in each release.
+Update when: a release is cut.
+
 All notable changes to {{PROJECT_NAME}} are recorded here.
 
 ## Unreleased

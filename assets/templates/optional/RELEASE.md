@@ -1,5 +1,8 @@
 # Release
 
+Purpose: how a release is built, shipped and rolled back.
+Update when: packaging, deployment or rollback changes.
+
 ## Readiness checklist
 - [ ] All MVP tasks `DONE` and accepted on {{INTEGRATION_BRANCH}}
 - [ ] Repository checks and tests pass in CI (observed, not assumed)

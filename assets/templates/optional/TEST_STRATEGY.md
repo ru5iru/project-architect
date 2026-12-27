@@ -1,5 +1,8 @@
 # Test strategy
 
+Purpose: how this project is tested where that is not obvious.
+Update when: a test level, fixture or command changes.
+
 ## Levels
 | Level | What it covers | Tools | When it runs |
 |---|---|---|---|

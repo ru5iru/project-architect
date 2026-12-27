@@ -1,5 +1,8 @@
 # Interface contracts
 
+Purpose: the exact shapes, errors and examples of each public interface.
+Update when: an interface, input, output or error changes.
+
 ## Public interfaces
 For each interface: purpose, inputs, outputs, validation rules, errors, and a synthetic example.
 
