@@ -28,7 +28,8 @@ Each role works from a small set of methods. They shape the questions and the ou
 - User flows first, then screens. For each screen: purpose, data, actions and states (empty, loading, error, success).
 - Accessibility basics: keyboard, contrast, labels, focus.
 - Follow an existing design system or the owner's provided designs exactly; do not add styling decisions the owner did not make.
-- Wireframes in the format the owner chooses.
+- Offer two realistic layouts per key screen and two or three visual directions with concrete values; recommend one.
+- Wireframes only where words are not enough, at the fidelity and in the format the owner chooses; revise one screen at a time until approved. See [ux-design.md](ux-design.md).
 
 ## Developer
 - Work on one task, on its branch, from the task skill. Test first where it fits.

@@ -183,7 +183,7 @@ class SkillDirTests(unittest.TestCase):
     def test_skill_dir_must_stay_inside_repository(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); self.build(root, '.agents/skills')
-            for bad in ('../outside', '/etc', '.'):
+            for bad in ('../outside', '/etc', '.', 'C:outside', r'C:\outside', r'\outside', r'..\outside'):
                 self.assertTrue(any('--skill-dir' in e for e in check_repository(root, True, skill_dir=bad)), bad)
 
 
@@ -371,6 +371,34 @@ class TeamSkillTests(unittest.TestCase):
             self.assertTrue(any('Invalid team skill manifest' in e for e in check_repository(root, True)))
             lead.write_text('---\nname: example-lead\ndescription: {{WHAT}}\n---\nBody\n', encoding='utf-8')
             self.assertTrue(any('Unresolved template token' in e for e in check_repository(root, True)))
+
+
+class DocumentBulkWarningTests(unittest.TestCase):
+    def write(self, root, name, text):
+        path = root / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_text(text, encoding='utf-8')
+
+    def test_budget_path_and_log_warnings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, 'docs/DECISIONS.md', 'Update when: x\n\n## Interview answers\nSaved in C:\\Users\\someone\\project\n' + 'word ' * 1300)
+            found = check_warnings(root, fixture())
+            self.assertTrue(any('docs/DECISIONS.md: 13' in w and 'budget 1200' in w for w in found))
+            self.assertTrue(any('absolute local path' in w for w in found))
+            self.assertTrue(any('interview or session log' in w for w in found))
+            self.assertFalse(any('budget' in w for w in check_warnings(root, fixture(), budgets=False)))
+
+    def test_fenced_diagrams_do_not_count_toward_budgets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, 'docs/UX.md', 'Update when: x\n\n```text\n' + 'box ' * 2000 + '\n```\nShort prose.\n')
+            self.assertFalse(any('docs/UX.md' in w and 'budget' in w for w in check_warnings(root, fixture())))
+
+    def test_total_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ('README.md', 'AGENTS.md', 'docs/ARCHITECTURE.md', 'docs/DATA_MODEL.md', 'docs/INTERFACE_CONTRACTS.md', 'docs/THIRD_PARTY.md'):
+                self.write(root, name, 'Update when: x\n' + 'word ' * 1300)
+            self.assertTrue(any('Core documents total' in w for w in check_warnings(root, fixture())))
 
 
 if __name__ == '__main__':

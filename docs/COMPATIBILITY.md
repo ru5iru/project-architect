@@ -57,6 +57,9 @@ Case definitions, prompts and failure conditions are in [eval-cases.json](../ref
 | E27 | Handoffs wait for approval and the owner can jump roles | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E28 | Diagram format is asked, not chosen | chat | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E29 | External skill is used when available and reported when not | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E30 | Trial mode records a verifiable journal | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E31 | UX designer discusses the design and draws wireframes only when needed | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E32 | Decision log records decisions, not the conversation | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 
 ## Scoring
 

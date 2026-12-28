@@ -32,20 +32,26 @@ Add one only when its trigger is true, say which trigger in the decision log, an
 |---|---|
 | docs/DATA_MODEL.md | more than a handful of entities, or a migration or retention rule that ARCHITECTURE.md cannot hold clearly |
 | docs/INTERFACE_CONTRACTS.md | other programs or people consume a public API, file format or command, and they need exact shapes and errors |
-| docs/SECURITY_PRIVACY.md | the project handles personal data, credentials, untrusted input at a network boundary or money |
+| docs/SECURITY_PRIVACY.md | the project handles other people's data, credentials, money, or untrusted input beyond localhost. The owner's own notes on their own machine do not qualify |
 | docs/TEST_STRATEGY.md | testing needs a non-obvious approach (hardware, long-running jobs, external services, performance targets) |
 | docs/RELEASE.md | something will ship to users, with packaging, deployment or rollback steps that are not obvious |
-| docs/THIRD_PARTY.md | a license, source or compliance question needs a standing answer |
+| docs/THIRD_PARTY.md | the project is redistributed, or the owner has a license or compliance requirement. For a personal app a lockfile is the provenance; do not copy dependency license files into the repository |
 | CONTRIBUTING.md, CHANGELOG.md | the project has outside contributors, or publishes releases |
 | docs/adr/NNNN-*.md | one significant decision needs its context and alternatives kept; see below |
 
 An ADR is for a decision that is expensive to reverse or that a new person will otherwise reverse by accident: architecture, data and security boundaries, public contracts, licenses, long-term dependencies. Everything smaller is a row in DECISIONS.md.
+
+## Decisions, not conversations
+
+`docs/DECISIONS.md` records what was decided, why, and which option was rejected, one line each, plus open questions, assumptions and a short status block for resuming. It does not record the questions asked, the owner's replies word for word, handoffs, approvals or process steps, and the specification has no interview section. The conversation itself is not a project document. Never record absolute local paths or personal identifiers.
 
 ## One home per fact
 
 Every fact lives in exactly one file. Other files link to it. Requirements live in the specification, the plan in TASKS.json, decisions in DECISIONS.md, commands in AGENTS.md. A README that repeats the architecture, or an architecture document that repeats the requirements, will be wrong in one place within a week.
 
 ## Size and shape
+
+Budgets, in words, enforced as warnings by the checker: README 600, AGENTS 700, specification 1000, architecture 1200, decisions 1200, UX 800, all core documents together 7000. A document over budget is carrying detail that tests, code or another file should hold, or repeated facts.
 
 - Every document opens with a purpose line and an `Update when:` line. The checker warns when one is missing.
 - Write for a reader who has read nothing else. Lead with the answer. Use a table only for a real comparison. Use a diagram only where it explains more than a paragraph.

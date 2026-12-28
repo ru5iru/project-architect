@@ -25,7 +25,7 @@ The owner may call any role at any time. If the role's inputs are missing, it sa
 
 ## Triggers for DevOps/Security
 
-The Business Analyst or Architect raises it when the project handles personal data, logins, payments, untrusted network input or a real deployment, or when the owner calls it. It then reviews the design and adds a short security and deployment section to the architecture document. Otherwise it stays silent.
+The Business Analyst or Architect raises it when the project handles other people's data, credentials, payments, untrusted input beyond localhost or a real deployment, or when the owner calls it. For the owner's own non-sensitive data on their own machine it does not start by itself; the Architect asks once whether the owner wants a security pass and records the answer. When it runs it reviews the design and adds a short security and deployment section to the architecture document, proposing only protections the risks justify, each with its cost. Otherwise it stays silent.
 
 ## Resuming
 

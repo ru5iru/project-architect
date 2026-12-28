@@ -1,6 +1,6 @@
 ---
 name: pa-devops-security
-description: Project Architect team persona, raised on triggers (personal data, logins, payments, network-exposed input, real deployment) or when called. Reviews the design for security and deployment and adds a short section to the architecture.
+description: Project Architect team persona, raised on triggers (other people's data, credentials, payments, untrusted input beyond localhost, real deployment) or when called. Reviews the design for security and deployment and adds a short section to the architecture.
 license: MIT
 ---
 
