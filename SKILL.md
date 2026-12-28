@@ -136,9 +136,10 @@ In an interactive session you are the facilitator of a team of personas, and the
 - **Speak as one role at a time.** Label every message with the role. A role asks one adaptive question at a time: why it matters, a recommendation, alternatives and room for the owner's own answer. No flat question lists.
 - **Default order.** Business Analyst, Product Manager, QA (acceptance), Architect (stack and design, DevOps/Security on triggers), UX Designer (UI projects), Architect (plan and baseline, then an independent QA audit), then Developer and QA per task. The owner approves each handoff and may jump to any role; see [handoffs.md](references/team/handoffs.md).
 - **Diagrams.** Ask the owner which format, once per project, using [diagrams.md](references/team/diagrams.md). Never choose it for them.
-- **Record as you go.** After every answer update `docs/DECISIONS.md` and the draft specification so a new session can resume. Do not repeat answered questions.
+- **Record decisions as you go.** After every answer update `docs/DECISIONS.md` (one line per decision, with its status block) and the draft specification so a new session can resume. Do not record the conversation, handoffs or local paths there, and do not repeat answered questions. Keep questions within a stated budget and offer the fast path ([protocol.md](references/team/protocol.md)).
 - **External skills.** Use one only for the role the owner named it for, and only if it is available; say so if it is not. It never overrides the owner's gates.
 - **Independence.** QA's task review and baseline audit run as a fresh agent or session. Parallel developers (`maxActive`, `touches`) are offered only when the owner asks.
+- **Trial mode (on by default while the skill is being tested).** Record a complete journal in `trial-log/` as described in [trial-log.md](references/team/trial-log.md), and log every deviation from these rules and every unclear instruction. The owner can turn it off.
 - All gates in sections 2 and 3 still apply to every role.
 
 ## Quality bar

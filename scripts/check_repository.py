@@ -17,6 +17,7 @@ RECORD_WORD_LIMIT = 700
 WORD_BUDGETS = {'README.md': 600, 'AGENTS.md': 700, 'docs/PROJECT_SPECIFICATION.md': 1000,
                 'docs/ARCHITECTURE.md': 1200, 'docs/DECISIONS.md': 1200, 'docs/UX.md': 800}
 TOTAL_WORD_BUDGET = 7000
+FENCED = re.compile(r'^```.*?^```', re.S | re.M)
 LOCAL_PATH = re.compile(r'[A-Za-z]:\\(?:Users|Documents and Settings)\\|/(?:Users|home)/[A-Za-z0-9._-]+/')
 LOG_HEADING = re.compile(r'^#{1,6}\s.*\b(interview (?:answers|state|log)|transcript|session log)\b', re.I | re.M)
 BROWNFIELD_REQUIRED = [f'docs/{name}.md' for name in (
@@ -332,7 +333,7 @@ def check_warnings(root, plan=None, budgets=True):
         if not path.is_file():
             continue
         text = path.read_text(encoding='utf-8')
-        words = len(text.split())
+        words = len(FENCED.sub(' ', text).split())  # diagrams and wireframes in code fences are not prose
         docs_total += words
         if budgets and name in WORD_BUDGETS and words > WORD_BUDGETS[name]:
             warnings.append(f'{name}: {words} words, budget {WORD_BUDGETS[name]}. Cut repeated facts and detail that tests or code will hold, or split by reader need')

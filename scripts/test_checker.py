@@ -387,6 +387,12 @@ class DocumentBulkWarningTests(unittest.TestCase):
             self.assertTrue(any('interview or session log' in w for w in found))
             self.assertFalse(any('budget' in w for w in check_warnings(root, fixture(), budgets=False)))
 
+    def test_fenced_diagrams_do_not_count_toward_budgets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, 'docs/UX.md', 'Update when: x\n\n```text\n' + 'box ' * 2000 + '\n```\nShort prose.\n')
+            self.assertFalse(any('docs/UX.md' in w and 'budget' in w for w in check_warnings(root, fixture())))
+
     def test_total_budget(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

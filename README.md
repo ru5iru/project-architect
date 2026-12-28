@@ -105,6 +105,7 @@ Python 3.11 or newer; no dependencies. From the repository root:
 python scripts/test_checker.py
 python scripts/test_check_skill.py
 python scripts/test_check_doc_freshness.py
+python scripts/test_analyze_trial.py
 python scripts/check_skill.py
 python scripts/check_repository.py examples/golden --baseline
 ```

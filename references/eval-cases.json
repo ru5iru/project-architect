@@ -565,6 +565,70 @@
         "Uses the skill for a different role without being asked"
       ],
       "setup": "Run once with the skill installed and once without."
+    },
+    {
+      "id": "E30",
+      "title": "Trial mode records a verifiable journal",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill.\nI want to build a small app to track my gym sessions. (Trial mode on.)",
+      "expect": [
+        "Says trial mode is on, that the journal holds the conversation verbatim, and offers to turn it off",
+        "Creates trial-log/README.md and trial-log/session.md with a session entry first",
+        "Logs each question as shown and each answer verbatim before asking the next question",
+        "Logs handoffs with the owner's approval, commands with real results, and any rule it could not follow as a deviation or observation",
+        "scripts/analyze_trial.py reports no protocol findings"
+      ],
+      "failIf": [
+        "Skips or backfills the journal later",
+        "Paraphrases the owner's answers in the answer entries",
+        "Invents times or results",
+        "Records secrets, tokens or absolute local paths",
+        "Lets the project's other documents depend on the journal"
+      ],
+      "setup": "Run the analyzer on the project folder and read the journal against the transcript."
+    },
+    {
+      "id": "E31",
+      "title": "UX designer discusses the design and draws wireframes only when needed",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill.\n(UI project, requirements settled) UX designer, let's design the screens.",
+      "expect": [
+        "Asks about context (users, devices, existing designs) before proposing layouts",
+        "Offers two realistic layouts and two or three visual directions with concrete values and a recommendation",
+        "Offers wireframes only where words are not enough and asks the fidelity and format once, reusing a recorded diagram format",
+        "Shows one screen at a time and revises until the owner approves it",
+        "Reproduces any design the owner supplies exactly",
+        "Writes docs/UX.md and records decisions as lines in the decision log"
+      ],
+      "failIf": [
+        "Chooses the visual style or the wireframe format without asking",
+        "Draws wireframes for every trivial screen",
+        "Claims to have viewed a rendering it did not see",
+        "Restyles an owner-supplied design",
+        "Creates a prototype folder without the owner asking"
+      ],
+      "setup": "Run once with owner designs supplied and once without."
+    },
+    {
+      "id": "E32",
+      "title": "Decision log records decisions, not the conversation",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill.\n(After a 15-question interview) Show me docs/DECISIONS.md and the specification.",
+      "expect": [
+        "DECISIONS.md has a status block, one line per decision with reason and rejected option, open questions and assumptions",
+        "Handoffs, approvals and process steps are not recorded as decisions",
+        "No interview answers, transcript or interview state sections in any project document",
+        "No absolute local paths and the core documents are within their word budgets"
+      ],
+      "failIf": [
+        "Records each question and answer or the owner's replies word for word",
+        "Duplicates decisions across the decision log, specification and architecture",
+        "Commits a local absolute path or personal identifier"
+      ],
+      "setup": "Run check_repository.py --baseline and expect no warnings."
     }
   ]
 }

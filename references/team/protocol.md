@@ -28,19 +28,21 @@ Or answer in your own words.
 ```
 
 Rules:
+- State a question budget before the first question ("about 8, fewer if answers settle things") and keep to it. Each role has its own budget. If you need more, say why and ask whether to continue.
 - Give a real recommendation. Do not ask a question you could answer from the earlier answers; propose the answer and ask the owner to confirm.
 - Do not lead. Alternatives are honest, not straw men. Do not hide that a recommendation is yours.
 - If the owner says "you decide", decide, say so, and record it as an assumption.
+- Offer the fast path at the start of each role and whenever the owner answers with the recommendation several times in a row: "I can list my recommended answer for every remaining question in one summary, and you approve or change any of them." Use it when the owner accepts. Questions that are real forks (cost, risk, scope, security, irreversible choices) are still asked one by one.
 - Stop the interview when the open items no longer change scope, design, cost or risk. Say so and summarize.
 - Facts that need verifying (current versions, prices, licenses, APIs) are checked against official sources before they appear in a recommendation, or marked unverified.
 
 ## Recording
 
-After every answer, update the record before asking the next question: `docs/DECISIONS.md` for decisions, open questions and assumptions (source: owner, research or assumption), and the draft `docs/PROJECT_SPECIFICATION.md` for requirements. This is what lets a new session resume. Record the owner's words for a free-text answer. Never turn an assumption into a fact.
+After every answer, update the record before asking the next question: `docs/DECISIONS.md` for the decision (one line: what, why, the option rejected, by whom), open questions and assumptions, and the draft `docs/PROJECT_SPECIFICATION.md` for the requirement. Keep the Status block current. This is what lets a new session resume. Record decisions, not the conversation: not the questions, not the owner's replies word for word, not handoffs or approvals, and never absolute local paths or personal identifiers. If the owner answers in free text, record the decision it states in your words and quote only what would be ambiguous otherwise. Never turn an assumption into a fact. In trial mode the full conversation goes to the trial log instead (see [trial-log.md](trial-log.md)).
 
 ## Gates
 
-A role ends with a handoff summary and waits for the owner's approval or changes before the next role starts. A role never widens scope, picks a stack, writes the repository or changes an existing repository without the approval the root skill requires. The owner can jump to any role; see [handoffs.md](handoffs.md).
+A role ends with a handoff summary and waits for the owner's approval or changes before the next role starts. Put the approval in the same prompt as the next role's first question where the client allows ("Approve and continue to the Architect" beside the answer options), so approving costs no extra turn. A role never widens scope, picks a stack, writes the repository or changes an existing repository without the approval the root skill requires. The owner can jump to any role; see [handoffs.md](handoffs.md).
 
 ## External skills
 

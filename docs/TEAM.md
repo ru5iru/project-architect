@@ -12,7 +12,7 @@ Nothing here has been run on a real client yet; see [COMPATIBILITY.md](COMPATIBI
 | Business Analyst | [pa-business-analyst](../skills/pa-business-analyst/SKILL.md) | The interview and the refined requirements; business diagrams on request |
 | Product Manager | [pa-product-manager](../skills/pa-product-manager/SKILL.md) | MVP, non-goals, phases, success measures |
 | Architect | [pa-architect](../skills/pa-architect/SKILL.md) | Stack and design discussion, task plan, the initial repository; system diagrams on request |
-| UI/UX Designer | [pa-ux-designer](../skills/pa-ux-designer/SKILL.md) | Flows, screens and states, for projects with a UI |
+| UI/UX Designer | [pa-ux-designer](../skills/pa-ux-designer/SKILL.md) | Design conversation, flows, screens, look and states, and wireframes or an HTML prototype when you want them, for projects with a UI |
 | Developer | [pa-developer](../skills/pa-developer/SKILL.md) | One task at a time, using a stack skill you name |
 | QA/Tester | [pa-qa](../skills/pa-qa/SKILL.md) | Acceptance with you, baseline audit, independent task review |
 | DevOps/Security | [pa-devops-security](../skills/pa-devops-security/SKILL.md) | Security and deployment, only when triggered or called |
@@ -25,8 +25,8 @@ Methods per role are in [techniques.md](../references/team/techniques.md).
 2. **Business Analyst** interviews you.
 3. **Product Manager** agrees the MVP and the order of phases.
 4. **QA** agrees acceptance criteria with you.
-5. **Architect** discusses the stack and design with you, option by option. DevOps/Security joins if the project handles personal data, logins, payments, network input or a real deployment.
-6. **UX Designer** agrees flows and screens, for projects with a UI.
+5. **Architect** discusses the stack and design with you, option by option. DevOps/Security joins if the project handles other people's data, credentials, payments, untrusted input beyond localhost or a real deployment.
+6. **UX Designer** discusses flows, layouts and the look with you, offers wireframes where words are not enough in the fidelity and format you choose, and revises screen by screen until you approve, for projects with a UI. Your own designs are reproduced exactly.
 7. **Architect** plans the tasks and creates the lean repository. A fresh QA agent audits it.
 8. **Developer and QA** then work task by task. The Developer asks only about real design choices. QA reviews each task as a separate agent. You accept.
 
@@ -56,6 +56,10 @@ QA's baseline audit and task reviews run as a separate agent or a fresh session,
 
 Say what you want to build: `Use the project-architect skill. I want to build <rough idea>.` Chat-only clients can run the same conversation; they produce the files as text. To continue in a later session, open the project folder and say `Use the project-architect skill and resume.`
 
+## Trial mode
+
+While the skill is being tested, every session writes a full journal to `trial-log/` in the project: each question as shown, your answer word for word, decisions, handoffs, commands and results, and every place the skill's own rules were unclear or not followed. Say "trial mode off" to stop it. Do not type secrets while it is on. `python scripts/analyze_trial.py <project>` turns the journal and the documents into a report. See [trial-log.md](../references/team/trial-log.md).
+
 ## Try it and share the output
 
-Run the conversation for a project of your choice up to the baseline repository, then share the repository (or its `README.md`, `docs/` and `AGENTS.md`), the transcript of the interview, and where roles went wrong. Look for questions that were really a list, recommendations that were not real, assumptions not recorded, roles speaking out of turn, files nobody would open, and handoffs that lost an answer.
+Run the conversation for a project of your choice up to the baseline repository, then share the whole project folder including `trial-log/`, and where roles went wrong. Look for questions that were really a list, recommendations that were not real, assumptions not recorded, roles speaking out of turn, files nobody would open, and handoffs that lost an answer.
