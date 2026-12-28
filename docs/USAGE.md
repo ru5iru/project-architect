@@ -21,7 +21,7 @@ For what you should see in the result, read [generated repository](GENERATED_REP
 
 ## 4. Switch to the project's task agent
 
-Open the generated project, not this skill's repository, and use [scenario 9](PROMPTS.md#9-start-sequential-development) with the project's own `AGENTS.md`, `SKILL.md` and `docs/AGENT_START_PROMPT.md`. A local task commit is not an integrated one: check the learning record, tests, CI and review state, and authorize integration separately. Continue with [scenario 10](PROMPTS.md#10-review-and-continue-development) only after the previous task is accepted. Significant architecture changes need an ADR and owner approval.
+Open the generated project, not this skill's repository, and use [scenario 9](PROMPTS.md#9-start-sequential-development) with the project's own `AGENTS.md` and `SKILL.md`. A local task commit is not an integrated one: check the task record, tests, CI and review state, and authorize integration separately. Continue with [scenario 10](PROMPTS.md#10-review-and-continue-development) only after the previous task is accepted. Significant architecture changes need an ADR and owner approval.
 
 ## 5. Review quality
 

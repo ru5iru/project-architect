@@ -18,7 +18,7 @@ If the proposal is not approved or conflicts with existing instructions or dirty
 
 ## 4. Understand adopted documentation
 
-The adoption contract adds current-state inventory, repository analysis, gap analysis and baseline verification. As-is/to-be architecture, technical debt, compatibility, migration and rollback documents are included when relevant. Existing equivalents can be reused if the agreed checker and references support them. The shared project requirements, roadmap, agent instructions, engineering standards, task skill, learning record templates, ADRs and security/testing policy are merged or added as needed. See [brownfield contract](../references/brownfield-contract.md).
+The adoption contract adds current-state inventory, repository analysis, gap analysis and baseline verification. As-is/to-be architecture, technical debt, compatibility, migration and rollback documents are included when relevant. Existing equivalents can be reused if the agreed checker and references support them. The shared specification, decisions, agent instructions, task skill and short task record template are merged or added as needed; existing documents are reused rather than duplicated. See [brownfield contract](../references/brownfield-contract.md).
 
 Existing functionality is recorded as observed, not retroactively labeled DONE. Preserve historical task records, even if their original format differs; no fabricated test records or task acceptance. New tasks start TODO. For legacy trackers, keep the original and agree a mapping or scoped backlog with explicit external prerequisites; don't force a schema conversion.
 
@@ -40,7 +40,7 @@ The comparison rejects removed IDs, changes to non-TODO tasks, planning-only com
 
 ## 6. Review, integrate, then execute one task
 
-Review the actual diff, tests and baseline comparison; distinguish pre-existing failures from regressions. Authorize merge separately when the project's required CI or explicitly approved local gate passes. Open the accepted repository and use its own project-task skill, not the planning skill, for implementation. One task at a time, stable IDs, conventional commits and mandatory engineering learning records apply. Stop after each task for review; no automatic remote actions. For migration or refactoring tasks, review compatibility, backup/restore, staged rollout and rollback gates before authorizing execution.
+Review the actual diff, tests and baseline comparison; distinguish pre-existing failures from regressions. Authorize merge separately when the project's required CI or explicitly approved local gate passes. Open the accepted repository and use its own project-task skill, not the planning skill, for implementation. One task at a time, stable IDs, conventional commits and short task records apply. Stop after each task for review; no automatic remote actions. For migration or refactoring tasks, review compatibility, backup/restore, staged rollout and rollback gates before authorizing execution.
 
 ## Updating an older generated project
 

@@ -1,5 +1,8 @@
 # Project specification
 
+Purpose: what must be true for the project to count as done, with observable acceptance.
+Update when: scope or an acceptance criterion changes. Never renumber IDs.
+
 ## Problem and outcome
 Release notes drift into inconsistent headings, which makes them hard to review. The tool flags structural problems early.
 

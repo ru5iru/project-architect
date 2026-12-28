@@ -6,18 +6,16 @@ Every new project is tailored to its requirements and stack. The planning skill'
 | --- | --- |
 | README.md, AGENTS.md, SKILL.md | Entry point, mandatory rules, one-task workflow |
 | .agents/skills/<project>-task/SKILL.md | Discoverable copy of the generated task skill |
-| docs/PROJECT_SPECIFICATION.md, DECISIONS.md | Requirements and decision ledger |
-| docs/ARCHITECTURE.md, DATA_MODEL.md, INTERFACE_CONTRACTS.md | Technical design and boundaries |
-| docs/IMPLEMENTATION_ROADMAP.md, TASKS.json | Human- and machine-readable dependency-ordered plan |
-| docs/DEVELOPMENT_WORKFLOW.md, GIT_WORKFLOW.md, ENGINEERING_STANDARDS.md | Daily engineering rules |
-| docs/SECURITY_PRIVACY.md, TEST_STRATEGY.md, THIRD_PARTY.md, RELEASE.md | Risk, verification, dependencies, delivery |
-| docs/templates/TASK_RECORD.md, ADR.md | Reusable learning and decision templates |
-| docs/evidence/ | Baseline verification and per-task technical learning |
+| docs/PROJECT_SPECIFICATION.md, DECISIONS.md | Requirements; decisions, open questions and assumptions |
+| docs/ARCHITECTURE.md | How it is built and why, including data, interfaces and risks |
+| docs/TASKS.json | The dependency-ordered plan and status (there is no separate roadmap) |
+| docs/templates/TASK_RECORD.md, ADR.md | Short task record; decision record |
+| docs/evidence/ | Baseline verification and one short record per started task |
 | tools/, tests/, source and CI | Stack-specific scaffold and checks |
 
 The canonical backlog contains project requirements, task IDs, dependencies, deliverables, acceptance checks, verification steps, gates and status. All tasks begin TODO; feasibility experiments and dependency locking are early tasks when appropriate.
 
-Each task record explains actual implementation, why decisions were made, alternatives, relevant practices and patterns, security and failure handling, test evidence, lessons, limitations and handoff. Do not invent a pattern or mitigation just to fill a heading. See [the task record template](../assets/templates/TASK_RECORD.md) and [engineering policy](../references/engineering-policy.md).
+Each task record is short: what changed, how it was exercised, stand-ins, documents updated, and a real decision or risk if there was one. Optional documents (data model, interface contracts, security, test strategy, release, third-party) appear only when their trigger is true. See the [documentation policy](../references/documentation-policy.md). See [the task record template](../assets/templates/TASK_RECORD.md) and [engineering policy](../references/engineering-policy.md).
 
 Run the generated repository's documented checks; optionally use the supplied structural checker as described in the [README](../README.md). The generated project's own workflow takes precedence for its stack-specific procedures.
 

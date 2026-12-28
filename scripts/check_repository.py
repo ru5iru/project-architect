@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
 """Structural repository checks. No network, subprocess or file mutation."""
 import argparse
+import fnmatch
 import json
 import re
 from pathlib import Path
 
-DOCS = ('PROJECT_SPECIFICATION DECISIONS ARCHITECTURE DATA_MODEL INTERFACE_CONTRACTS '
-        'IMPLEMENTATION_ROADMAP DEVELOPMENT_WORKFLOW GIT_WORKFLOW ENGINEERING_STANDARDS '
-        'TASK_DOCUMENTATION SECURITY_PRIVACY TEST_STRATEGY THIRD_PARTY RELEASE AGENT_START_PROMPT').split()
-REQUIRED = ['README.md', 'AGENTS.md', 'SKILL.md', 'CONTRIBUTING.md', 'CHANGELOG.md',
-            '.gitignore', '.editorconfig', 'docs/TASKS.json',
-            'docs/templates/TASK_RECORD.md', 'docs/templates/ADR.md',
-            'docs/evidence/STARTER_VERIFICATION.md', 'docs/evidence/README.md'] + [f'docs/{d}.md' for d in DOCS]
+# The lean baseline (references/documentation-policy.md). Everything else is optional and added on a trigger.
+REQUIRED = ['README.md', 'AGENTS.md', 'SKILL.md', '.gitignore', '.editorconfig', 'docs/TASKS.json',
+            'docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/DECISIONS.md',
+            'docs/templates/TASK_RECORD.md', 'docs/templates/ADR.md', 'docs/evidence/STARTER_VERIFICATION.md']
+# Core documents that must open with a purpose and an "Update when:" line (warning, not error).
+CORE_DOCS = ['docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/DECISIONS.md', 'README.md', 'AGENTS.md']
+RECORD_WORD_LIMIT = 700
 BROWNFIELD_REQUIRED = [f'docs/{name}.md' for name in (
     'CURRENT_STATE', 'REPOSITORY_ANALYSIS', 'GAP_ANALYSIS', 'BASELINE_VERIFICATION')]
 # Sections a record must also have when its task declares a `surface` (the vertical-slice schema).
 SURFACE_HEADINGS = ['Exercised through', 'Stand-ins introduced', 'Documents affected']
-HEADINGS = ['Objective and scope', 'Implementation', 'Best practices followed',
-            'Decisions and alternatives', 'Design patterns and principles',
-            'Errors and vulnerabilities', 'Verification', 'Transferable learning',
-            'Risks and follow-ups', 'Handoff']
+# Every record needs these. Older, longer records are supersets and still pass.
+HEADINGS = ['Objective and scope', 'Implementation', 'Verification', 'Handoff']
 TOKEN = re.compile(r'\{\{[^\n]+?\}\}')
 
 
@@ -29,6 +28,18 @@ def nonempty(value):
 
 def string_list(value, required=False):
     return isinstance(value, list) and (not required or bool(value)) and all(nonempty(x) for x in value)
+
+
+def paths_overlap(a, b):
+    """Conservative overlap test for two `touches` entries (paths or globs)."""
+    a, b = (re.sub(r'(/\*\*?|/)$', '', x.strip().lstrip('./')) for x in (a, b))
+    if not a or not b:
+        return True
+    if fnmatch.fnmatch(a, b) or fnmatch.fnmatch(b, a):
+        return True
+    fixed = lambda x: re.split(r'[*?\[]', x)[0].rstrip('/')
+    pa, pb = fixed(a), fixed(b)
+    return pa == pb or pa.startswith(pb + '/') or pb.startswith(pa + '/') or not pa or not pb
 
 
 def check_plan(plan, baseline=False, brownfield=False):
@@ -43,6 +54,10 @@ def check_plan(plan, baseline=False, brownfield=False):
     if not nonempty(plan.get('project')) or not isinstance(prefix, str) or not re.fullmatch(r'[A-Z]{2,8}', prefix):
         errors.append('Invalid project name or task prefix')
         prefix = 'INVALID'
+    max_active = plan.get('maxActive', 1)
+    if isinstance(max_active, bool) or not isinstance(max_active, int) or not 1 <= max_active <= 8:
+        errors.append('maxActive must be an integer from 1 to 8 (default 1: one task at a time)')
+        max_active = 1
     requirements, tasks = plan.get('requirements'), plan.get('tasks')
     if not isinstance(requirements, list) or not isinstance(tasks, list) or not tasks:
         return errors + ['Requirements and nonempty tasks arrays are required']
@@ -60,6 +75,7 @@ def check_plan(plan, baseline=False, brownfield=False):
     seen, covered, reachable = {}, set(), set()
     uses_surface = any(isinstance(t, dict) and 'surface' in t for t in tasks)
     active = 0
+    running = []
     last_number = -1
     numbers = set()
     for task in tasks:
@@ -105,8 +121,11 @@ def check_plan(plan, baseline=False, brownfield=False):
             errors.append(f'{tid}: unexpected supersession reason')
         if baseline and status != 'TODO':
             errors.append(f'{tid}: baseline must be TODO')
+        if 'touches' in task and not string_list(task['touches'], required=True):
+            errors.append(f'{tid}: touches must be a non-empty list of paths or globs')
         if status in ('IN_PROGRESS', 'BLOCKED'):
             active += 1
+            running.append(task)
         for field in ('acceptance', 'verification'):
             if not string_list(task.get(field), required=True):
                 errors.append(f'{tid}: missing {field}')
@@ -149,8 +168,16 @@ def check_plan(plan, baseline=False, brownfield=False):
                 errors.append(f'{tid}: wiredBy {target} is not another task in the plan')
             elif other.get('status') == 'SUPERSEDED' or (nonempty(other.get('surface')) and other['surface'].strip().lower() == 'internal') or 'surface' not in other:
                 errors.append(f'{tid}: wiredBy {target} must be a live task with a user-facing surface')
-    if active > 1:
-        errors.append('More than one active/blocked task')
+    if active > max_active:
+        errors.append('More than one active/blocked task' if max_active == 1 else f'More than {max_active} active/blocked tasks')
+    if max_active > 1:
+        for i, first in enumerate(running):
+            for second in running[i + 1:]:
+                a, b = first.get('touches'), second.get('touches')
+                if not string_list(a, required=True) or not string_list(b, required=True):
+                    errors.append(f'{first["id"]} and {second["id"]} run in parallel but need touches (the paths each may change)')
+                elif any(paths_overlap(x, y) for x in a for y in b):
+                    errors.append(f'{first["id"]} and {second["id"]} run in parallel but their touches overlap')
     for rid, req in reqs.items():
         if req['release'] == 'MVP' and 'retiredReason' not in req and rid not in covered:
             errors.append(f'Uncovered MVP requirement {rid}')
@@ -250,6 +277,14 @@ def check_repository(root, baseline=False, brownfield=False, previous=None, skil
             copy = root / skill_path / match[1] / 'SKILL.md'
             if not copy.is_file() or copy.read_bytes() != skill.read_bytes():
                 errors.append(f'Discoverable task skill is missing or differs from root skill ({skill_path.as_posix()}/{match[1]}/SKILL.md)')
+    for role in ('lead', 'review'):
+        for candidate in sorted((root / skill_path).glob(f'*-{role}/SKILL.md')):
+            text = candidate.read_text(encoding='utf-8')
+            head = re.match(r'---\nname: ([a-z0-9]+(?:-[a-z0-9]+)*)\n', text)
+            if not head or head[1] != candidate.parent.name or not re.search(r'^description: .+', text, re.M):
+                errors.append(f'Invalid team skill manifest: {candidate.relative_to(root).as_posix()} (name must match its folder)')
+            elif TOKEN.search(text):
+                errors.append(f'Unresolved template token in {candidate.relative_to(root).as_posix()}')
     try:
         plan = json.loads((root / 'docs/TASKS.json').read_text(encoding='utf-8'))
     except (OSError, ValueError) as exc:
@@ -259,13 +294,13 @@ def check_repository(root, baseline=False, brownfield=False, previous=None, skil
         errors += check_revision(previous, plan)
     if not isinstance(plan, dict) or not isinstance(plan.get('tasks'), list):
         return errors
-    roadmap = root / 'docs/IMPLEMENTATION_ROADMAP.md'
-    roadmap_text = roadmap.read_text(encoding='utf-8') if roadmap.is_file() else ''
+    roadmap = root / 'docs/IMPLEMENTATION_ROADMAP.md'  # optional; when present it must list every task
+    roadmap_text = roadmap.read_text(encoding='utf-8') if roadmap.is_file() else None
     for task in plan['tasks']:
         if not isinstance(task, dict) or not isinstance(task.get('id'), str) or not re.fullmatch(r'[A-Z]{2,8}-\d{3,}', task['id']):
             continue
         tid = task['id']
-        if not re.search(r'(?<![\w-])' + re.escape(tid) + r'(?![\w-])', roadmap_text):
+        if roadmap_text is not None and not re.search(r'(?<![\w-])' + re.escape(tid) + r'(?![\w-])', roadmap_text):
             errors.append(f'{tid} missing from roadmap')
         if task.get('status') in ('IN_PROGRESS', 'BLOCKED', 'DONE'):
             record = root / 'docs/evidence' / f'{tid}.md'
@@ -274,6 +309,36 @@ def check_repository(root, baseline=False, brownfield=False, previous=None, skil
             else:
                 errors += [f'{tid}: {e}' for e in check_record(record.read_text(encoding='utf-8'), task['status'], task)]
     return errors
+
+
+def check_warnings(root, plan=None):
+    """Advisory findings about documentation bulk. They never fail the check."""
+    warnings = []
+    for name in CORE_DOCS:
+        path = root / name
+        if path.is_file() and not re.search(r'^\s*(?:>\s*)?Update when:', path.read_text(encoding='utf-8'), re.M):
+            warnings.append(f'{name}: add a purpose line and an "Update when:" line (references/documentation-policy.md)')
+    evidence = root / 'docs/evidence'
+    if evidence.is_dir():
+        for record in sorted(evidence.glob('*-[0-9][0-9][0-9]*.md')):
+            words = len(record.read_text(encoding='utf-8').split())
+            if words > RECORD_WORD_LIMIT:
+                warnings.append(f'{record.name}: {words} words; task records should be short (about {RECORD_WORD_LIMIT} at most)')
+    tasks = plan.get('tasks') if isinstance(plan, dict) else None
+    if isinstance(tasks, list) and tasks:
+        docs = [t for t in tasks if isinstance(t, dict) and t.get('kind') == 'docs']
+        if len(docs) * 10 > len(tasks) * 2 and len(docs) > 2:
+            warnings.append(f'{len(docs)} of {len(tasks)} tasks are docs tasks; write documents inside the task that makes them true')
+    if isinstance(plan, dict) and isinstance(plan.get('maxActive'), int) and plan['maxActive'] > 1 and isinstance(tasks, list):
+        bare = [t['id'] for t in tasks if isinstance(t, dict) and t.get('status') == 'TODO' and 'touches' not in t and isinstance(t.get('id'), str)]
+        if bare:
+            warnings.append(f'maxActive is {plan["maxActive"]}; {len(bare)} TODO tasks have no touches and cannot run in parallel (first: {bare[0]})')
+    return warnings
+
+
+REPLAN_HINT = ('If this plan was replanned (IDs out of order, requirements retired, tasks superseded), '
+               're-run with --brownfield, which keeps history intact.')
+REPLAN_MARKERS = ('IDs must be numerically ordered', 'invalid retirement reason', 'invalid status')
 
 
 def main():
@@ -295,8 +360,18 @@ def main():
         errors = check_repository(args.root.resolve(), args.baseline, args.brownfield, previous, args.skill_dir)
     except (OSError, UnicodeError, ValueError) as exc:
         errors = [f'Cannot read repository: {exc}']
+    warnings = []
+    if not errors:
+        try:
+            warnings = check_warnings(args.root.resolve(), json.loads((args.root / 'docs/TASKS.json').read_text(encoding='utf-8')))
+        except (OSError, ValueError):
+            pass
+    if warnings:
+        print('\n'.join(f'WARN: {w}' for w in warnings))
     if errors:
         print('\n'.join(f'ERROR: {e}' for e in errors))
+        if not args.brownfield and any(m in e for e in errors for m in REPLAN_MARKERS):
+            print(f'HINT: {REPLAN_HINT}')
         return 1
     print('PASS: structural repository, plan and task-record checks. Review/CI and correctness are not proven.')
     return 0

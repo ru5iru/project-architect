@@ -1,6 +1,6 @@
 # Project Architect
 
-An agent-neutral Agent Skill that turns rough software ideas and existing repositories into well-planned, agent-ready projects, with collaborative discovery, disciplined one-task-at-a-time development and a learning record for every engineering task.
+An agent-neutral Agent Skill that turns rough software ideas and existing repositories into well-planned, agent-ready projects, with collaborative discovery, disciplined one-task-at-a-time development and a short, honest record for every task. Generated documentation is kept lean: only documents a reader will use, each updated when it matters.
 
 **Version:** 1.1.0 · **License:** [MIT](LICENSE) · **Status:** [checks pass locally; no agent client has been tested](VERIFICATION.md)
 
@@ -34,6 +34,8 @@ Refine my idea with questions, recommend an architecture, and prepare the
 initial agent-ready repository. Do not implement roadmap features.
 ```
 
+To work with the whole team (business analyst, product manager, architect, UX designer, developer, QA), ask the skill to act as the project team; see [Working as a team](docs/TEAM.md).
+
 If your client has no skill support, say `Read and follow project-architect/SKILL.md and its supporting resources.` instead. All prompts for every stage are in the [prompt library](docs/PROMPTS.md).
 
 ## Choose an operating mode
@@ -57,6 +59,7 @@ The skill infers the mode from your request. Existing repositories are read-only
 | Copy a prompt for my stage | [Prompt library](docs/PROMPTS.md) |
 | Understand how the skill works | [Skill architecture](docs/ARCHITECTURE.md) |
 | See what a generated project looks like | [Generated repository](docs/GENERATED_REPOSITORY.md), [golden example](examples/golden/) |
+| Work with the team of roles | [Working as a team](docs/TEAM.md) |
 | Use it on an existing codebase | [Existing project guide](docs/EXISTING_PROJECT_GUIDE.md) |
 | Fix a problem | [Troubleshooting](docs/TROUBLESHOOTING.md) |
 | Know what has and has not been tested | [Verification](VERIFICATION.md), [compatibility](docs/COMPATIBILITY.md) |
@@ -85,6 +88,7 @@ The generated repository has its own instructions. Each task requires tests, a C
 | Path | Purpose |
 | --- | --- |
 | [`SKILL.md`](SKILL.md) | The skill: modes, capability tiers and gated steps |
+| [`skills/`](skills/) | Team personas: business analyst, product manager, architect, UX designer, developer, QA, DevOps/security; see [working as a team](docs/TEAM.md) |
 | [`references/`](references/) | Discovery, planning, engineering policy and output contracts |
 | [`assets/`](assets/) | Templates for generated projects and an illustrative task record |
 | [`adapters/`](adapters/) | Per-client install and invocation notes |

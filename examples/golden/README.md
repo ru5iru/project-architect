@@ -4,36 +4,38 @@
 
 A command-line tool that checks that a project's CHANGELOG.md follows a consistent heading structure and reports violations with line numbers, so release notes stay reviewable.
 
-**Status:** pre-development baseline. No roadmap task is implemented. See [docs/TASKS.json](docs/TASKS.json).
+Purpose: the front door. What this is, how to run it, where everything else is.
+Update when: setup, scope, status or the documentation map changes.
 
-## Confirmed scope
-- In scope (MVP): parse a Markdown changelog, report heading violations with line numbers, exit non-zero on violations.
-- Non-goals: fixing files automatically, supporting formats other than Markdown, network access.
+**Status:** pre-development. No task is implemented yet; the plan is [docs/TASKS.json](docs/TASKS.json).
 
-## Architecture summary
-One small Python module with a parser, a rule set and a reporter, using only the standard library. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+## Scope
+- MVP: parse a Markdown changelog, report heading violations with line numbers, exit non-zero on violations.
+- Not doing: fixing files automatically, formats other than Markdown, network access.
 
-## Prerequisites
-Python 3.9 or newer.
+## Run it
+Prerequisites: Python 3.9 or newer.
 
-## Commands
 | Purpose | Command |
 |---|---|
-| Plan and evidence check | `python tools/check_repository.py . --baseline` |
-| Tests | Not yet available; created by CLC-002 |
+| Check the plan and records | `python tools/check_repository.py . --baseline` |
+| Tests | Not yet available; created by CLC-001 |
 
-The starter check script (`tools/check_repository.py`) is copied from the skill's `scripts/` directory when a real project is generated. It is omitted from this sample, which the skill's CI validates with that script directly.
+The check script is copied from the skill's `scripts/` directory when a real project is generated. This sample omits it; the skill's CI validates the sample with that script directly. Build and test results are NOT RUN; see [docs/evidence/STARTER_VERIFICATION.md](docs/evidence/STARTER_VERIFICATION.md).
 
-## Documentation map
-| Need | File |
+## Where things are
+| To learn | Read |
 |---|---|
-| Requirements | [docs/PROJECT_SPECIFICATION.md](docs/PROJECT_SPECIFICATION.md) |
-| Decisions and open questions | [docs/DECISIONS.md](docs/DECISIONS.md) |
-| Plan and order | [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) |
-| How agents work here | [AGENTS.md](AGENTS.md) |
+| What must be true | [docs/PROJECT_SPECIFICATION.md](docs/PROJECT_SPECIFICATION.md) |
+| How it is built and why | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| What is decided, open or assumed | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| The plan and task status | [docs/TASKS.json](docs/TASKS.json) |
+| How to work here | [AGENTS.md](AGENTS.md) |
+| What a finished task did | `docs/evidence/<ID>.md` |
+
+## Phases
+1. Foundation: layout and test runner.
+2. Reporting: parse headings, report violations and the exit status, and document usage.
 
 ## First task
 CLC-001 Set up project layout and test runner.
-
-## Known limitations
-Nothing is implemented yet. Build and test results are NOT RUN; see [docs/evidence/STARTER_VERIFICATION.md](docs/evidence/STARTER_VERIFICATION.md).

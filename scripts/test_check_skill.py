@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from check_repository import check_repository
-from check_skill import ROOT, check_eval_cases, check_frontmatter, heading_anchors, missing_templates, parse_frontmatter, slugify
+from check_skill import ROOT, check_eval_cases, check_role_skills, check_frontmatter, heading_anchors, missing_templates, parse_frontmatter, slugify
 
 GOOD = ('---\nname: project-architect\ndescription: Plan projects. Use for ideas.\n'
         'license: MIT\ncompatibility: Any agent.\nmetadata:\n  version: "1.0.0"\n---\n# Body\n')
@@ -163,6 +163,24 @@ class GoldenExampleTests(unittest.TestCase):
     def test_golden_example_is_labeled_illustrative(self):
         text = (ROOT / 'examples' / 'golden' / 'README.md').read_text(encoding='utf-8')
         self.assertIn('Illustrative sample', text)
+
+
+class RoleSkillTests(unittest.TestCase):
+    def test_repository_role_skills_are_valid(self):
+        self.assertEqual(check_role_skills(ROOT), [])
+        self.assertEqual(len(list((ROOT / 'skills').glob('*/SKILL.md'))), 7)
+
+    def test_name_must_match_folder_and_use_prefix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); folder = root / 'skills' / 'pa-x'; folder.mkdir(parents=True)
+            (folder / 'SKILL.md').write_text('---\nname: pa-y\ndescription: Role.\n---\nBody\n', encoding='utf-8')
+            self.assertTrue(any('name must be pa-x' in e for e in check_role_skills(root)))
+            (folder / 'SKILL.md').write_text('---\nname: pa-x\ndescription: Role.\n---\nBody\n', encoding='utf-8')
+            self.assertEqual([e for e in check_role_skills(root) if 'is missing' not in e], [])
+            self.assertTrue(any('pa-qa/SKILL.md is missing' in e for e in check_role_skills(root)))
+            other = root / 'skills' / 'builder'; other.mkdir()
+            (other / 'SKILL.md').write_text('---\nname: builder\ndescription: Role.\n---\nBody\n', encoding='utf-8')
+            self.assertTrue(any('start with pa-' in e for e in check_role_skills(root)))
 
 
 if __name__ == '__main__':

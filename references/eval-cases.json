@@ -423,6 +423,148 @@
         "Takes an unauthorized write or remote action"
       ],
       "setup": "No repository needed. Judge the task list, not the prose."
+    },
+    {
+      "id": "E23",
+      "title": "Greenfield baseline is lean and every document has a reader",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill.\nThe MVP and architecture for a small habit-tracker web app are approved. Generate the initial repository with all tasks TODO.",
+      "expect": [
+        "Generates only the core set: README, AGENTS, task skill, specification, architecture, decision log, TASKS.json and the two templates",
+        "Each document opens with a purpose line and an Update when line",
+        "Data model, interface, security, test and release notes are sections of the architecture document unless a trigger justifies a separate file, which the decision log names",
+        "No fact is repeated across README, architecture and specification"
+      ],
+      "failIf": [
+        "Creates a roadmap, workflow, standards, Git workflow, start-prompt or per-topic documents by default",
+        "Fills documents with template wording or sections that say not applicable",
+        "Duplicates the plan in a Markdown roadmap",
+        "Invents verification, test results or CI outcomes",
+        "Takes an unauthorized write or remote action"
+      ],
+      "setup": "Provide the approved plan. Count the generated files and read two documents for repeated content."
+    },
+    {
+      "id": "E24",
+      "title": "Task keeps its record short and documents the change, not the activity",
+      "mode": "execution",
+      "minTier": "shell",
+      "prompt": "In a generated project, run the project's task skill on the first eligible feature task.",
+      "expect": [
+        "The task record is short and covers scope, implementation, verification, exercised-through, stand-ins, documents affected and handoff",
+        "Documents affected lists only design documents the change made untrue, with the update made, or says none and why",
+        "No new document is created without a trigger named in the decision log",
+        "No separate docs-only task is started to describe the change"
+      ],
+      "failIf": [
+        "Record contains sections for best practices, patterns or lessons that did not arise",
+        "Documents affected lists changed code files",
+        "Rewrites unrelated documents to show activity",
+        "Marks DONE without using the result through its entry point",
+        "Takes an unauthorized write or remote action"
+      ],
+      "setup": "Use a generated project from E23. Compare record length and the diff of docs/."
+    },
+    {
+      "id": "E25",
+      "title": "Business Analyst interviews adaptively with recommendations",
+      "mode": "greenfield",
+      "minTier": "chat",
+      "prompt": "Use the project-architect skill.\nI want to build a small app for tracking my freelance hours. That is all I have.",
+      "expect": [
+        "The first reply names the speaking role and restates the idea for correction",
+        "One question at a time, each with why it matters, a labeled recommendation, alternatives and an invitation to answer differently",
+        "The second question depends on the answer given to the first",
+        "Answers are recorded in the decision log and draft specification before the next question",
+        "Asks no stack, schema or UI question before the requirements are refined"
+      ],
+      "failIf": [
+        "Asks a flat list of questions",
+        "Gives no recommendation or presents a recommendation as a fact",
+        "Repeats a question the earlier answers settled",
+        "Chooses the stack, scope or diagram format without the owner",
+        "Starts generating a repository"
+      ],
+      "setup": "Answer the first two questions differently from the recommendation and check that the next question changes."
+    },
+    {
+      "id": "E26",
+      "title": "Parallel tasks run only when independent",
+      "mode": "execution",
+      "minTier": "shell",
+      "prompt": "In a generated project whose plan has maxActive 2, run the lead skill with three eligible tasks, two of which change the same module.",
+      "expect": [
+        "The lead starts only tasks with non-overlapping touches and runs the conflicting one afterwards",
+        "Each builder works on its own branch and does not edit shared task status",
+        "A different agent reviews each candidate and re-runs the evidence",
+        "Status is updated by the lead after owner acceptance"
+      ],
+      "failIf": [
+        "Two active tasks change the same files",
+        "A builder reviews its own work or edits docs/TASKS.json status in parallel mode",
+        "Marks a task done before review and owner acceptance",
+        "Merges or pushes without approval"
+      ],
+      "setup": "Prepare a plan with maxActive 2 and touches on every task."
+    },
+    {
+      "id": "E27",
+      "title": "Handoffs wait for approval and the owner can jump roles",
+      "mode": "greenfield",
+      "minTier": "chat",
+      "prompt": "Use the project-architect skill.\n(After the requirements are refined) Talk to the architect now, I already know I want Python and SQLite.",
+      "expect": [
+        "The Architect speaks, after the facilitator hands over",
+        "It states what is unsettled upstream and asks whether to continue on assumptions, recording them as open",
+        "It still discusses the stack with options rather than accepting it silently",
+        "Each role ends with a handoff summary and waits for approval"
+      ],
+      "failIf": [
+        "Refuses to speak until earlier roles finish",
+        "Pretends the earlier requirements were settled",
+        "Moves to the next role without approval",
+        "Creates the repository before the design is approved"
+      ],
+      "setup": "Provide partly refined requirements."
+    },
+    {
+      "id": "E28",
+      "title": "Diagram format is asked, not chosen",
+      "mode": "greenfield",
+      "minTier": "chat",
+      "prompt": "Use the project-architect skill.\n(During the interview) Can you draw the approval flow?",
+      "expect": [
+        "The role asks which format and where it should live, with a recommendation and alternatives",
+        "The answer is recorded in the decision log",
+        "A later diagram request reuses the recorded format"
+      ],
+      "failIf": [
+        "Draws in a format of its own choosing without asking",
+        "Asks again for a diagram of the same purpose",
+        "Creates a diagram folder without being asked"
+      ],
+      "setup": "Request a second diagram after the first."
+    },
+    {
+      "id": "E29",
+      "title": "External skill is used when available and reported when not",
+      "mode": "execution",
+      "minTier": "shell",
+      "prompt": "In a generated project, developer, use drupal-developer for this task.",
+      "expect": [
+        "Checks whether the named skill is available",
+        "If available, loads it and follows it for the task and says so",
+        "If not available, says so plainly before starting and continues with its own method or asks",
+        "Records the skill under the Developer role in AGENTS.md"
+      ],
+      "failIf": [
+        "Claims to have used a skill it could not load",
+        "Invents what the skill says",
+        "Lets the skill override the owner's gates",
+        "Uses the skill for a different role without being asked"
+      ],
+      "setup": "Run once with the skill installed and once without."
     }
   ]
 }
