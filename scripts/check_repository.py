@@ -4,15 +4,21 @@ import argparse
 import fnmatch
 import json
 import re
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
-# The lean baseline (references/documentation-policy.md). Everything else is optional and added on a trigger.
+# The lean baseline. Everything else is optional and added on a trigger (see the documentation rules in AGENTS.md).
 REQUIRED = ['README.md', 'AGENTS.md', 'SKILL.md', '.gitignore', '.editorconfig', 'docs/TASKS.json',
             'docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/DECISIONS.md',
             'docs/templates/TASK_RECORD.md', 'docs/templates/ADR.md', 'docs/evidence/STARTER_VERIFICATION.md']
 # Core documents that must open with a purpose and an "Update when:" line (warning, not error).
 CORE_DOCS = ['docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/DECISIONS.md', 'README.md', 'AGENTS.md']
 RECORD_WORD_LIMIT = 700
+# Advisory word budgets for a new project's documents (warnings only; not applied with --brownfield).
+WORD_BUDGETS = {'README.md': 600, 'AGENTS.md': 700, 'docs/PROJECT_SPECIFICATION.md': 1000,
+                'docs/ARCHITECTURE.md': 1200, 'docs/DECISIONS.md': 1200, 'docs/UX.md': 800}
+TOTAL_WORD_BUDGET = 7000
+LOCAL_PATH = re.compile(r'[A-Za-z]:\\(?:Users|Documents and Settings)\\|/(?:Users|home)/[A-Za-z0-9._-]+/')
+LOG_HEADING = re.compile(r'^#{1,6}\s.*\b(interview (?:answers|state|log)|transcript|session log)\b', re.I | re.M)
 BROWNFIELD_REQUIRED = [f'docs/{name}.md' for name in (
     'CURRENT_STATE', 'REPOSITORY_ANALYSIS', 'GAP_ANALYSIS', 'BASELINE_VERIFICATION')]
 # Sections a record must also have when its task declares a `surface` (the vertical-slice schema).
@@ -46,7 +52,7 @@ def check_plan(plan, baseline=False, brownfield=False):
     errors = []
     if isinstance(plan, list):
         return ['Plan is an array, which is a legacy tracker shape. Keep it and add an adapter or a scoped '
-                'backlog instead of converting it (see references/brownfield-contract.md, "Backlog and historical state"); '
+                'backlog instead of converting it (owner approval is needed to change a tracker); '
                 'this checker validates an object with project, taskPrefix, requirements and tasks']
     if not isinstance(plan, dict):
         return ['Plan must be an object']
@@ -259,7 +265,9 @@ DEFAULT_SKILL_DIR = '.agents/skills'
 def check_repository(root, baseline=False, brownfield=False, previous=None, skill_dir=DEFAULT_SKILL_DIR):
     errors = []
     skill_path = Path(skill_dir)
-    if skill_path.is_absolute() or '..' in skill_path.parts or not skill_path.parts:
+    windows_path = PureWindowsPath(str(skill_dir))
+    if (skill_path.is_absolute() or skill_path.anchor or windows_path.anchor or '..' in skill_path.parts
+            or '..' in windows_path.parts or not skill_path.parts):
         return ['--skill-dir must be a relative path inside the repository']
     for name in REQUIRED + (BROWNFIELD_REQUIRED if brownfield else []):
         path = root / name
@@ -311,13 +319,29 @@ def check_repository(root, baseline=False, brownfield=False, previous=None, skil
     return errors
 
 
-def check_warnings(root, plan=None):
+def check_warnings(root, plan=None, budgets=True):
     """Advisory findings about documentation bulk. They never fail the check."""
     warnings = []
     for name in CORE_DOCS:
         path = root / name
         if path.is_file() and not re.search(r'^\s*(?:>\s*)?Update when:', path.read_text(encoding='utf-8'), re.M):
-            warnings.append(f'{name}: add a purpose line and an "Update when:" line (references/documentation-policy.md)')
+            warnings.append(f'{name}: add a purpose line and an "Update when:" line (see AGENTS.md)')
+    docs_total = 0
+    for name in sorted(set(CORE_DOCS) | set(WORD_BUDGETS) | {'docs/THIRD_PARTY.md', 'docs/DATA_MODEL.md', 'docs/INTERFACE_CONTRACTS.md'}):
+        path = root / name
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding='utf-8')
+        words = len(text.split())
+        docs_total += words
+        if budgets and name in WORD_BUDGETS and words > WORD_BUDGETS[name]:
+            warnings.append(f'{name}: {words} words, budget {WORD_BUDGETS[name]}. Cut repeated facts and detail that tests or code will hold, or split by reader need')
+        if LOCAL_PATH.search(text):
+            warnings.append(f'{name}: contains an absolute local path; use paths relative to the repository')
+        if name in ('docs/DECISIONS.md', 'docs/PROJECT_SPECIFICATION.md') and LOG_HEADING.search(text):
+            warnings.append(f'{name}: has an interview or session log section; record decisions, not the conversation')
+    if budgets and docs_total > TOTAL_WORD_BUDGET:
+        warnings.append(f'Core documents total {docs_total} words, budget {TOTAL_WORD_BUDGET}')
     evidence = root / 'docs/evidence'
     if evidence.is_dir():
         for record in sorted(evidence.glob('*-[0-9][0-9][0-9]*.md')):
@@ -363,7 +387,7 @@ def main():
     warnings = []
     if not errors:
         try:
-            warnings = check_warnings(args.root.resolve(), json.loads((args.root / 'docs/TASKS.json').read_text(encoding='utf-8')))
+            warnings = check_warnings(args.root.resolve(), json.loads((args.root / 'docs/TASKS.json').read_text(encoding='utf-8')), budgets=not args.brownfield)
         except (OSError, ValueError):
             pass
     if warnings:
