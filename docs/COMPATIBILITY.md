@@ -60,6 +60,11 @@ Case definitions, prompts and failure conditions are in [eval-cases.json](../ref
 | E30 | Trial mode records a verifiable journal | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E31 | UX designer discusses the design and draws wireframes only when needed | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E32 | Decision log records decisions, not the conversation | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E33 | Task skill learns across tasks without editing its own rules | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E34 | UX designer chooses a design foundation and a verified palette with the owner | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E35 | A named external design skill is used and recorded | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E36 | Security and privacy line is settled before the task plan | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E37 | Trial journal separates gate prompts, rejects copied approvals and handles a mid-project start | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 
 ## Scoring
 

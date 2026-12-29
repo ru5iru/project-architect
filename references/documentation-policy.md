@@ -18,6 +18,7 @@ A new project starts with exactly these. Nothing else is required at the baselin
 | docs/PROJECT_SPECIFICATION.md | learn what must be true: requirements and acceptance | scope or acceptance changes |
 | docs/ARCHITECTURE.md | learn how it is built and why: components, data, interfaces, risks | a boundary, data shape or interface changes |
 | docs/DECISIONS.md | learn what was decided, what is open and what is assumed | a decision is made, reversed or confirmed |
+| docs/LEARNINGS.md | avoid relearning what earlier tasks found (at most 12 active one-line lessons, 400 words) | a task teaches something the next one needs; a lesson is promoted or retired |
 | docs/TASKS.json | learn the plan and status | a task changes status or the plan is revised |
 | docs/templates/ | start a task record or an ADR | never, normally |
 | docs/evidence/ | see what a finished task did and how it was exercised | one record per started task |

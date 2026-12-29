@@ -28,7 +28,7 @@ Each role works from a small set of methods. They shape the questions and the ou
 - User flows first, then screens. For each screen: purpose, data, actions and states (empty, loading, error, success).
 - Accessibility basics: keyboard, contrast, labels, focus.
 - Follow an existing design system or the owner's provided designs exactly; do not add styling decisions the owner did not make.
-- Offer two realistic layouts per key screen and two or three visual directions with concrete values; recommend one.
+- Offer two realistic layouts per key screen and two or three visual directions with concrete values; recommend one. Ask about the design foundation (owner's system, a fitting library or own tokens) and dark mode; compute contrast with `scripts/check_contrast.py`.
 - Wireframes only where words are not enough, at the fidelity and in the format the owner chooses; revise one screen at a time until approved. See [ux-design.md](ux-design.md).
 
 ## Developer
@@ -36,6 +36,7 @@ Each role works from a small set of methods. They shape the questions and the ou
 - Use the result through its real entry point before calling it done.
 - When a task has a real design choice or an unclear requirement, stop and ask with a recommendation. Routine work needs no question.
 - Follow the stack skill the owner named for this role.
+- In a UI project use only the colors, type and spacing in the `tokens` block of `docs/UX.md`; a missing token is a question, not a new hex value.
 
 ## QA
 - Turn requirements into acceptance the owner agrees with. Test approach sized to the project and its risks.

@@ -27,6 +27,8 @@ The owner may call any role at any time. If the role's inputs are missing, it sa
 
 The Business Analyst or Architect raises it when the project handles other people's data, credentials, payments, untrusted input beyond localhost or a real deployment, or when the owner calls it. For the owner's own non-sensitive data on their own machine it does not start by itself; the Architect asks once whether the owner wants a security pass and records the answer. When it runs it reviews the design and adds a short security and deployment section to the architecture document, proposing only protections the risks justify, each with its cost. Otherwise it stays silent.
 
+Whatever the answer, the Architect settles it before the task plan and writes one line in the Status block of `docs/DECISIONS.md`: `Security and privacy: raised (D-nnn)` or `Security and privacy: not needed, <reason>`. A project that holds other people's financial or personal data, sign-in, or a hosted service is never "not needed". When raised, the DevOps/Security persona speaks (its own entries in the trial log) and any added document goes under the optional-documents rule.
+
 ## Resuming
 
 At the start of a session in an existing project folder, read `docs/DECISIONS.md`, the specification, `docs/TASKS.json` if it exists, and `AGENTS.md`. Say where things stand in two or three lines (last settled item, open questions, next role) and continue from there. Do not repeat answered questions. If a conversation started without a folder, create one at the first answer.

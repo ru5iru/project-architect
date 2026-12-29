@@ -24,3 +24,4 @@ Local acceptance: {{PASS/FAIL/BLOCKED/PENDING}}
 
 ## Handoff
 {{Status, branch, review or CI pending, next task if this is accepted. No self-referential commit hash.}}
+Learnings: {{L-nnn added or updated in docs/LEARNINGS.md, or none}}

@@ -263,7 +263,7 @@ class LeanDocumentationTests(unittest.TestCase):
               'Transferable learning', 'Risks and follow-ups')
 
     def test_baseline_is_small(self):
-        self.assertLessEqual(len(REQUIRED), 12)
+        self.assertLessEqual(len(REQUIRED), 13)
         for name in ('docs/IMPLEMENTATION_ROADMAP.md', 'docs/DATA_MODEL.md', 'CONTRIBUTING.md', 'docs/GIT_WORKFLOW.md'):
             self.assertNotIn(name, REQUIRED)
 
@@ -399,6 +399,71 @@ class DocumentBulkWarningTests(unittest.TestCase):
             for name in ('README.md', 'AGENTS.md', 'docs/ARCHITECTURE.md', 'docs/DATA_MODEL.md', 'docs/INTERFACE_CONTRACTS.md', 'docs/THIRD_PARTY.md'):
                 self.write(root, name, 'Update when: x\n' + 'word ' * 1300)
             self.assertTrue(any('Core documents total' in w for w in check_warnings(root, fixture())))
+
+    def test_security_line_and_plan_size(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, 'docs/DECISIONS.md', 'Update when: x\n\n## Status\nMode: greenfield.\n')
+            self.assertTrue(any('Security and privacy' in w for w in check_warnings(root, fixture())))
+            self.assertFalse(any('Security and privacy' in w for w in check_warnings(root, fixture(), budgets=False)))
+            self.write(root, 'docs/DECISIONS.md', 'Update when: x\n\n## Status\nSecurity and privacy: not needed, own local data.\n')
+            self.assertFalse(any('Security and privacy' in w for w in check_warnings(root, fixture())))
+            plan = fixture()
+            plan['tasks'][0]['deliverable'] = 'word ' * 400
+            self.write(root, 'docs/TASKS.json', json.dumps(plan))
+            self.assertTrue(any('words per task' in w for w in check_warnings(root, plan)))
+            self.assertFalse(any('words per task' in w for w in check_warnings(root, fixture(), budgets=False)))
+
+    def test_learnings_rules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rows = ''.join(f'| L-{i:03d} | lesson | all | APP-001 | active |\n' for i in range(1, 14))
+            self.write(root, 'docs/LEARNINGS.md', 'Update when: x\n\n| ID | Lesson | Applies to | Source | State |\n|---|---|---|---|---|\n' + rows)
+            found = check_warnings(root, fixture())
+            self.assertTrue(any('13 active lessons' in w for w in found), found)
+            self.write(root, 'docs/LEARNINGS.md', 'Update when: x\n\n| ID | Lesson | Applies to | Source | State |\n|---|---|---|---|---|\n| L-001 | a | all | APP-001 | active |\n| L-001 | b | all | APP-002 | promoted |\n')
+            self.assertTrue(any('duplicate lesson IDs' in w for w in check_warnings(root, fixture())))
+            self.write(root, 'docs/evidence/APP-001.md', '# APP-001\n\nLocal acceptance: PASS\n\n## Handoff\nDone.\n')
+            self.assertTrue(any('Learnings:' in w for w in check_warnings(root, fixture())))
+            self.write(root, 'docs/evidence/APP-001.md', '# APP-001\n\nLocal acceptance: PASS\n\n## Handoff\nDone.\nLearnings: L-009\n')
+            self.assertTrue(any('L-009' in w for w in check_warnings(root, fixture())))
+            self.write(root, 'docs/evidence/APP-001.md', '# APP-001\n\nLocal acceptance: PASS\n\n## Handoff\nDone.\nLearnings: none\n')
+            self.assertFalse(any('Learnings' in w for w in check_warnings(root, fixture())))
+            self.assertFalse(any('Learnings:' in w for w in check_warnings(root, fixture(), budgets=False)))
+
+    def test_ux_tokens_are_checked_for_contrast(self):
+        good = 'Update when: x\n\n```tokens\nbackground: #F7F8FA\ntext: #17212B\nprimary: #0F766E\nonPrimary: #FFFFFF\npair: text on background\npair: onPrimary on primary\npair: primary on background ui\n```\n'
+        self.assertEqual(round(cr.contrast_ratio('#17212B', '#F7F8FA'), 2), 15.33)
+        self.assertEqual(round(cr.contrast_ratio('#fff', '#000'), 1), 21.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, 'docs/UX.md', good)
+            self.assertFalse(any('UX.md' in w for w in check_warnings(root, fixture())))
+            bad = good.replace('#17212B', '#9AA5B1') + '```tokens\n```\n'
+            self.write(root, 'docs/UX.md', good.replace('#17212B', '#9AA5B1'))
+            self.assertTrue(any('text on background' in w and 'below 4.5' in w for w in check_warnings(root, fixture())))
+            self.write(root, 'docs/UX.md', good.replace('onPrimary on primary', 'onPrimary on missing').replace('pair: text on background', 'pair: text over background'))
+            found = ' '.join(check_warnings(root, fixture()))
+            self.assertIn('undefined color missing', found)
+            self.assertIn('unreadable pair', found)
+            self.assertEqual(cr.contrast_report('no tokens block here'), ([], []))
+
+    def test_contrast_cli(self):
+        import subprocess, sys
+        script = Path(__file__).parent / 'check_contrast.py'
+        run = lambda *a: subprocess.run([sys.executable, str(script), *a], capture_output=True, text=True)
+        self.assertEqual(run('--pair', '#17212B', '#F7F8FA').returncode, 0)
+        self.assertEqual(run('--pair', '#777', '#fff').returncode, 1)
+        self.assertEqual(run('--pair', '#777', '#fff', '--large').returncode, 0)
+        self.assertEqual(run('--pair', 'red', '#fff').returncode, 2)
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = Path(tmp) / 'UX.md'
+            doc.write_text('```tokens\nbg: #fff\nfg: #777\npair: fg on bg\n```\n', encoding='utf-8')
+            done = run(str(doc))
+            self.assertEqual(done.returncode, 1)
+            self.assertIn('FAIL', done.stdout)
+            doc.write_text('nothing', encoding='utf-8')
+            self.assertEqual(run(str(doc)).returncode, 2)
 
 
 if __name__ == '__main__':

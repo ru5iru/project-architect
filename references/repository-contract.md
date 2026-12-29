@@ -13,6 +13,7 @@ The baseline is deliberately small. Follow [documentation-policy.md](documentati
 | .gitignore, .editorconfig | Stack-specific ignore rules and editing defaults; no secrets committed |
 | docs/PROJECT_SPECIFICATION.md | Requirement IDs, scenarios, MVP and non-goals, measurable acceptance |
 | docs/ARCHITECTURE.md | Components, data and interfaces, trade-offs, risks; security, deployment and testing sections only when they carry weight |
+| docs/LEARNINGS.md | Active one-line lessons from task execution (max 12); read before each task, extended after it; promoted to AGENTS.md or the design documents only with owner approval |
 | docs/DECISIONS.md | Confirmed, proposed, open and deferred decisions; assumptions; which optional documents were added and why |
 | docs/TASKS.json | Machine-readable plan and status; schema in planning.md. It is the plan; there is no separate roadmap |
 | docs/templates/TASK_RECORD.md, ADR.md | Short task record; architecture decision record |
@@ -27,6 +28,8 @@ Add when appropriate, not by default:
 | .github/pull_request_template.md and CI config | The owner uses a hosted workflow; defer CI explicitly if the provider is undecided |
 | Source, config, tests, fixtures | A minimal runnable skeleton is feasible, with synthetic data and initial checks. Keep product tasks unimplemented |
 | Optional documents | Their trigger in [documentation-policy.md](documentation-policy.md) is true |
+
+For a project with a user interface, add one rule to `AGENTS.md`: UI work uses only the tokens and components in `docs/UX.md`, and a new color, size or component is a decision row first.
 
 Use templates as starting points, not final documents. Replace tokens (`{{PROJECT_NAME}}`, `{{PROJECT_SLUG}}`, `{{TASK_PREFIX}}`, etc.), delete sections that would only hold template wording, and adapt actual commands. In the final repository every reference must point to an existing file or clearly describe a planned output. Include at most one concrete example of task-record quality, labeled illustrative and not real evidence, and only when the owner is new to the record format. Do not carry over material from any other project or example.
 

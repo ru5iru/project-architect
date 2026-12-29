@@ -24,12 +24,12 @@ Budget: 3/8
 
 | Kind | Keys |
 |---|---|
-| session | Skill (name, version, commit if known), Client, Model if known, Mode, Tier, Roles, External skills, Trial mode |
-| question | Question, Why, Recommended, Alternatives, Budget (`n/total`) |
+| session | Skill (name, version, commit if known), Client, Model if known, Mode, Tier, Roles, External skills, Trial mode, Started (`mid-project` only if the journal begins after earlier work) |
+| question | Question, Why, Recommended, Alternatives, Budget (`n/total`); or `Gate` (`handoff`, `review` or `summary`) instead of Budget for a review or handoff prompt, which does not count against the role's question budget |
 | answer | Owner (the owner's words, verbatim), Choice (`recommended`, `alternative`, `own`, `approve`, `fast-path`), Recorded (decision ids and files updated) |
-| handoff | From, To, Settled, Open, Approval (verbatim) |
+| handoff | From, To, Settled, Open, Approval (the owner's words for this handoff, verbatim; if the owner was not asked, write `not asked: <reason>`, never copy an earlier approval) |
 | decision | Decision, Why, By (the agent decided under delegation, say so), Recorded |
-| research | Source, Finding, Verified (`yes`, `no`, `unverified`) |
+| research | Source, Finding, Verified (starts with `yes`, `no`, `partial` or `unverified`; a short note may follow) |
 | action | Did (file written, command run, skill loaded), Result |
 | check | Command, Result (`PASS`, `FAIL`, `NOT RUN`), Output (short, relevant part) |
 | deviation | Rule (the skill rule not followed or unclear), What, Why |
@@ -43,4 +43,5 @@ Budget: 3/8
 - Record a `deviation` whenever a skill rule was not followed or could not be followed, and an `observation` whenever the skill was unclear, got in the way or was missing something. These are the most valuable entries.
 - Do not log secrets, tokens, credentials or private data beyond what the owner typed for the project. Redact with `[redacted]`.
 - Do not log absolute local paths; use relative paths.
+- Started mid-project (a skill update arrived while work was under way)? Put the earlier documents, trimmed of secrets and absolute paths, in `trial-log/legacy/`, add `Started: mid-project` to the session entry and log a `deviation` that says what is missing. Never rebuild earlier turns from memory.
 - The journal is append-only. Keep entries short; do not narrate.
