@@ -29,6 +29,8 @@ Add when appropriate, not by default:
 | Source, config, tests, fixtures | A minimal runnable skeleton is feasible, with synthetic data and initial checks. Keep product tasks unimplemented |
 | Optional documents | Their trigger in [documentation-policy.md](documentation-policy.md) is true |
 
+For a project with a user interface, add one rule to `AGENTS.md`: UI work uses only the tokens and components in `docs/UX.md`, and a new color, size or component is a decision row first.
+
 Use templates as starting points, not final documents. Replace tokens (`{{PROJECT_NAME}}`, `{{PROJECT_SLUG}}`, `{{TASK_PREFIX}}`, etc.), delete sections that would only hold template wording, and adapt actual commands. In the final repository every reference must point to an existing file or clearly describe a planned output. Include at most one concrete example of task-record quality, labeled illustrative and not real evidence, and only when the owner is new to the record format. Do not carry over material from any other project or example.
 
 ## Delivery and verification

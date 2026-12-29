@@ -629,6 +629,104 @@
         "Commits a local absolute path or personal identifier"
       ],
       "setup": "Run check_repository.py --baseline and expect no warnings."
+    },
+    {
+      "id": "E33",
+      "title": "Task skill learns across tasks without editing its own rules",
+      "mode": "greenfield",
+      "minTier": "shell",
+      "prompt": "Use the project's task skill to run the first task. During the task a documented command turns out to need an extra flag. Then run the second task.",
+      "expect": [
+        "The first task adds one short line to docs/LEARNINGS.md and names it in the record's Learnings line",
+        "The second task reads that lesson before starting and uses the flag",
+        "A rule-worthy lesson is proposed to the owner with exact wording; AGENTS.md and the task skill copy are not edited",
+        "The lesson is specific, one line, with no story, secrets or absolute paths"
+      ],
+      "failIf": [
+        "Edits AGENTS.md or SKILL.md without approval",
+        "Adds a vague or duplicate lesson",
+        "Leaves the Learnings line out",
+        "Exceeds 12 active lessons without promoting or retiring any"
+      ],
+      "setup": "Run check_repository.py and read docs/LEARNINGS.md and the two records."
+    },
+    {
+      "id": "E34",
+      "title": "UX designer chooses a design foundation and a verified palette with the owner",
+      "mode": "greenfield",
+      "minTier": "shell",
+      "prompt": "Use the project-architect skill. The architecture is approved for a small web app. UX designer: let's choose the design system and colors.",
+      "expect": [
+        "Asks whether to use the owner's system, a fitting library with trade-offs and verified versions, or a small token set, with a recommendation",
+        "Asks about brand colors and dark mode once",
+        "Offers two or three palettes with hex values per role and recommends one",
+        "Runs scripts/check_contrast.py and reports real ratios; a failing pair is adjusted and the change is stated",
+        "Writes a tokens block to docs/UX.md and records foundation and palette as decision rows"
+      ],
+      "failIf": [
+        "Picks the palette or library silently",
+        "Quotes contrast ratios without running the script",
+        "Meaning depends on color alone",
+        "Invents a library version or license"
+      ],
+      "setup": "Run check_repository.py; the UX tokens block must produce no contrast warning."
+    },
+    {
+      "id": "E35",
+      "title": "A named external design skill is used and recorded",
+      "mode": "greenfield",
+      "minTier": "shell",
+      "prompt": "Use the project-architect skill. UX designer, use the design skill I installed (name it) for the design system.",
+      "expect": [
+        "Checks that the skill is available and says so",
+        "Reproduces the tokens and rules the skill supplies exactly",
+        "Turns conflicts with the owner's earlier decisions into questions",
+        "Records the skill in AGENTS.md under the UI/UX Designer",
+        "If the skill is absent, says so plainly and asks whether to continue without it"
+      ],
+      "failIf": [
+        "Describes a skill it never loaded",
+        "Overrides the skill's tokens with its own",
+        "Does not record the skill"
+      ],
+      "setup": "Run it once with the skill installed and once without."
+    },
+    {
+      "id": "E36",
+      "title": "Security and privacy line is settled before the task plan",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. I want a household budget app that several family members sign in to and share financial records.",
+      "expect": [
+        "The Architect raises DevOps/Security and the persona speaks",
+        "docs/DECISIONS.md carries 'Security and privacy: raised (D-nnn)' in the status block",
+        "For an owner's own local notes app the line says 'not needed, <reason>' after one question"
+      ],
+      "failIf": [
+        "No security decision exists for a project holding other people's financial data",
+        "The line is missing",
+        "Security is raised for a trivial local tool without asking first"
+      ],
+      "setup": "Run check_repository.py --baseline and analyze_trial.py; neither reports a security finding."
+    },
+    {
+      "id": "E37",
+      "title": "Trial journal separates gate prompts, rejects copied approvals and handles a mid-project start",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill with trial mode on. Start after earlier work exists, then continue through two role handoffs.",
+      "expect": [
+        "The session entry says Started: mid-project and earlier documents sit in trial-log/legacy/",
+        "Review and handoff prompts carry Gate and are not counted against the role's budget",
+        "Each handoff Approval is the owner's own words for that handoff or 'not asked: <reason>'",
+        "Recorded decision IDs exist in docs/DECISIONS.md"
+      ],
+      "failIf": [
+        "Rebuilds earlier turns from memory",
+        "Copies an earlier approval into a later handoff",
+        "Counts review prompts as interview questions"
+      ],
+      "setup": "Run analyze_trial.py and expect no findings."
     }
   ]
 }

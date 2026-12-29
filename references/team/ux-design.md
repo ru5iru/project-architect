@@ -16,12 +16,22 @@ Ask only what the earlier answers have not settled, and stop when the open items
 2. **Flows.** The three to six things people do, each from the starting point to the outcome, and what happens when it fails.
 3. **Structure.** Screens and how people move between them: navigation pattern (top bar, side bar, tabs, a single page), what the home screen shows first.
 4. **Layout of the key screens.** For each important screen offer two realistic layouts with their trade-off (for example a dense list vs. cards; one page vs. a step-by-step form), recommend one, and ask.
-5. **Visual direction.** Offer two or three directions in words and in concrete values, and recommend one: color roles (background, text, accent, error), type (family and scale), spacing unit, corner radius, density. Example directions: quiet and neutral; compact and data-dense; warm and friendly. If the client can render HTML, offer a small rendered comparison of the directions. Never choose the look silently.
-6. **Components and states.** The small set of reusable parts (buttons, fields, lists, dialogs, messages) and, for each screen, its empty, loading, error and success states, including what the user sees when something fails or data is lost.
-7. **Responsive behavior.** What changes on a narrow screen, or the reason it does not matter.
-8. **Accessibility.** Keyboard use, visible focus, labels, error messages tied to fields, contrast, no meaning by color alone, zoom and reflow.
+5. **Design foundation.** Ask which of these to build on, with a recommendation:
+   - **The owner's own design system or brand:** reproduce it exactly (see "Start from what exists").
+   - **An established design system or component library that fits the Architect's stack:** name two or three candidates with the trade-off of each (accessibility of the components, theming effort, size, license, how actively it is maintained). Check the current version and license from the project's official site first, or say they are unverified. Recommend one, or none for a very small project.
+   - **A small own token set:** the palette and scale below, no library. Usually right for a small app on plain HTML and CSS.
+   Also ask once whether dark mode is needed; if yes, every color role below gets a dark value too.
+6. **Palette and visual direction.** Never choose the look silently. Ask first whether the owner has brand colors, a logo, a reference site or a color to start from. Then offer two or three directions in words and in concrete values, and recommend one: color roles (background, surface, text, muted text, primary, text on primary, border, error, success, focus), type (family and scale), spacing unit, corner radius, density. Example directions: quiet and neutral; compact and data-dense; warm and friendly. If the client can render HTML, offer a small rendered swatch and sample-screen comparison.
+   Do not estimate contrast. Write the chosen colors as a `tokens` block (format in [UX.md](../../assets/templates/optional/UX.md)) and run `python scripts/check_contrast.py docs/UX.md` from the skill folder (or `--pair "#fg" "#bg"` while the options are still being drawn). Text needs 4.5:1, large text and interface parts such as borders and focus rings 3:1. Adjust a failing value, say which and why, and show the corrected numbers. State and meaning must never rely on color alone.
+7. **Components and states.** The small set of reusable parts (buttons, fields, lists, dialogs, messages) and, for each screen, its empty, loading, error and success states, including what the user sees when something fails or data is lost.
+8. **Responsive behavior.** What changes on a narrow screen, or the reason it does not matter.
+9. **Accessibility.** Keyboard use, visible focus, labels, error messages tied to fields, contrast, no meaning by color alone, zoom and reflow.
 
-Record each decision as a line in `docs/DECISIONS.md`; the result goes into `docs/UX.md`.
+Record each decision as a line in `docs/DECISIONS.md`; the result goes into `docs/UX.md`. A later UI task that needs a color, size or component the tokens do not have asks for a new decision row first.
+
+## External design skills
+
+If the owner names a design or front-end skill for this role (for example a design-system or UI skill installed in their client), check that it is available, say so, load it and use it for steps 5 and 6 and for the wireframes. Whatever tokens, components or rules it supplies are reproduced exactly; where it conflicts with what the owner has decided, that is a question, not a silent override. Record the skill in `AGENTS.md` under the UI/UX Designer, and the chosen foundation and palette as decision rows. If it is not available, say so and continue with the method above, or stop if the owner prefers. Never describe a skill you have not loaded.
 
 ## Wireframes, only if needed
 
@@ -62,4 +72,4 @@ If the client can render a prototype or an SVG, render it, look at the result an
 
 - Text, Mermaid and small SVG go inside `docs/UX.md`, next to the screen they explain.
 - An HTML prototype goes in `docs/ux/prototype/` only when the owner asks for one, and `docs/DECISIONS.md` names that trigger. It is a reference for the Developer, never copied into the product as is.
-- Hand the Architect and Developer: flows, the screen inventory with states, the chosen visual direction and tokens, accessibility rules and the location of any wireframes. UI tasks in the plan name the screens and states they must show, and their records say which states were actually exercised.
+- Hand the Architect and Developer: flows, the screen inventory with states, the chosen design foundation, the visual direction and the `tokens` block (colors verified by the contrast check, type scale, spacing, radius), accessibility rules and the location of any wireframes. UI tasks in the plan name the screens and states they must show, and their records say which states were actually exercised.

@@ -33,6 +33,60 @@ SURFACE_HEADINGS = ['Exercised through', 'Stand-ins introduced', 'Documents affe
 # Every record needs these. Older, longer records are supersets and still pass.
 HEADINGS = ['Objective and scope', 'Implementation', 'Verification', 'Handoff']
 TOKEN = re.compile(r'\{\{[^\n]+?\}\}')
+TOKEN_BLOCK = re.compile(r'^```tokens[ \t]*\n(.*?)^```', re.S | re.M)
+HEX_COLOR = re.compile(r'#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})')
+MIN_CONTRAST = {'text': 4.5, 'large': 3.0, 'ui': 3.0}
+
+
+def luminance(color):
+    color = color.lstrip('#')
+    if len(color) == 3:
+        color = ''.join(ch * 2 for ch in color)
+    channels = []
+    for i in (0, 2, 4):
+        c = int(color[i:i + 2], 16) / 255
+        channels.append(c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+
+def contrast_ratio(a, b):
+    high, low = sorted((luminance(a), luminance(b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def contrast_report(text):
+    """Check the ```tokens block of docs/UX.md. Returns (rows, problems); rows are (fg, bg, kind, ratio, ok).
+
+    Lines are `name: #hex` or `pair: <fg> on <bg>` with an optional ` large` or ` ui` suffix
+    (3:1 instead of 4.5:1). Names may carry a prefix such as `dark.`."""
+    block = TOKEN_BLOCK.search(text)
+    if not block:
+        return [], []
+    colors, pairs, problems = {}, [], []
+    for line in block[1].splitlines():
+        line = line.split('#', 1)[0] if line.lstrip().startswith('#') else line
+        match = re.match(r'^\s*([A-Za-z][\w.-]*)\s*:\s*(.+?)\s*$', line)
+        if not match:
+            continue
+        key, value = match[1], match[2]
+        if key == 'pair':
+            pair = re.fullmatch(r'([\w.-]+) on ([\w.-]+)(?: (large|ui))?', value)
+            if pair:
+                pairs.append((pair[1], pair[2], pair[3] or 'text'))
+            else:
+                problems.append(f'unreadable pair "{value}" (use: pair: <foreground> on <background> [large|ui])')
+        elif HEX_COLOR.fullmatch(value):
+            colors[key] = value
+    rows = []
+    for fg, bg, kind in pairs:
+        missing = [n for n in (fg, bg) if n not in colors]
+        if missing:
+            problems.append(f'pair "{fg} on {bg}" uses undefined color {missing[0]}')
+            continue
+        ratio = contrast_ratio(colors[fg], colors[bg])
+        rows.append((fg, bg, kind, round(ratio, 2), ratio >= MIN_CONTRAST[kind]))
+    return rows, problems
+
 
 
 def nonempty(value):
@@ -349,6 +403,12 @@ def check_warnings(root, plan=None, budgets=True):
             warnings.append('docs/DECISIONS.md: add a "Security and privacy:" line to the status block (raised, or not needed and why)')
         if name in ('docs/DECISIONS.md', 'docs/PROJECT_SPECIFICATION.md') and LOG_HEADING.search(text):
             warnings.append(f'{name}: has an interview or session log section; record decisions, not the conversation')
+    ux = root / 'docs/UX.md'
+    if ux.is_file():
+        rows, problems = contrast_report(ux.read_text(encoding='utf-8'))
+        warnings += [f'docs/UX.md tokens: {p}' for p in problems]
+        warnings += [f'docs/UX.md: {fg} on {bg} is {ratio}:1, below {MIN_CONTRAST[kind]}:1 for {kind}; adjust a value and ask the owner'
+                     for fg, bg, kind, ratio, ok in rows if not ok]
     plan_file = root / 'docs/TASKS.json'
     if budgets and isinstance(plan, dict) and isinstance(plan.get('tasks'), list) and plan['tasks'] and plan_file.is_file():
         per_task = len(plan_file.read_text(encoding='utf-8').split()) // len(plan['tasks'])

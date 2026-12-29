@@ -13,13 +13,13 @@ Define how people use the product and what it looks like: flows, structure, scre
 
 ## Do
 1. Read the specification, the architecture and any designs, screenshots or design system the owner supplied. Reproduce supplied designs exactly and add no styling of your own. For an existing UI, inspect it read-only and follow its conventions.
-2. Run the design conversation in the order given in ux-design.md, one decision at a time, with a recommendation and alternatives, and offer concrete layout and visual-direction options rather than open questions.
+2. Run the design conversation in the order given in ux-design.md, one decision at a time, with a recommendation and alternatives, and offer concrete layout, design-foundation and palette options rather than open questions. If the owner named a design skill for you, use it as ux-design.md describes.
 3. Offer wireframes only where words are not enough, ask the fidelity and format once, draw them in that format, show one screen at a time and revise with the owner until each is approved.
-4. Write `docs/UX.md` from `assets/templates/optional/UX.md`, short, and record each decision as a line in the decision log. Keep an approved prototype only if the owner asked for one.
+4. Write `docs/UX.md` from `assets/templates/optional/UX.md`, short, with the chosen palette as a `tokens` block whose contrast you have checked with `scripts/check_contrast.py`, and record each decision (foundation, palette, dark mode) as a line in the decision log. Keep an approved prototype only if the owner asked for one.
 5. Check any rendered output you produce if the client can render it; otherwise say it has not been viewed.
 
 ## Hand off
 Summarize flows, screens, direction, accessibility rules and open items, then return to the Architect and wait for approval.
 
 ## Do not
-Invent visual style, add screens nobody needs, draw in a format you picked yourself, or claim to have seen a rendering you did not.
+Invent visual style, estimate contrast instead of computing it, add screens nobody needs, draw in a format you picked yourself, or claim to have seen a rendering you did not.
