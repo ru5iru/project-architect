@@ -9,8 +9,7 @@ from pathlib import Path, PureWindowsPath
 # The lean baseline. Everything else is optional and added on a trigger (see the documentation rules in AGENTS.md).
 REQUIRED = ['README.md', 'AGENTS.md', 'SKILL.md', '.gitignore', '.editorconfig', 'docs/TASKS.json',
             'docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/DECISIONS.md',
-            'docs/templates/TASK_RECORD.md', 'docs/templates/ADR.md', 'docs/evidence/STARTER_VERIFICATION.md',
-            'docs/LEARNINGS.md']
+            'docs/templates/TASK_RECORD.md', 'docs/templates/ADR.md', 'docs/evidence/STARTER_VERIFICATION.md']
 # Core documents that must open with a purpose and an "Update when:" line (warning, not error).
 CORE_DOCS = ['docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/DECISIONS.md', 'README.md', 'AGENTS.md',
              'docs/LEARNINGS.md']
@@ -198,6 +197,8 @@ def check_plan(plan, baseline=False, brownfield=False):
                 errors.append(f'{tid}: missing {field}')
         if 'gate' not in task or (task['gate'] is not None and not nonempty(task['gate'])):
             errors.append(f'{tid}: invalid gate')
+        if 'size' in task and task['size'] not in ('S', 'M', 'L'):
+            errors.append(f'{tid}: size must be S, M or L')
         for field in ('dependsOn', 'requirements'):
             if not string_list(task.get(field)):
                 errors.append(f'{tid}: invalid {field}')
@@ -380,6 +381,30 @@ def check_repository(root, baseline=False, brownfield=False, previous=None, skil
     return errors
 
 
+def cross_reference_warnings(root, plan):
+    """Requirement and decision IDs used in the design documents must exist."""
+    warnings = []
+    reqs = {r['id'] for r in plan.get('requirements', []) if isinstance(r, dict) and isinstance(r.get('id'), str)}
+    prefixes = {rid.rsplit('-', 1)[0] for rid in reqs if '-' in rid} - {plan.get('taskPrefix')}
+    log = root / 'docs/DECISIONS.md'
+    known = set(re.findall(r'\bD-\d+\b', log.read_text(encoding='utf-8'))) if log.is_file() else set()
+    for name in ('docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/UX.md', 'docs/DATA_MODEL.md', 'README.md', 'AGENTS.md'):
+        path = root / name
+        if not path.is_file():
+            continue
+        text = FENCED.sub(' ', path.read_text(encoding='utf-8'))
+        if prefixes:
+            used = set(re.findall(r'\b(?:' + '|'.join(re.escape(p) for p in prefixes) + r')-\d{3}\b', text))
+            missing = sorted(used - reqs)
+            if missing:
+                warnings.append(f'{name}: names {missing[0]}' + (f' and {len(missing) - 1} more' if len(missing) > 1 else '') + ' that docs/TASKS.json does not list as a requirement')
+        if known:
+            missing = sorted(set(re.findall(r'\bD-\d+\b', text)) - known)
+            if missing:
+                warnings.append(f'{name}: names {missing[0]}' + (f' and {len(missing) - 1} more' if len(missing) > 1 else '') + ' that docs/DECISIONS.md does not contain')
+    return warnings
+
+
 def check_warnings(root, plan=None, budgets=True):
     """Advisory findings about documentation bulk. They never fail the check."""
     warnings = []
@@ -403,6 +428,13 @@ def check_warnings(root, plan=None, budgets=True):
             warnings.append('docs/DECISIONS.md: add a "Security and privacy:" line to the status block (raised, or not needed and why)')
         if name in ('docs/DECISIONS.md', 'docs/PROJECT_SPECIFICATION.md') and LOG_HEADING.search(text):
             warnings.append(f'{name}: has an interview or session log section; record decisions, not the conversation')
+    if budgets and (root / 'docs/DECISIONS.md').is_file() and not re.search(r'\bProfile:\s*\S', (root / 'docs/DECISIONS.md').read_text(encoding='utf-8')):
+        warnings.append('docs/DECISIONS.md: add a "Profile:" line to the status block (greenfield or existing, UI, data, users, runs)')
+    if isinstance(plan, dict) and isinstance(plan.get('tasks'), list):
+        large = [t['id'] for t in plan['tasks'] if isinstance(t, dict) and t.get('size') == 'L' and t.get('status') in ('TODO', 'BLOCKED') and isinstance(t.get('id'), str)]
+        if large:
+            warnings.append(f'Large tasks ({", ".join(large[:5])}): split into S and M tasks or add a spike first')
+        warnings += cross_reference_warnings(root, plan)
     ux = root / 'docs/UX.md'
     if ux.is_file():
         rows, problems = contrast_report(ux.read_text(encoding='utf-8'))
@@ -418,6 +450,8 @@ def check_warnings(root, plan=None, budgets=True):
         warnings.append(f'Core documents total {docs_total} words, budget {TOTAL_WORD_BUDGET}')
     learnings = root / 'docs/LEARNINGS.md'
     lesson_ids = set()
+    if not learnings.is_file():
+        warnings.append('docs/LEARNINGS.md is missing: copy the template so the task skill can record lessons (projects made before it existed still pass)')
     if learnings.is_file():
         rows = LESSON_ROW.findall(learnings.read_text(encoding='utf-8'))
         ids = [rid for rid, _ in rows if 'LESSON_OR_DELETE' not in _]

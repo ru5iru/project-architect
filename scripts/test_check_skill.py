@@ -168,7 +168,7 @@ class GoldenExampleTests(unittest.TestCase):
 class RoleSkillTests(unittest.TestCase):
     def test_repository_role_skills_are_valid(self):
         self.assertEqual(check_role_skills(ROOT), [])
-        self.assertEqual(len(list((ROOT / 'skills').glob('*/SKILL.md'))), 7)
+        self.assertEqual(len(list((ROOT / 'skills').glob('*/SKILL.md'))), 10)
 
     def test_name_must_match_folder_and_use_prefix(self):
         with tempfile.TemporaryDirectory() as tmp:

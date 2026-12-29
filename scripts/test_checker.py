@@ -263,7 +263,7 @@ class LeanDocumentationTests(unittest.TestCase):
               'Transferable learning', 'Risks and follow-ups')
 
     def test_baseline_is_small(self):
-        self.assertLessEqual(len(REQUIRED), 13)
+        self.assertLessEqual(len(REQUIRED), 12)
         for name in ('docs/IMPLEMENTATION_ROADMAP.md', 'docs/DATA_MODEL.md', 'CONTRIBUTING.md', 'docs/GIT_WORKFLOW.md'):
             self.assertNotIn(name, REQUIRED)
 
@@ -464,6 +464,31 @@ class DocumentBulkWarningTests(unittest.TestCase):
             self.assertIn('FAIL', done.stdout)
             doc.write_text('nothing', encoding='utf-8')
             self.assertEqual(run(str(doc)).returncode, 2)
+
+    def test_profile_size_and_cross_references(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, 'docs/DECISIONS.md', 'Update when: x\n\nSecurity and privacy: not needed, own data.\n| D-001 | a |\n')
+            self.assertTrue(any('"Profile:" line' in w for w in check_warnings(root, fixture())))
+            self.assertFalse(any('"Profile:"' in w for w in check_warnings(root, fixture(), budgets=False)))
+            self.write(root, 'docs/DECISIONS.md', 'Update when: x\n\nProfile: greenfield.\nSecurity and privacy: none.\n| D-001 | a |\n')
+            self.assertFalse(any('Profile' in w for w in check_warnings(root, fixture())))
+            plan = fixture()
+            reqs = plan['requirements']
+            rid = reqs[0]['id']
+            prefix = rid.rsplit('-', 1)[0]
+            self.write(root, 'docs/ARCHITECTURE.md', f'Update when: x\n\nServes {prefix}-099 and D-007 and {rid} and D-001.\n')
+            found = ' '.join(check_warnings(root, plan))
+            self.assertIn(f'names {prefix}-099', found)
+            self.assertIn('names D-007', found)
+            self.assertNotIn(f'names {rid}', found)
+            plan['tasks'][0]['size'] = 'L'
+            self.assertTrue(any('Large tasks' in w for w in check_warnings(root, plan)))
+        plan = fixture()
+        plan['tasks'][0]['size'] = 'XL'
+        self.assertTrue(any('size must be S, M or L' in e for e in check_plan(plan)))
+        plan['tasks'][0]['size'] = 'M'
+        self.assertFalse(any('size must' in e for e in check_plan(plan)))
 
 
 if __name__ == '__main__':

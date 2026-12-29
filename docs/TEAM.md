@@ -16,8 +16,13 @@ Nothing here has been run on a real client yet; see [COMPATIBILITY.md](COMPATIBI
 | Developer | [pa-developer](../skills/pa-developer/SKILL.md) | One task at a time, using a stack skill you name |
 | QA/Tester | [pa-qa](../skills/pa-qa/SKILL.md) | Acceptance with you, baseline audit, independent task review |
 | DevOps/Security | [pa-devops-security](../skills/pa-devops-security/SKILL.md) | Security and deployment, only when triggered or called |
+| Data Engineer | [pa-data-engineer](../skills/pa-data-engineer/SKILL.md) | Entities, lifecycle, migrations, imports and reports, only when the project has real data or is called |
+| Technical Writer | [pa-tech-writer](../skills/pa-tech-writer/SKILL.md) | User, operator and API guides written from the running product, only when others will use it or when called |
+| Estimator | [pa-estimator](../skills/pa-estimator/SKILL.md) | S, M or L size per task with its basis, only when you ask or a plan needs sizing |
 
 Methods per role are in [techniques.md](../references/team/techniques.md).
+
+There are no fixed project types. After your first answers the Business Analyst records a one-line profile (new or existing, UI, data, users, hosting), and the roles above join from it. The Architect always reviews the stack with you: your own choice is confirmed and challenged once, an unnamed stack is proposed with options, and an existing repository keeps its stack. Later changes follow a change-request flow, and `scripts/project_status.py` shows where a project stands.
 
 ## How a session goes
 

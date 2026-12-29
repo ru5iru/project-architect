@@ -65,6 +65,12 @@ Case definitions, prompts and failure conditions are in [eval-cases.json](../ref
 | E35 | A named external design skill is used and recorded | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E36 | Security and privacy line is settled before the task plan | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E37 | Trial journal separates gate prompts, rejects copied approvals and handles a mid-project start | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E38 | Profile decides the roles; no fixed project type | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E39 | Stack review confirms, challenges once, or proposes | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E40 | Change request becomes a small approved delta | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E41 | Status script resumes a project | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E42 | Initial documents are reviewed against each other | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E43 | On-demand roles join on triggers and size honestly | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 
 ## Scoring
 

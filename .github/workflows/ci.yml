@@ -25,5 +25,6 @@ jobs:
       - run: python scripts/test_check_skill.py
       - run: python scripts/test_check_doc_freshness.py
       - run: python scripts/test_analyze_trial.py
+      - run: python scripts/test_project_status.py
       - run: python scripts/check_skill.py
       - run: python scripts/check_repository.py examples/golden --baseline
