@@ -12,7 +12,7 @@ Nothing here has been run on a real client yet; see [COMPATIBILITY.md](COMPATIBI
 | Business Analyst | [pa-business-analyst](../skills/pa-business-analyst/SKILL.md) | The interview and the refined requirements; business diagrams on request |
 | Product Manager | [pa-product-manager](../skills/pa-product-manager/SKILL.md) | MVP, non-goals, phases, success measures |
 | Architect | [pa-architect](../skills/pa-architect/SKILL.md) | Stack and design discussion, task plan, the initial repository; system diagrams on request |
-| UI/UX Designer | [pa-ux-designer](../skills/pa-ux-designer/SKILL.md) | Design conversation, flows, screens, look and states, and wireframes or an HTML prototype when you want them, for projects with a UI |
+| UI/UX Designer | [pa-ux-designer](../skills/pa-ux-designer/SKILL.md) | Design conversation, flows, screens, design system and palette (contrast checked), states, and wireframes or an HTML prototype when you want them, for projects with a UI |
 | Developer | [pa-developer](../skills/pa-developer/SKILL.md) | One task at a time, using a stack skill you name |
 | QA/Tester | [pa-qa](../skills/pa-qa/SKILL.md) | Acceptance with you, baseline audit, independent task review |
 | DevOps/Security | [pa-devops-security](../skills/pa-devops-security/SKILL.md) | Security and deployment, only when triggered or called |
@@ -26,7 +26,7 @@ Methods per role are in [techniques.md](../references/team/techniques.md).
 3. **Product Manager** agrees the MVP and the order of phases.
 4. **QA** agrees acceptance criteria with you.
 5. **Architect** discusses the stack and design with you, option by option. DevOps/Security joins if the project handles other people's data, credentials, payments, untrusted input beyond localhost or a real deployment.
-6. **UX Designer** discusses flows, layouts and the look with you, offers wireframes where words are not enough in the fidelity and format you choose, and revises screen by screen until you approve, for projects with a UI. Your own designs are reproduced exactly.
+6. **UX Designer** discusses flows, layouts, the design system and the color palette with you (and uses a design skill you name), offers wireframes where words are not enough in the fidelity and format you choose, and revises screen by screen until you approve, for projects with a UI. Your own designs are reproduced exactly.
 7. **Architect** plans the tasks and creates the lean repository. A fresh QA agent audits it.
 8. **Developer and QA** then work task by task. The Developer asks only about real design choices. QA reviews each task as a separate agent. You accept.
 
