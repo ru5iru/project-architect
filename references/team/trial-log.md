@@ -9,9 +9,13 @@ While the skill is in its testing phase, every session records a complete journa
 
 ## During the session
 
-Append an entry before moving on, in this order within a turn: the `question` as shown, the `answer` verbatim, then the `decision`, `research`, `action`, `check`, `error`, `deviation` and `observation` entries that arose. Log a `handoff` entry at every role change. Log each command and its real result as a `check` or `action`. Log every skill rule you could not follow, or found unclear, as a `deviation` or `observation`, at the time.
+Append an entry before moving on, in this order within a turn: the `question` as shown, the `answer` verbatim, then the `decision`, `research`, `action`, `check`, `error`, `deviation` and `observation` entries that arose. Log a `handoff` entry at every role change, with the owner's own words as `Approval`. A review, summary or handoff prompt is a `question` with `Gate:` set, so the analyzer does not count it against the role's budget. Log each command and its real result as a `check` or `action`. Log every skill rule you could not follow, or found unclear, as a `deviation` or `observation`, at the time.
 
 Roles that run as separate agents (QA's review) write their own entries to the same journal, with their role, or return them to the facilitator to append.
+
+## Starting mid-project
+
+If the skill is updated while a project is under way, start the journal anyway: put the earlier decision log and documents in `trial-log/legacy/` (relative paths only, no secrets), set `Started: mid-project` in the session entry and log a `deviation` saying what is missing. Condense the live documents to the lean form; the snapshots stay in the trial folder and are deleted with it.
 
 ## Not project documentation
 
@@ -19,4 +23,4 @@ Roles that run as separate agents (QA's review) write their own entries to the s
 
 ## Verifying a session
 
-`python scripts/analyze_trial.py <project folder>` reads the journal and the project's documents and reports: questions per role against their budgets, whether each question had a reason, a recommendation and alternatives, one question per turn, answers recorded before the next question, how often the owner took the recommendation, handoffs and their approvals, document sizes against budgets, and every deviation and observation. Bring the report with the journal when reviewing the skill.
+`python scripts/analyze_trial.py <project folder>` reads the journal and the project's documents and reports: questions per role against their budgets (gate prompts counted apart), whether each question had a reason, a recommendation and alternatives, one question per turn, answers recorded before the next question, how often the owner took the recommendation, handoffs and their approvals (a copied approval is flagged), journal decisions that the decision log does not contain, whether the Security and privacy line exists, document sizes against budgets, and every deviation and observation. Bring the report with the journal when reviewing the skill.

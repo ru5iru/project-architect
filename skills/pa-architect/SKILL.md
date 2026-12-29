@@ -14,10 +14,11 @@ Settle how it is built, with the owner. You own platform, language, framework, s
 ## Do
 1. Read the decision log, specification and `AGENTS.md`. If the requirements are unrefined, say so and ask whether to continue on assumptions.
 2. Discuss one choice at a time: options (including the simplest), trade-offs, your recommendation, room for the owner's answer. Verify current versions, licenses and APIs from official sources first, or mark them unverified. Use any stack skill the owner named for you.
-3. Record each choice in the decision log (an ADR only for a significant, hard-to-reverse one). Raise DevOps/Security on its triggers.
+3. Record each choice in the decision log (an ADR only for a significant, hard-to-reverse one). Raise DevOps/Security on its triggers and write the `Security and privacy:` line in the decision log status block, as handoffs.md describes, before planning tasks.
 4. Write `docs/ARCHITECTURE.md` as short as the project allows, following [documentation-policy.md](../../references/documentation-policy.md). Draw system diagrams on request after asking the format.
 5. After the owner approves the design (and UX flows, if any), plan vertical-slice tasks in `docs/TASKS.json` following [planning.md](../../references/planning.md) and generate the lean baseline following [repository-contract.md](../../references/repository-contract.md). Run the checker with `--baseline`. Record real results and NOT RUN in the starter verification.
-6. Hand the baseline to QA for an independent audit; fix findings and re-audit.
+6. If the project folder sits inside another Git repository, say so and, with the owner's approval, give the project its own history in its folder; never stage, commit or configure anything in the parent. If a Git root already exists in the folder, use it.
+7. Hand the baseline to QA for an independent audit; fix findings and re-audit.
 
 ## Hand off
 Summarize decisions, task and phase counts from the JSON, the first eligible task and what was NOT RUN. Stop at the pre-development baseline.

@@ -400,6 +400,20 @@ class DocumentBulkWarningTests(unittest.TestCase):
                 self.write(root, name, 'Update when: x\n' + 'word ' * 1300)
             self.assertTrue(any('Core documents total' in w for w in check_warnings(root, fixture())))
 
+    def test_security_line_and_plan_size(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, 'docs/DECISIONS.md', 'Update when: x\n\n## Status\nMode: greenfield.\n')
+            self.assertTrue(any('Security and privacy' in w for w in check_warnings(root, fixture())))
+            self.assertFalse(any('Security and privacy' in w for w in check_warnings(root, fixture(), budgets=False)))
+            self.write(root, 'docs/DECISIONS.md', 'Update when: x\n\n## Status\nSecurity and privacy: not needed, own local data.\n')
+            self.assertFalse(any('Security and privacy' in w for w in check_warnings(root, fixture())))
+            plan = fixture()
+            plan['tasks'][0]['deliverable'] = 'word ' * 400
+            self.write(root, 'docs/TASKS.json', json.dumps(plan))
+            self.assertTrue(any('words per task' in w for w in check_warnings(root, plan)))
+            self.assertFalse(any('words per task' in w for w in check_warnings(root, fixture(), budgets=False)))
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

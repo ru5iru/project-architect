@@ -17,6 +17,7 @@ RECORD_WORD_LIMIT = 700
 WORD_BUDGETS = {'README.md': 600, 'AGENTS.md': 700, 'docs/PROJECT_SPECIFICATION.md': 1000,
                 'docs/ARCHITECTURE.md': 1200, 'docs/DECISIONS.md': 1200, 'docs/UX.md': 800}
 TOTAL_WORD_BUDGET = 7000
+PLAN_WORDS_PER_TASK = 140
 FENCED = re.compile(r'^```.*?^```', re.S | re.M)
 LOCAL_PATH = re.compile(r'[A-Za-z]:\\(?:Users|Documents and Settings)\\|/(?:Users|home)/[A-Za-z0-9._-]+/')
 LOG_HEADING = re.compile(r'^#{1,6}\s.*\b(interview (?:answers|state|log)|transcript|session log)\b', re.I | re.M)
@@ -339,8 +340,15 @@ def check_warnings(root, plan=None, budgets=True):
             warnings.append(f'{name}: {words} words, budget {WORD_BUDGETS[name]}. Cut repeated facts and detail that tests or code will hold, or split by reader need')
         if LOCAL_PATH.search(text):
             warnings.append(f'{name}: contains an absolute local path; use paths relative to the repository')
+        if budgets and name == 'docs/DECISIONS.md' and not re.search(r'^\s*Security and privacy:\s*\S', text, re.M | re.I):
+            warnings.append('docs/DECISIONS.md: add a "Security and privacy:" line to the status block (raised, or not needed and why)')
         if name in ('docs/DECISIONS.md', 'docs/PROJECT_SPECIFICATION.md') and LOG_HEADING.search(text):
             warnings.append(f'{name}: has an interview or session log section; record decisions, not the conversation')
+    plan_file = root / 'docs/TASKS.json'
+    if budgets and isinstance(plan, dict) and isinstance(plan.get('tasks'), list) and plan['tasks'] and plan_file.is_file():
+        per_task = len(plan_file.read_text(encoding='utf-8').split()) // len(plan['tasks'])
+        if per_task > PLAN_WORDS_PER_TASK:
+            warnings.append(f'docs/TASKS.json averages {per_task} words per task, budget {PLAN_WORDS_PER_TASK}. Keep acceptance and verification to what a check can prove; detail belongs in the task record')
     if budgets and docs_total > TOTAL_WORD_BUDGET:
         warnings.append(f'Core documents total {docs_total} words, budget {TOTAL_WORD_BUDGET}')
     evidence = root / 'docs/evidence'

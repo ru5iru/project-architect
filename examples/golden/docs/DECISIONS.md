@@ -7,6 +7,7 @@ Record decisions, not the conversation. A handoff, an approval or a process step
 
 ## Status
 Mode: greenfield. Current role: Architect. Last settled: baseline generated and audited. Next: Developer on CLC-001. Open questions: 1.
+Security and privacy: not needed, a single-user tool that keeps the owner's own non-sensitive data on their machine.
 
 ## Decisions
 | ID | Decision | Why, and the option rejected | By |

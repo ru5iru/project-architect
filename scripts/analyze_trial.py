@@ -15,6 +15,10 @@ KEY = re.compile(r'^([A-Z][A-Za-z ]*): ?(.*)$')
 KINDS = {'session', 'question', 'answer', 'handoff', 'decision', 'research', 'action', 'check',
          'deviation', 'observation', 'error'}
 CHOICES = {'recommended', 'alternative', 'own', 'approve', 'fast-path'}
+GATES = {'handoff', 'review', 'summary'}
+VERIFIED = {'yes', 'no', 'partial', 'unverified'}
+DECISION_ID = re.compile(r'\bD-(\d+)\b')
+DECISION_RANGE = re.compile(r'\bD-(\d+)\s*(?:through|to|-|–|—)\s*(?:D-)?(\d+)\b', re.I)
 
 
 def parse(text):
@@ -54,14 +58,25 @@ def analyze(entries):
             if needed not in entries[0]['fields']:
                 findings.append(f'{entries[0]["id"]}: session entry lacks {needed}')
 
-    questions = [e for e in entries if e['kind'] == 'question']
+    asked = [e for e in entries if e['kind'] == 'question']
+    gates = [e for e in asked if e['fields'].get('Gate', '').lower() in GATES]
+    for e in asked:
+        gate = e['fields'].get('Gate')
+        if gate and gate.lower() not in GATES:
+            findings.append(f'{e["id"]}: unknown Gate "{gate}" ({", ".join(sorted(GATES))})')
+    first = entries[0] if entries and entries[0]['kind'] == 'session' else None
+    stats['startedMidProject'] = bool(first and first['fields'].get('Started', '').lower().startswith('mid'))
+    questions = [e for e in asked if e not in gates]
+    stats['gatePrompts'] = len(gates)
     per_role = Counter(e['role'] for e in questions)
     stats['questionsPerRole'] = dict(per_role)
     budgets = {}
-    for e in questions:
+    for e in asked:
         for needed in ('Question', 'Why', 'Recommended', 'Alternatives'):
             if not e['fields'].get(needed):
                 findings.append(f'{e["id"]} ({e["role"]}): question lacks {needed}')
+        if e in gates:
+            continue
         match = re.match(r'(\d+)\s*/\s*(\d+)', e['fields'].get('Budget', ''))
         if match:
             budgets[e['role']] = int(match[2])
@@ -106,20 +121,34 @@ def analyze(entries):
     stats['longestRecommendedStreak'] = best
     if best >= 5 and 'fast-path' not in choices:
         findings.append(f'The owner took the recommendation {best} times in a row and the fast path was never used')
+    if stats['startedMidProject']:
+        findings_note = 'Journal started mid-project: earlier decisions are outside the journal and cannot be verified'
+        stats['note'] = findings_note
     if decisive and not any(c != 'recommended' for c in decisive) and len(decisive) >= 8:
         findings.append('No answer departed from the recommendation, so adaptive branching is unproven')
 
     handoffs = [e for e in entries if e['kind'] == 'handoff']
     stats['handoffs'] = len(handoffs)
+    seen_approvals = {}
     for e in handoffs:
-        if not e['fields'].get('Approval'):
+        approval = e['fields'].get('Approval', '')
+        if not approval:
             findings.append(f'{e["id"]}: handoff without the owner\'s approval')
+        elif approval.strip().lower() in ('1', 'yes', 'ok', 'approve', 'approved', 'go ahead'):
+            pass  # short replies legitimately repeat
+        elif approval.strip().lower() in seen_approvals:
+            findings.append(f'{e["id"]}: handoff Approval repeats the one at {seen_approvals[approval.strip().lower()]}; '
+                            'ask the owner again or record "not asked: <reason>" instead of copying the earlier approval')
+        if approval:
+            seen_approvals.setdefault(approval.strip().lower(), e['id'])
         for needed in ('From', 'To', 'Settled', 'Open'):
             if needed not in e['fields']:
                 findings.append(f'{e["id"]}: handoff lacks {needed}')
     for e in entries:
-        if e['kind'] == 'research' and e['fields'].get('Verified', '').lower() not in ('yes', 'no', 'unverified'):
-            findings.append(f'{e["id"]}: research lacks Verified (yes, no or unverified)')
+        if e['kind'] == 'research':
+            first = (re.split(r'[^a-z]+', e['fields'].get('Verified', '').strip().lower()) or [''])[0]
+            if first not in VERIFIED:
+                findings.append(f'{e["id"]}: research lacks Verified (start with yes, no, partial or unverified; a note may follow)')
         if e['kind'] == 'check' and e['fields'].get('Result', '').upper() not in ('PASS', 'FAIL', 'NOT RUN'):
             findings.append(f'{e["id"]}: check lacks a valid Result')
 
@@ -131,6 +160,42 @@ def analyze(entries):
             body = '; '.join(f'{k}: {v}' for k, v in e['fields'].items())
             notes[e['kind']].append(f'{e["id"]} ({e["role"]}): {body}')
     return stats, findings, notes
+
+
+def decision_ids(text):
+    ids = {int(m[1]) for m in DECISION_ID.finditer(text)}
+    return ids
+
+
+def referenced_decisions(value):
+    ids = {int(m[1]) for m in DECISION_ID.finditer(value)}
+    for m in DECISION_RANGE.finditer(value):
+        low, high = int(m[1]), int(m[2])
+        if low <= high and high - low < 200:
+            ids |= set(range(low, high + 1))
+    return ids
+
+
+def cross_check(root, entries):
+    """Findings that compare the journal with the project's own documents."""
+    findings = []
+    log = root / 'docs/DECISIONS.md'
+    if not log.is_file():
+        return findings
+    text = log.read_text(encoding='utf-8')
+    known = decision_ids(text)
+    for e in entries:
+        if e['kind'] in ('decision', 'answer'):
+            missing = sorted(referenced_decisions(e['fields'].get('Recorded', '')) - known)
+            if missing:
+                findings.append(f'{e["id"]}: records D-{missing[0]:03d}' + (f' and {len(missing) - 1} more' if len(missing) > 1 else '')
+                                + ' that docs/DECISIONS.md does not contain')
+    line = re.search(r'^\s*Security and privacy:\s*(.+)$', text, re.M | re.I)
+    if not line:
+        findings.append('docs/DECISIONS.md has no "Security and privacy:" status line (raised, or not needed and why)')
+    elif line[1].strip().lower().startswith('raised') and not any(e['role'] == 'DevOps/Security' for e in entries):
+        findings.append('The decision log says security and privacy was raised, but no DevOps/Security entry exists in the journal')
+    return findings
 
 
 def document_report(root):
@@ -154,7 +219,9 @@ def render(stats, findings, notes, counts, warnings):
     out.append('Questions per role: ' + (', '.join(f'{k} {v}' for k, v in stats['questionsPerRole'].items()) or 'none'))
     out.append('Answer choices: ' + (', '.join(f'{k or "none"} {v}' for k, v in stats['answerChoices'].items()) or 'none'))
     out.append(f'Recommendation taken: {stats["recommendedShare"] if stats["recommendedShare"] is not None else "n/a"} of decisive answers; longest streak {stats["longestRecommendedStreak"]}')
-    out.append(f'Handoffs: {stats["handoffs"]}')
+    out.append(f'Handoffs: {stats["handoffs"]}; gate prompts (not counted as questions): {stats["gatePrompts"]}')
+    if stats.get('note'):
+        out.append(f'Note: {stats["note"]}' + (f' ({stats["legacyWords"]} words kept in trial-log/legacy)' if stats.get('legacyWords') else ''))
     out += ['', '## Findings against the protocol']
     out += [f'- {f}' for f in findings] or ['- none']
     for kind, title in (('deviation', 'Deviations'), ('observation', 'Observations'), ('error', 'Errors')):
@@ -179,7 +246,11 @@ def main(argv=None):
         return 2
     entries = parse(journal.read_text(encoding='utf-8'))
     stats, findings, notes = analyze(entries)
+    findings += cross_check(root, entries)
     counts, warnings = document_report(root)
+    legacy = root / 'trial-log/legacy'
+    stats['legacyWords'] = sum(len(f.read_text(encoding='utf-8', errors='replace').split())
+                               for f in legacy.rglob('*') if f.is_file()) if legacy.is_dir() else 0
     if args.json:
         print(json.dumps({'stats': stats, 'findings': findings, 'notes': notes, 'documents': counts, 'warnings': warnings}, indent=2))
     else:

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from analyze_trial import analyze, parse
+from analyze_trial import analyze, cross_check, parse, referenced_decisions
 
 SCRIPT = Path(__file__).parent / 'analyze_trial.py'
 
@@ -101,6 +101,53 @@ class AnalyzeTrialTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             self.assertIn('Findings against the protocol', done.stdout)
             self.assertIn('README.md: 5', done.stdout)
+
+    def test_gate_prompts_are_not_questions(self):
+        text = GOOD + ('\n## T008 | n/a | Business Analyst | question\nQuestion: Take this to the Product Manager?\nWhy: review\n'
+                      'Recommended: approve\nAlternatives: change something\nGate: handoff\n')
+        stats, findings, _ = analyze(parse(text))
+        self.assertEqual(stats['gatePrompts'], 1)
+        self.assertEqual(stats['questionsPerRole'], {'Business Analyst': 2})
+        self.assertTrue(any('last question has no answer' in f for f in findings))  # a gate still needs its answer
+        bad = text.replace('Gate: handoff', 'Gate: chat')
+        self.assertTrue(any('unknown Gate' in f for f in analyze(parse(bad))[1]))
+
+    def test_verified_accepts_a_note_and_partial(self):
+        base = GOOD + '\n## T008 | n/a | Architect | research\nSource: docs\nFinding: f\nVerified: %s\n'
+        for ok in ('yes', 'yes - official docs only', 'partial: not run', 'No', 'unverified'):
+            self.assertEqual(analyze(parse(base % ok))[1], [], ok)
+        self.assertTrue(any('lacks Verified' in f for f in analyze(parse(base % 'looks fine'))[1]))
+        self.assertTrue(any('lacks Verified' in f for f in analyze(parse(GOOD + '\n## T008 | n/a | A | research\nSource: s\n'))[1]))
+
+    def test_copied_handoff_approval_is_flagged(self):
+        first = GOOD.replace('Approval: yes go ahead', 'Approval: Approve the design and go on')
+        second = first + ('\n## T008 | n/a | Architect | handoff\nFrom: Architect\nTo: QA\nSettled: s\nOpen: o\n'
+                          'Approval: approve the design and go on\n')
+        self.assertTrue(any('repeats the one at T006' in f for f in analyze(parse(second))[1]))
+        explicit = second.replace('Approval: approve the design and go on', 'Approval: not asked: baseline audit is automatic')
+        self.assertEqual(analyze(parse(explicit))[1], [])
+
+    def test_mid_project_journal_is_noted(self):
+        text = GOOD.replace('Mode: greenfield', 'Mode: greenfield\nStarted: mid-project')
+        stats, findings, _ = analyze(parse(text))
+        self.assertTrue(stats['startedMidProject'])
+        self.assertIn('mid-project', stats['note'])
+
+    def test_decision_references_are_checked_against_the_log(self):
+        self.assertEqual(referenced_decisions('D-058 through D-061; D-070'), {58, 59, 60, 61, 70})
+        self.assertEqual(referenced_decisions('docs/ARCHITECTURE.md'), set())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'docs').mkdir()
+            (root / 'docs/DECISIONS.md').write_text('Security and privacy: raised on D-001\n| D-001 | x |\n| D-002 | y |\n', encoding='utf-8')
+            entries = parse(GOOD.replace('Recorded: D-002', 'Recorded: D-002, D-009'))
+            findings = cross_check(root, entries)
+            self.assertTrue(any('D-009' in f for f in findings), findings)
+            self.assertTrue(any('no DevOps/Security entry' in f for f in findings), findings)
+            (root / 'docs/DECISIONS.md').write_text('| D-001 | x |\n', encoding='utf-8')
+            self.assertTrue(any('Security and privacy:' in f for f in cross_check(root, parse(GOOD))))
+            (root / 'docs/DECISIONS.md').write_text('Security and privacy: not needed, a single-user local tool\n| D-001 | x |\n| D-002 | y |\n', encoding='utf-8')
+            self.assertEqual(cross_check(root, parse(GOOD)), [])
 
 
 if __name__ == '__main__':

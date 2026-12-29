@@ -42,7 +42,7 @@ After every answer, update the record before asking the next question: `docs/DEC
 
 ## Gates
 
-A role ends with a handoff summary and waits for the owner's approval or changes before the next role starts. Put the approval in the same prompt as the next role's first question where the client allows ("Approve and continue to the Architect" beside the answer options), so approving costs no extra turn. A role never widens scope, picks a stack, writes the repository or changes an existing repository without the approval the root skill requires. The owner can jump to any role; see [handoffs.md](handoffs.md).
+A role ends with a handoff summary and waits for the owner's approval or changes before the next role starts. Put the approval in the same prompt as the next role's first question where the client allows ("Approve and continue to the Architect" beside the answer options), so approving costs no extra turn. A role never widens scope, picks a stack, writes the repository or changes an existing repository without the approval the root skill requires. The owner can jump to any role; see [handoffs.md](handoffs.md). Ask the approval with the owner's own options, and record their reply as the handoff's approval; never reuse an earlier approval for a later gate. A handoff the owner did not get to approve (for example QA's automatic baseline audit) is logged as `not asked: <reason>`.
 
 ## External skills
 
