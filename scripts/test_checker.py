@@ -263,7 +263,7 @@ class LeanDocumentationTests(unittest.TestCase):
               'Transferable learning', 'Risks and follow-ups')
 
     def test_baseline_is_small(self):
-        self.assertLessEqual(len(REQUIRED), 12)
+        self.assertLessEqual(len(REQUIRED), 13)
         for name in ('docs/IMPLEMENTATION_ROADMAP.md', 'docs/DATA_MODEL.md', 'CONTRIBUTING.md', 'docs/GIT_WORKFLOW.md'):
             self.assertNotIn(name, REQUIRED)
 
@@ -413,6 +413,23 @@ class DocumentBulkWarningTests(unittest.TestCase):
             self.write(root, 'docs/TASKS.json', json.dumps(plan))
             self.assertTrue(any('words per task' in w for w in check_warnings(root, plan)))
             self.assertFalse(any('words per task' in w for w in check_warnings(root, fixture(), budgets=False)))
+
+    def test_learnings_rules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rows = ''.join(f'| L-{i:03d} | lesson | all | APP-001 | active |\n' for i in range(1, 14))
+            self.write(root, 'docs/LEARNINGS.md', 'Update when: x\n\n| ID | Lesson | Applies to | Source | State |\n|---|---|---|---|---|\n' + rows)
+            found = check_warnings(root, fixture())
+            self.assertTrue(any('13 active lessons' in w for w in found), found)
+            self.write(root, 'docs/LEARNINGS.md', 'Update when: x\n\n| ID | Lesson | Applies to | Source | State |\n|---|---|---|---|---|\n| L-001 | a | all | APP-001 | active |\n| L-001 | b | all | APP-002 | promoted |\n')
+            self.assertTrue(any('duplicate lesson IDs' in w for w in check_warnings(root, fixture())))
+            self.write(root, 'docs/evidence/APP-001.md', '# APP-001\n\nLocal acceptance: PASS\n\n## Handoff\nDone.\n')
+            self.assertTrue(any('Learnings:' in w for w in check_warnings(root, fixture())))
+            self.write(root, 'docs/evidence/APP-001.md', '# APP-001\n\nLocal acceptance: PASS\n\n## Handoff\nDone.\nLearnings: L-009\n')
+            self.assertTrue(any('L-009' in w for w in check_warnings(root, fixture())))
+            self.write(root, 'docs/evidence/APP-001.md', '# APP-001\n\nLocal acceptance: PASS\n\n## Handoff\nDone.\nLearnings: none\n')
+            self.assertFalse(any('Learnings' in w for w in check_warnings(root, fixture())))
+            self.assertFalse(any('Learnings:' in w for w in check_warnings(root, fixture(), budgets=False)))
 
 
 if __name__ == '__main__':

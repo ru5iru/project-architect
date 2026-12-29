@@ -9,15 +9,20 @@ from pathlib import Path, PureWindowsPath
 # The lean baseline. Everything else is optional and added on a trigger (see the documentation rules in AGENTS.md).
 REQUIRED = ['README.md', 'AGENTS.md', 'SKILL.md', '.gitignore', '.editorconfig', 'docs/TASKS.json',
             'docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/DECISIONS.md',
-            'docs/templates/TASK_RECORD.md', 'docs/templates/ADR.md', 'docs/evidence/STARTER_VERIFICATION.md']
+            'docs/templates/TASK_RECORD.md', 'docs/templates/ADR.md', 'docs/evidence/STARTER_VERIFICATION.md',
+            'docs/LEARNINGS.md']
 # Core documents that must open with a purpose and an "Update when:" line (warning, not error).
-CORE_DOCS = ['docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/DECISIONS.md', 'README.md', 'AGENTS.md']
+CORE_DOCS = ['docs/PROJECT_SPECIFICATION.md', 'docs/ARCHITECTURE.md', 'docs/DECISIONS.md', 'README.md', 'AGENTS.md',
+             'docs/LEARNINGS.md']
 RECORD_WORD_LIMIT = 700
 # Advisory word budgets for a new project's documents (warnings only; not applied with --brownfield).
 WORD_BUDGETS = {'README.md': 600, 'AGENTS.md': 700, 'docs/PROJECT_SPECIFICATION.md': 1000,
-                'docs/ARCHITECTURE.md': 1200, 'docs/DECISIONS.md': 1200, 'docs/UX.md': 800}
+                'docs/ARCHITECTURE.md': 1200, 'docs/DECISIONS.md': 1200, 'docs/UX.md': 800,
+                'docs/LEARNINGS.md': 400}
 TOTAL_WORD_BUDGET = 7000
 PLAN_WORDS_PER_TASK = 140
+MAX_ACTIVE_LESSONS = 12
+LESSON_ROW = re.compile(r'^\|\s*(L-\d+)\s*\|(.*)\|\s*$', re.M)
 FENCED = re.compile(r'^```.*?^```', re.S | re.M)
 LOCAL_PATH = re.compile(r'[A-Za-z]:\\(?:Users|Documents and Settings)\\|/(?:Users|home)/[A-Za-z0-9._-]+/')
 LOG_HEADING = re.compile(r'^#{1,6}\s.*\b(interview (?:answers|state|log)|transcript|session log)\b', re.I | re.M)
@@ -351,12 +356,32 @@ def check_warnings(root, plan=None, budgets=True):
             warnings.append(f'docs/TASKS.json averages {per_task} words per task, budget {PLAN_WORDS_PER_TASK}. Keep acceptance and verification to what a check can prove; detail belongs in the task record')
     if budgets and docs_total > TOTAL_WORD_BUDGET:
         warnings.append(f'Core documents total {docs_total} words, budget {TOTAL_WORD_BUDGET}')
+    learnings = root / 'docs/LEARNINGS.md'
+    lesson_ids = set()
+    if learnings.is_file():
+        rows = LESSON_ROW.findall(learnings.read_text(encoding='utf-8'))
+        ids = [rid for rid, _ in rows if 'LESSON_OR_DELETE' not in _]
+        lesson_ids = set(ids)
+        if len(ids) != len(lesson_ids):
+            warnings.append('docs/LEARNINGS.md: duplicate lesson IDs')
+        active = [rid for rid, rest in rows if rest.split('|')[-1].strip().lower().startswith('active') and 'LESSON_OR_DELETE' not in rest]
+        if budgets and len(active) > MAX_ACTIVE_LESSONS:
+            warnings.append(f'docs/LEARNINGS.md: {len(active)} active lessons, at most {MAX_ACTIVE_LESSONS}; promote them to AGENTS.md or the design documents, or retire stale ones')
     evidence = root / 'docs/evidence'
     if evidence.is_dir():
         for record in sorted(evidence.glob('*-[0-9][0-9][0-9]*.md')):
-            words = len(record.read_text(encoding='utf-8').split())
+            record_text = record.read_text(encoding='utf-8')
+            words = len(record_text.split())
             if words > RECORD_WORD_LIMIT:
                 warnings.append(f'{record.name}: {words} words; task records should be short (about {RECORD_WORD_LIMIT} at most)')
+            if budgets and re.search(r'^Local acceptance:\s*(PASS|FAIL)', record_text, re.M):
+                note = re.search(r'^Learnings:\s*(.+)$', record_text, re.M)
+                if not note:
+                    warnings.append(f'{record.name}: add a "Learnings:" line to the handoff (a lesson id, or none)')
+                else:
+                    for lid in re.findall(r'\bL-\d+\b', note[1]):
+                        if learnings.is_file() and lid not in lesson_ids:
+                            warnings.append(f'{record.name}: names {lid}, which docs/LEARNINGS.md does not contain')
     tasks = plan.get('tasks') if isinstance(plan, dict) else None
     if isinstance(tasks, list) and tasks:
         docs = [t for t in tasks if isinstance(t, dict) and t.get('kind') == 'docs']

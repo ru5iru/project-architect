@@ -7,6 +7,7 @@ Every new project is tailored to its requirements and stack. The planning skill'
 | README.md, AGENTS.md, SKILL.md | Entry point, mandatory rules, one-task workflow |
 | .agents/skills/<project>-task/SKILL.md | Discoverable copy of the generated task skill |
 | docs/PROJECT_SPECIFICATION.md, DECISIONS.md | Requirements; decisions, open questions and assumptions |
+| docs/LEARNINGS.md | Short lessons the task skill reads before and adds to after each task; recurring ones are proposed to the owner as rules |
 | docs/ARCHITECTURE.md | How it is built and why, including data, interfaces and risks |
 | docs/TASKS.json | The dependency-ordered plan and status (there is no separate roadmap) |
 | docs/templates/TASK_RECORD.md, ADR.md | Short task record; decision record |

@@ -22,7 +22,7 @@ REQUIRED = (
     'assets/templates/team/LEAD_SKILL.md assets/templates/team/REVIEW_SKILL.md docs/TEAM.md '
     'references/team/trial-log.md references/team/ux-design.md assets/templates/optional/TRIAL_LOG.md references/team/protocol.md references/team/handoffs.md references/team/diagrams.md references/team/techniques.md assets/templates/optional/UX.md '
     + ' '.join(f'skills/{r}/SKILL.md' for r in ROLE_SKILLS) + ' '
-    'assets/templates/AGENTS.md assets/templates/TASK_SKILL.md assets/templates/TASK_RECORD.md '
+    'assets/templates/AGENTS.md assets/templates/LEARNINGS.md assets/templates/TASK_SKILL.md assets/templates/TASK_RECORD.md '
     'assets/templates/ADR.md assets/templates/TASKS.example.json '
     'assets/templates/pull_request_template.md assets/templates/CURRENT_STATE.md assets/templates/GAP_ANALYSIS.md '
     'assets/templates/BASELINE_VERIFICATION.md assets/examples/TASK_RECORD.example.md '

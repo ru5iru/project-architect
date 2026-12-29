@@ -27,6 +27,7 @@ Only commands that exist and have been run belong here.
 | What must be true | [docs/PROJECT_SPECIFICATION.md](docs/PROJECT_SPECIFICATION.md) |
 | How it is built and why | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | What is decided, open or assumed | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| What earlier tasks taught | [docs/LEARNINGS.md](docs/LEARNINGS.md) |
 | The plan and task status | [docs/TASKS.json](docs/TASKS.json) |
 | How to work here | [AGENTS.md](AGENTS.md) |
 | What a finished task did | `docs/evidence/<ID>.md` |
