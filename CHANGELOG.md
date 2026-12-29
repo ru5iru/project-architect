@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Profile instead of project types, a stack review the Architect always runs, three on-demand roles (data engineer, technical writer, estimator with S/M/L `size`), a change-request flow, a cross-document review for starting documents with new checker warnings, and `scripts/project_status.py`. `docs/LEARNINGS.md` is a warning, not a required file. Evaluation cases E38 to E43. See `docs/changes/profile-roles-status-changes.md`.
 - Second trial: analyzer `Gate` prompts, flexible `Verified`, copied-approval and missing-decision checks, `trial-log/legacy/` for journals started mid-project; a required `Security and privacy:` line in the decision log; a 140 words-per-task plan warning; a nested-Git rule. See `docs/changes/trial-2-fixes-learnings-design-system.md`.
 - `docs/LEARNINGS.md`: generated task skills read and add short lessons during task execution, and propose (never apply) rule changes. Checker warnings for the 12-lesson cap, duplicate IDs and missing `Learnings:` lines.
 - UX designer: design foundation and palette conversation, a `tokens` block verified by `scripts/check_contrast.py`, named external design skills. Evaluation cases E33 to E37.

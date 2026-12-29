@@ -8,7 +8,7 @@ from check_repository import BROWNFIELD_REQUIRED, REQUIRED as GENERATED_REQUIRED
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLE_SKILLS = ('pa-business-analyst', 'pa-product-manager', 'pa-architect', 'pa-ux-designer',
-               'pa-developer', 'pa-qa', 'pa-devops-security')
+               'pa-developer', 'pa-qa', 'pa-devops-security', 'pa-data-engineer', 'pa-tech-writer', 'pa-estimator')
 
 REQUIRED = (
     'SKILL.md README.md LICENSE AGENTS.md CONTRIBUTING.md CHANGELOG.md SECURITY.md VERIFICATION.md '
@@ -20,13 +20,13 @@ REQUIRED = (
     'assets/templates/optional/TEST_STRATEGY.md assets/templates/optional/RELEASE.md assets/templates/optional/THIRD_PARTY.md '
     'assets/templates/optional/CONTRIBUTING.md assets/templates/optional/CHANGELOG.md '
     'assets/templates/team/LEAD_SKILL.md assets/templates/team/REVIEW_SKILL.md docs/TEAM.md '
-    'references/team/trial-log.md references/team/ux-design.md assets/templates/optional/TRIAL_LOG.md references/team/protocol.md references/team/handoffs.md references/team/diagrams.md references/team/techniques.md assets/templates/optional/UX.md '
+    'references/team/trial-log.md references/team/profile.md references/team/change-request.md references/team/baseline-review.md assets/templates/optional/USER_GUIDE.md references/team/ux-design.md assets/templates/optional/TRIAL_LOG.md references/team/protocol.md references/team/handoffs.md references/team/diagrams.md references/team/techniques.md assets/templates/optional/UX.md '
     + ' '.join(f'skills/{r}/SKILL.md' for r in ROLE_SKILLS) + ' '
     'assets/templates/AGENTS.md assets/templates/LEARNINGS.md assets/templates/TASK_SKILL.md assets/templates/TASK_RECORD.md '
     'assets/templates/ADR.md assets/templates/TASKS.example.json '
     'assets/templates/pull_request_template.md assets/templates/CURRENT_STATE.md assets/templates/GAP_ANALYSIS.md '
     'assets/templates/BASELINE_VERIFICATION.md assets/examples/TASK_RECORD.example.md '
-    'scripts/check_repository.py scripts/test_checker.py scripts/check_skill.py scripts/test_check_skill.py scripts/check_doc_freshness.py scripts/test_check_doc_freshness.py scripts/analyze_trial.py scripts/test_analyze_trial.py scripts/check_contrast.py '
+    'scripts/check_repository.py scripts/test_checker.py scripts/check_skill.py scripts/test_check_skill.py scripts/check_doc_freshness.py scripts/test_check_doc_freshness.py scripts/analyze_trial.py scripts/test_analyze_trial.py scripts/check_contrast.py scripts/project_status.py scripts/test_project_status.py '
     'adapters/README.md adapters/codex.md adapters/claude-code.md adapters/chatgpt.md adapters/generic.md '
     'docs/INSTALLATION.md docs/USAGE.md docs/PROMPTS.md docs/ARCHITECTURE.md docs/TROUBLESHOOTING.md docs/COMPATIBILITY.md '
     'docs/GENERATED_REPOSITORY.md docs/PUBLISHING.md '

@@ -19,6 +19,7 @@ The baseline is deliberately small. Follow [documentation-policy.md](documentati
 | docs/templates/TASK_RECORD.md, ADR.md | Short task record; architecture decision record |
 | docs/evidence/STARTER_VERIFICATION.md | Actual baseline checks and unresolved issues, not task completion |
 | tools/check_repository.py or equivalent | Deterministic plan and record checks and their tests |
+| tools/project_status.py (optional copy) | One-screen status: phase, next eligible task, blockers, open questions, latest decisions |
 
 Add when appropriate, not by default:
 

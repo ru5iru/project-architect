@@ -7,6 +7,7 @@ Record decisions, not the conversation. A handoff, an approval or a process step
 
 ## Status
 Mode: {{MODE}}. Current role: {{ROLE}}. Last settled: {{LAST_SETTLED_ITEM}}. Next: {{NEXT_ROLE_OR_TASK}}. Open questions: {{COUNT}}.
+Profile: {{GREENFIELD_OR_EXISTING}} · {{UI_OR_NO_UI}} · data: {{NONE_FILES_DATABASE_ANALYTICS}} · users: {{OWNER_TEAM_PUBLIC}} · runs: {{LOCAL_OR_HOSTED}}.
 Security and privacy: {{RAISED_ON_D_NNN_OR_NOT_NEEDED_AND_WHY}}.
 
 ## Decisions
