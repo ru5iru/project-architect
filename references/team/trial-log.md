@@ -9,7 +9,7 @@ While the skill is in its testing phase, every session records a complete journa
 
 ## During the session
 
-Append an entry before moving on, in this order within a turn: the `question` as shown, the `answer` verbatim, then the `decision`, `research`, `action`, `check`, `error`, `deviation` and `observation` entries that arose. Log a `handoff` entry at every role change, with the owner's own words as `Approval`. A review, summary or handoff prompt is a `question` with `Gate:` set, so the analyzer does not count it against the role's budget. Log each command and its real result as a `check` or `action`. Log every skill rule you could not follow, or found unclear, as a `deviation` or `observation`, at the time.
+Append an entry before moving on, in this order within a turn: the `question` as shown, the `answer` verbatim, then the `decision`, `research`, `action`, `check`, `error`, `deviation` and `observation` entries that arose. Log the fast-path offer as a `question` with `Gate: fast-path`. Log a `handoff` entry at every role change, with the owner's own words as `Approval`. A review, summary or handoff prompt is a `question` with `Gate:` set, so the analyzer does not count it against the role's budget. Log each command and its real result as a `check` or `action`. Log every skill rule you could not follow, or found unclear, as a `deviation` or `observation`, at the time.
 
 Roles that run as separate agents (QA's review) write their own entries to the same journal, with their role, or return them to the facilitator to append.
 
@@ -18,6 +18,8 @@ Roles that run as separate agents (QA's review) write their own entries to the s
 If the skill is updated while a project is under way, start the journal anyway: put the earlier decision log and documents in `trial-log/legacy/` (relative paths only, no secrets), set `Started: mid-project` in the session entry and log a `deviation` saying what is missing. Condense the live documents to the lean form; the snapshots stay in the trial folder and are deleted with it.
 
 ## Not project documentation
+
+The journal is the evidence the owner shares with the skill's author, so it travels with the project: it is committed and included in any ZIP or bundle, and `.gitignore` must not exclude it unless the owner asks. It holds verbatim conversation, so check it for secrets and absolute paths before handing it over. An agent that thinks it should be kept out of version control asks the owner and, if they agree, still delivers the journal beside the project. The owner deletes it before any publication or release.
 
 `trial-log/` is not counted as a project document and is not part of the lean documentation set. Nothing in the project's other files may depend on it. When the trial ends the folder is deleted; the project stays complete without it.
 

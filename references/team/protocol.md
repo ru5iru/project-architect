@@ -32,7 +32,7 @@ Rules:
 - Give a real recommendation. Do not ask a question you could answer from the earlier answers; propose the answer and ask the owner to confirm.
 - Do not lead. Alternatives are honest, not straw men. Do not hide that a recommendation is yours.
 - If the owner says "you decide", decide, say so, and record it as an assumption.
-- Offer the fast path at the start of each role and whenever the owner answers with the recommendation several times in a row: "I can list my recommended answer for every remaining question in one summary, and you approve or change any of them." Use it when the owner accepts. Questions that are real forks (cost, risk, scope, security, irreversible choices) are still asked one by one.
+- Offer the fast path at the start of each role and after the owner takes the recommendation three times in a row (once per role; again only after five more): "I can list my recommended answer for every remaining question in one summary, and you approve or change any of them." Use it when the owner accepts. Questions that are real forks (cost, risk, scope, security, irreversible choices) are still asked one by one.
 - Stop the interview when the open items no longer change scope, design, cost or risk. Say so and summarize.
 - Facts that need verifying (current versions, prices, licenses, APIs) are checked against official sources before they appear in a recommendation, or marked unverified.
 
