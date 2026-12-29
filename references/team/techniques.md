@@ -47,3 +47,20 @@ Each role works from a small set of methods. They shape the questions and the ou
 - A lite threat model: assets, entry points, who can do what, what could go wrong.
 - Secrets handling, dependency and license risk, CI basics, deployment and rollback.
 - Short and specific; skip anything the project does not have.
+
+## Data Engineer
+- Start from the questions the data must answer and the facts that must never be wrong, then the entities, who owns each fact and how long it lives.
+- Integrity rules where they are enforced (schema, code, both). Migrations are small, ordered and reversible where possible; say what happens to existing data.
+- Imports and exports: format, validation, what happens on a bad row, idempotent re-runs. Synthetic data for tests, never real personal data.
+- Reports: the exact question, the source tables, how a number is checked against a hand calculation.
+
+## Technical Writer
+- Readers first: who, what they must be able to do, what they already know.
+- Task-first structure: goal, prerequisites, steps, what you should see, what to do if not.
+- Write from the running product. Follow every step and record what happened; an unverified step is marked, not hidden.
+- One home per fact: link to the specification or reference instead of copying it.
+
+## Estimator
+- Relative sizes S, M, L with a one-line basis; an L is a signal to split or to spike.
+- Roll up as counts per phase; hours or sessions only in the unit the owner chose, as a range with its assumption.
+- Name unknowns that could move a size. Re-size from finished work at each phase end and report what was off.

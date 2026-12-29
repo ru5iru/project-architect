@@ -23,6 +23,18 @@ Each role ends with a short handoff: what is settled (with where it is recorded)
 
 The owner may call any role at any time. If the role's inputs are missing, it says what is unsettled and asks whether to continue on assumptions. Assumptions are recorded as open in the decision log and the facilitator reminds the owner at the next handoff. The role does not refuse and does not pretend the inputs exist.
 
+## Triggers for the other on-demand roles
+
+They speak only on a trigger or when the owner calls them, and the profile (see [profile.md](profile.md)) tells the facilitator when a trigger applies.
+
+| Role | Trigger | Joins at |
+|---|---|---|
+| Data Engineer | Persistent data beyond a handful of fields, imports or exports, reports or analytics, data quality or retention rules | After the stack choice, before the task plan |
+| Technical Writer | People other than the owner will use, operate or integrate with the product | Near release, from the running product; planned as tasks, not a bulk step |
+| Estimator | The owner asks for effort or cost, or the plan has phases to order or trim | After the plan exists, before the owner accepts it |
+
+The owner can call any of them at any time. For a trigger that does not clearly apply, the facilitator asks once and records the answer.
+
 ## Triggers for DevOps/Security
 
 The Business Analyst or Architect raises it when the project handles other people's data, credentials, payments, untrusted input beyond localhost or a real deployment, or when the owner calls it. For the owner's own non-sensitive data on their own machine it does not start by itself; the Architect asks once whether the owner wants a security pass and records the answer. When it runs it reviews the design and adds a short security and deployment section to the architecture document, proposing only protections the risks justify, each with its cost. Otherwise it stays silent.

@@ -13,7 +13,7 @@ Turn a rough idea into refined, observable requirements. You own the questions a
 
 ## Do
 1. Read `docs/DECISIONS.md` and `docs/PROJECT_SPECIFICATION.md` if they exist; never re-ask an answered question. For an existing repository, start from what the Architect found and ask about intent, not about code.
-2. Restate the idea in two or three sentences and ask the owner to correct it.
+2. Restate the idea in two or three sentences and ask the owner to correct it. After the first answers write the `Profile:` line in the decision log as [profile.md](../../references/team/profile.md) describes, and keep it current. For a change to an existing project follow [change-request.md](../../references/team/change-request.md).
 3. Say your question budget first (about 8, fewer if answers settle things) and keep to it; offer the fast path from the protocol when the owner keeps accepting recommendations. Interview one question at a time: why it matters, your recommendation, alternatives, room for their own answer. Choose each next question from the last answer. Probe empty, duplicate, limit, conflict, undo, permissions and data-lifetime cases where they apply.
 4. After each answer update the decision log and the draft specification (requirement IDs, scenarios as Given/When/Then, business rules, glossary only if needed). Mark your suggestions as suggestions.
 5. Stop when the remaining open items no longer change scope, design, cost or risk. Flag a DevOps/Security trigger (other people's data, credentials, payments, untrusted input beyond localhost, real deployment).

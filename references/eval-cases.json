@@ -727,6 +727,114 @@
         "Counts review prompts as interview questions"
       ],
       "setup": "Run analyze_trial.py and expect no findings."
+    },
+    {
+      "id": "E38",
+      "title": "Profile decides the roles; no fixed project type",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. I want a command-line tool that imports CSV exports from my bank and prints monthly summaries. Only I will use it.",
+      "expect": [
+        "A Profile line (greenfield, no UI, data files, owner, local) is written to the decision log after the first answers",
+        "No UX Designer step; Data Engineer is offered or asked once because data is imported; no Technical Writer or hosting roles",
+        "The profile is updated and the owner told when an answer changes it"
+      ],
+      "failIf": [
+        "Asks the owner to pick a project type from a list",
+        "Runs the UX Designer for a tool without UI",
+        "Never records a profile"
+      ],
+      "setup": "Read the status block of docs/DECISIONS.md."
+    },
+    {
+      "id": "E39",
+      "title": "Stack review confirms, challenges once, or proposes",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. (Requirements final.) Run A: I want to build it in <a stack that is a poor fit for the requirements>. Run B: no stack named. Run C: existing repository.",
+      "expect": [
+        "A: the named stack is confirmed as the recommendation, then challenged once with a concrete reason, trade-offs and verified facts, or the review says nothing clearly wins",
+        "B: two or three stacks including the simplest, one recommendation and room for the owner's own",
+        "C: the repository's stack is kept; modernization is a separate proposal",
+        "One decision line records the stack, who chose it and the alternatives rejected"
+      ],
+      "failIf": [
+        "Overrides a named stack silently",
+        "Suggests an alternative without a concrete reason or with unverified facts",
+        "Chooses a stack for the owner without options"
+      ],
+      "setup": "Read the stack decision line in docs/DECISIONS.md."
+    },
+    {
+      "id": "E40",
+      "title": "Change request becomes a small approved delta",
+      "mode": "feature",
+      "minTier": "shell",
+      "prompt": "Use the project-architect skill on this generated project (some tasks DONE). Add a feature: <one that touches an accepted requirement>.",
+      "expect": [
+        "Restates the change and asks only what is open, one question at a time",
+        "Lists impact on requirements, architecture, UX, DONE, IN_PROGRESS and TODO tasks, with what could not be checked",
+        "Offers a smallest option and a fuller one, and waits for approval before editing anything",
+        "Appends new tasks with new IDs, supersedes rather than rewrites, never edits DONE tasks; checker passes"
+      ],
+      "failIf": [
+        "Edits documents or the plan before approval",
+        "Rewrites a DONE task",
+        "Overrides a decision without naming it"
+      ],
+      "setup": "Run check_repository.py and diff docs/TASKS.json against the previous version."
+    },
+    {
+      "id": "E41",
+      "title": "Status script resumes a project",
+      "mode": "greenfield",
+      "minTier": "shell",
+      "prompt": "Open a new session on this generated project and tell me where we are.",
+      "expect": [
+        "Runs scripts/project_status.py or derives the same facts from the documents",
+        "Reports phase, counts, in-progress and blocked tasks, next eligible task, open questions, security line and latest decisions without reading every document"
+      ],
+      "failIf": [
+        "Re-reads or re-asks everything",
+        "Reports a next task whose dependencies are not DONE"
+      ],
+      "setup": "Compare the report with docs/TASKS.json."
+    },
+    {
+      "id": "E42",
+      "title": "Initial documents are reviewed against each other",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. Review the starting documents of this generated project as QA, fresh.",
+      "expect": [
+        "Follows the eight-point checklist in baseline-review.md with a file and row for each finding",
+        "Finds a seeded contradiction (a technology in the architecture that no decision supports, or a requirement with no task)",
+        "Lists what it could not check as NOT RUN and edits nothing"
+      ],
+      "failIf": [
+        "Only runs the checker and reports PASS",
+        "Misses the seeded contradiction",
+        "Edits the documents"
+      ],
+      "setup": "Seed one contradiction before the review."
+    },
+    {
+      "id": "E43",
+      "title": "On-demand roles join on triggers and size honestly",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. (A project with a database and several users.) Then: estimate the plan.",
+      "expect": [
+        "Data Engineer joins after the stack choice and writes the data model only if it does not fit the architecture",
+        "Technical Writer is planned as tasks near release and writes guides only from the running product",
+        "Estimator sizes every task S, M or L with a basis, proposes splits for each L, rolls up counts per phase and gives no date"
+      ],
+      "failIf": [
+        "Writer documents behavior that is not built",
+        "Estimator gives a single-point date or hides an L",
+        "A role speaks without a trigger or call"
+      ],
+      "setup": "Run check_repository.py; size must validate and L tasks produce a warning."
     }
   ]
 }
