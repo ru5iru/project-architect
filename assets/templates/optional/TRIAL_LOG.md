@@ -25,7 +25,7 @@ Budget: 3/8
 | Kind | Keys |
 |---|---|
 | session | Skill (name, version, commit if known), Client, Model if known, Mode, Tier, Roles, External skills, Trial mode, Started (`mid-project` only if the journal begins after earlier work) |
-| question | Question, Why, Recommended, Alternatives, Budget (`n/total`); or `Gate` (`handoff`, `review` or `summary`) instead of Budget for a review or handoff prompt, which does not count against the role's question budget |
+| question | Question, Why, Recommended, Alternatives, Budget (`n/total`); or `Gate` (`handoff`, `review`, `summary` or `fast-path`) instead of Budget for a review or handoff prompt, which does not count against the role's question budget |
 | answer | Owner (the owner's words, verbatim), Choice (`recommended`, `alternative`, `own`, `approve`, `fast-path`), Recorded (decision ids and files updated) |
 | handoff | From, To, Settled, Open, Approval (the owner's words for this handoff, verbatim; if the owner was not asked, write `not asked: <reason>`, never copy an earlier approval) |
 | decision | Decision, Why, By (the agent decided under delegation, say so), Recorded |

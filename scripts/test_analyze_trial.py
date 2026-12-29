@@ -84,7 +84,7 @@ class AnalyzeTrialTests(unittest.TestCase):
             parts.append(f'## T{n + 1:03d} | n/a | Business Analyst | answer\nOwner: 1\nChoice: recommended\nRecorded: D-{i}\n\n')
             n += 2
         findings = analyze(parse(''.join(parts)))[1]
-        self.assertTrue(any('fast path was never used' in f for f in findings))
+        self.assertTrue(any('fast path was never offered' in f for f in findings))
         self.assertTrue(any('adaptive branching is unproven' in f for f in findings))
 
     def test_missing_session_entry(self):
@@ -148,6 +148,21 @@ class AnalyzeTrialTests(unittest.TestCase):
             self.assertTrue(any('Security and privacy:' in f for f in cross_check(root, parse(GOOD))))
             (root / 'docs/DECISIONS.md').write_text('Security and privacy: not needed, a single-user local tool\n| D-001 | x |\n| D-002 | y |\n', encoding='utf-8')
             self.assertEqual(cross_check(root, parse(GOOD)), [])
+
+    def test_opening_request_and_fast_path_offer(self):
+        first = parse(GOOD)
+        self.assertEqual([f for f in analyze(first)[1] if 'no open question' in f], [])
+        entries = ['## T001 | n/a | Facilitator | session\nSkill: s\nClient: c\nMode: greenfield\nTier: shell\nRoles: r\nTrial mode: on\n']
+        n = 2
+        for i in range(5):
+            entries.append(f'## T{n:03d} | n/a | Business Analyst | question\nQuestion: q{i}\nWhy: w\nRecommended: r\nAlternatives: a\nBudget: {i + 1}/8\n'); n += 1
+            entries.append(f'## T{n:03d} | n/a | Business Analyst | answer\nOwner: 1\nChoice: recommended\nRecorded: D-001\n'); n += 1
+        findings = analyze(parse('\n'.join(entries)))[1]
+        self.assertTrue(any('never offered' in f for f in findings), findings)
+        offer = '## T%03d | n/a | Business Analyst | question\nQuestion: Fast path?\nWhy: w\nRecommended: yes\nAlternatives: no\nGate: fast-path\n' % n
+        answer = '## T%03d | n/a | Business Analyst | answer\nOwner: no\nChoice: alternative\n' % (n + 1)
+        findings = analyze(parse('\n'.join(entries) + '\n' + offer + '\n' + answer))[1]
+        self.assertFalse(any('never offered' in f for f in findings), findings)
 
 
 if __name__ == '__main__':

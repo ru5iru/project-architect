@@ -15,7 +15,7 @@ KEY = re.compile(r'^([A-Z][A-Za-z ]*): ?(.*)$')
 KINDS = {'session', 'question', 'answer', 'handoff', 'decision', 'research', 'action', 'check',
          'deviation', 'observation', 'error'}
 CHOICES = {'recommended', 'alternative', 'own', 'approve', 'fast-path'}
-GATES = {'handoff', 'review', 'summary'}
+GATES = {'handoff', 'review', 'summary', 'fast-path'}
 VERIFIED = {'yes', 'no', 'partial', 'unverified'}
 DECISION_ID = re.compile(r'\bD-(\d+)\b')
 DECISION_RANGE = re.compile(r'\bD-(\d+)\s*(?:through|to|-|–|—)\s*(?:D-)?(\d+)\b', re.I)
@@ -88,14 +88,16 @@ def analyze(entries):
 
     # one question per turn, and each answered and recorded before the next question
     pending = None
+    opening_request = bool(entries and entries[0]['kind'] == 'session')  # the owner's first prompt is not an answer to a question
     for e in entries:
         if e['kind'] == 'question':
             if pending:
                 findings.append(f'{pending["id"]}: question not answered before {e["id"]} was asked')
             pending = e
         elif e['kind'] == 'answer':
-            if not pending:
+            if not pending and not opening_request:
                 findings.append(f'{e["id"]}: answer with no open question')
+            opening_request = False
             pending = None
             if not e['fields'].get('Owner'):
                 findings.append(f'{e["id"]}: answer lacks the owner\'s words')
@@ -119,8 +121,11 @@ def analyze(entries):
         elif e['fields'].get('Choice', '').lower() in ('alternative', 'own'):
             streak = 0
     stats['longestRecommendedStreak'] = best
-    if best >= 5 and 'fast-path' not in choices:
-        findings.append(f'The owner took the recommendation {best} times in a row and the fast path was never used')
+    offered = any(e['kind'] == 'question' and e['fields'].get('Gate', '').lower() == 'fast-path' for e in entries)
+    if best >= 4 and 'fast-path' not in choices and not offered:
+        findings.append(f'The owner took the recommendation {best} times in a row and the fast path was never offered (offer it after three)')
+    elif best >= 6 and 'fast-path' not in choices:
+        findings.append(f'The owner took the recommendation {best} times in a row and declined or ignored the fast path')
     if stats['startedMidProject']:
         findings_note = 'Journal started mid-project: earlier decisions are outside the journal and cannot be verified'
         stats['note'] = findings_note

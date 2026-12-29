@@ -428,6 +428,10 @@ def check_warnings(root, plan=None, budgets=True):
             warnings.append('docs/DECISIONS.md: add a "Security and privacy:" line to the status block (raised, or not needed and why)')
         if name in ('docs/DECISIONS.md', 'docs/PROJECT_SPECIFICATION.md') and LOG_HEADING.search(text):
             warnings.append(f'{name}: has an interview or session log section; record decisions, not the conversation')
+    ignore = root / '.gitignore'
+    if (root / 'trial-log').is_dir() or (ignore.is_file() and re.search(r'^/?trial-log', ignore.read_text(encoding='utf-8', errors='replace'), re.M)):
+        if ignore.is_file() and re.search(r'^/?trial-log/?\s*$', ignore.read_text(encoding='utf-8', errors='replace'), re.M):
+            warnings.append('.gitignore excludes trial-log/: the journal is the trial evidence and must travel with the project unless the owner asked otherwise')
     if budgets and (root / 'docs/DECISIONS.md').is_file() and not re.search(r'\bProfile:\s*\S', (root / 'docs/DECISIONS.md').read_text(encoding='utf-8')):
         warnings.append('docs/DECISIONS.md: add a "Profile:" line to the status block (greenfield or existing, UI, data, users, runs)')
     if isinstance(plan, dict) and isinstance(plan.get('tasks'), list):

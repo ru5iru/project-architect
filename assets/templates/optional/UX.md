@@ -16,7 +16,7 @@ Update when: a flow, a screen or its states, the visual direction or an accessib
 ## Design foundation and visual direction
 Foundation: {{OWNER_DESIGN_SYSTEM_NAMED_LIBRARY_OR_OWN_TOKEN_SET}} ({{DECISION_ID}}). Direction: {{DIRECTION_NAME_AND_WHY}}. Type: {{FAMILY_AND_SCALE}}. Spacing and radius: {{VALUES}}. Density: {{DENSITY}}. Dark mode: {{YES_WITH_VALUES_OR_NO}}. Responsive: {{WHAT_CHANGES_ON_NARROW_SCREENS_OR_WHY_NOT}}.
 
-The colors are the source of truth for the product. UI tasks use these tokens and add no color of their own. `scripts/check_contrast.py` and the repository checker verify every `pair:` line (4.5:1 for text; add ` large` or ` ui` for 3:1).
+The colors are the source of truth for the product. UI tasks use these tokens and add no color of their own. `tools/check_contrast.py` and the repository checker verify every `pair:` line (4.5:1 for text; add ` large` or ` ui` for 3:1).
 
 ```tokens
 background: {{HEX}}

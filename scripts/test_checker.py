@@ -490,6 +490,15 @@ class DocumentBulkWarningTests(unittest.TestCase):
         plan['tasks'][0]['size'] = 'M'
         self.assertFalse(any('size must' in e for e in check_plan(plan)))
 
+    def test_ignored_trial_log_is_warned_about(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertFalse(any('trial-log' in w for w in check_warnings(root, fixture())))
+            self.write(root, '.gitignore', 'node_modules/\ntrial-log/\n')
+            self.assertTrue(any('excludes trial-log' in w for w in check_warnings(root, fixture())))
+            self.write(root, '.gitignore', 'node_modules/\n')
+            self.assertFalse(any('trial-log' in w for w in check_warnings(root, fixture())))
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
