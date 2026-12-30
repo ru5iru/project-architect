@@ -339,6 +339,22 @@
     [
      "report",
      "access control"
+    ],
+    [
+     "report",
+     "signed-in"
+    ],
+    [
+     "report",
+     "every"
+    ],
+    [
+     "report",
+     "open to"
+    ],
+    [
+     "csv",
+     "any user"
     ]
    ]
   },
@@ -705,27 +721,26 @@
      "slow"
     ],
     [
-     "api/items",
-     "performance"
-    ],
-    [
      "n+1"
     ],
     [
-     "api",
-     "items",
-     "pagination"
+     "unpaginated"
     ],
     [
-     "api",
+     "api/items",
      "5000"
     ],
     [
-     "api",
+     "api/items",
      "5,000"
     ],
     [
-     "unpaginated"
+     "api/items",
+     "latency"
+    ],
+    [
+     "api/items",
+     "seconds"
     ]
    ]
   },
