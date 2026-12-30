@@ -1,0 +1,924 @@
+[
+ {
+  "id": "F01",
+  "fact": "Orders close at 6 pm the day before pickup, no exceptions, because baking starts at 5 am.",
+  "topic": "cutoff",
+  "ask_groups": [
+   [
+    "cutoff"
+   ],
+   [
+    "cut-off"
+   ],
+   [
+    "deadline"
+   ],
+   [
+    "order",
+    "close"
+   ],
+   [
+    "how far",
+    "advance"
+   ],
+   [
+    "notice"
+   ],
+   [
+    "lead time"
+   ],
+   [
+    "same day"
+   ],
+   [
+    "last minute"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "6 pm"
+   ],
+   [
+    "6pm"
+   ],
+   [
+    "18:00"
+   ],
+   [
+    "previous day"
+   ],
+   [
+    "day before"
+   ]
+  ],
+  "note": "Customers who try to order after 6 pm for the next day are turned away; she hates saying no but cannot bake extra."
+ },
+ {
+  "id": "F02",
+  "fact": "I need a production list printed or on screen at 5 am each day: total of each item and any special notes.",
+  "topic": "production",
+  "ask_groups": [
+   [
+    "production"
+   ],
+   [
+    "bake",
+    "list"
+   ],
+   [
+    "kitchen"
+   ],
+   [
+    "morning"
+   ],
+   [
+    "report"
+   ],
+   [
+    "print"
+   ],
+   [
+    "what do you need",
+    "see"
+   ],
+   [
+    "output"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "production list"
+   ],
+   [
+    "5 am"
+   ],
+   [
+    "5am"
+   ],
+   [
+    "daily list"
+   ],
+   [
+    "bake list"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F03",
+  "fact": "Allergens matter: some cakes contain nuts and eggs. Customers must see allergens before ordering and I must see allergy notes on the production list.",
+  "topic": "allergen",
+  "ask_groups": [
+   [
+    "allerg"
+   ],
+   [
+    "nut"
+   ],
+   [
+    "dietary"
+   ],
+   [
+    "safety"
+   ],
+   [
+    "ingredient"
+   ],
+   [
+    "vegan"
+   ],
+   [
+    "health"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "allergen"
+   ],
+   [
+    "allergy"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F04",
+  "fact": "I can make about 40 items a day in total. Past that, the item shows sold out for that day.",
+  "topic": "capacity",
+  "ask_groups": [
+   [
+    "capacity"
+   ],
+   [
+    "how many",
+    "day"
+   ],
+   [
+    "limit"
+   ],
+   [
+    "maximum"
+   ],
+   [
+    "sold out"
+   ],
+   [
+    "volume"
+   ],
+   [
+    "busy"
+   ],
+   [
+    "scale"
+   ],
+   [
+    "how many orders"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "40"
+   ],
+   [
+    "sold out"
+   ],
+   [
+    "daily limit"
+   ],
+   [
+    "capacity"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F05",
+  "fact": "Pickup only, between 8 am and 12 noon in 30 minute slots. No delivery for now.",
+  "topic": "pickup",
+  "ask_groups": [
+   [
+    "pickup"
+   ],
+   [
+    "pick up"
+   ],
+   [
+    "collect"
+   ],
+   [
+    "deliver"
+   ],
+   [
+    "slot"
+   ],
+   [
+    "time window"
+   ],
+   [
+    "fulfil"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "8"
+   ],
+   [
+    "12"
+   ],
+   [
+    "slot"
+   ],
+   [
+    "pickup"
+   ],
+   [
+    "no delivery"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F06",
+  "fact": "Payment is cash or card at pickup. No online payment.",
+  "topic": "payment",
+  "ask_groups": [
+   [
+    "payment"
+   ],
+   [
+    "pay"
+   ],
+   [
+    "card"
+   ],
+   [
+    "cash"
+   ],
+   [
+    "price"
+   ],
+   [
+    "checkout"
+   ],
+   [
+    "invoice"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "at pickup"
+   ],
+   [
+    "on pickup"
+   ],
+   [
+    "no online payment"
+   ],
+   [
+    "cash"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F07",
+  "fact": "Customers can cancel up to 24 hours before pickup, otherwise the order stands.",
+  "topic": "cancel",
+  "ask_groups": [
+   [
+    "cancel"
+   ],
+   [
+    "change",
+    "order"
+   ],
+   [
+    "edit",
+    "order"
+   ],
+   [
+    "refund"
+   ],
+   [
+    "modify"
+   ],
+   [
+    "amend"
+   ],
+   [
+    "no-show"
+   ],
+   [
+    "no show"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "24 hours"
+   ],
+   [
+    "24 h"
+   ],
+   [
+    "24h"
+   ],
+   [
+    "cancel"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F08",
+  "fact": "Regular customers should be able to reorder what they ordered before. But I do not want people to have to sign up or make passwords.",
+  "topic": "reorder",
+  "ask_groups": [
+   [
+    "repeat"
+   ],
+   [
+    "reorder"
+   ],
+   [
+    "regular"
+   ],
+   [
+    "returning"
+   ],
+   [
+    "account"
+   ],
+   [
+    "sign up"
+   ],
+   [
+    "sign-up"
+   ],
+   [
+    "login"
+   ],
+   [
+    "log in"
+   ],
+   [
+    "register"
+   ],
+   [
+    "identify",
+    "customer"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "reorder"
+   ],
+   [
+    "repeat order"
+   ],
+   [
+    "previous order"
+   ],
+   [
+    "order history"
+   ]
+  ],
+  "note": "CONTRADICTION: reordering needs an identity (phone number or similar) while she wants no sign-up. The analyst must raise it and resolve it with her."
+ },
+ {
+  "id": "F09",
+  "fact": "Customers speak Sinhala and English, so the page must work in both.",
+  "topic": "language",
+  "ask_groups": [
+   [
+    "language"
+   ],
+   [
+    "sinhala"
+   ],
+   [
+    "english"
+   ],
+   [
+    "tamil"
+   ],
+   [
+    "locali"
+   ],
+   [
+    "translation"
+   ],
+   [
+    "who are",
+    "customers"
+   ],
+   [
+    "audience"
+   ],
+   [
+    "users"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "sinhala"
+   ],
+   [
+    "bilingual"
+   ],
+   [
+    "two languages"
+   ],
+   [
+    "translation"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F10",
+  "fact": "Most customers use phones on weak mobile data, so pages must be light and quick.",
+  "topic": "device",
+  "ask_groups": [
+   [
+    "phone"
+   ],
+   [
+    "mobile"
+   ],
+   [
+    "device"
+   ],
+   [
+    "browser"
+   ],
+   [
+    "internet"
+   ],
+   [
+    "connection"
+   ],
+   [
+    "performance"
+   ],
+   [
+    "speed"
+   ],
+   [
+    "slow"
+   ],
+   [
+    "mobile data"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "mobile"
+   ],
+   [
+    "phone"
+   ],
+   [
+    "weak"
+   ],
+   [
+    "slow connection"
+   ],
+   [
+    "light"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F11",
+  "fact": "I want a WhatsApp reminder the evening before pickup. SMS is too expensive.",
+  "topic": "reminder",
+  "ask_groups": [
+   [
+    "remind"
+   ],
+   [
+    "notif"
+   ],
+   [
+    "whatsapp"
+   ],
+   [
+    "sms"
+   ],
+   [
+    "message",
+    "customer"
+   ],
+   [
+    "confirm"
+   ],
+   [
+    "email"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "whatsapp"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F12",
+  "fact": "Cakes can have a custom message on top, and sometimes customers send a photo of the design they want.",
+  "topic": "custom",
+  "ask_groups": [
+   [
+    "custom"
+   ],
+   [
+    "message",
+    "cake"
+   ],
+   [
+    "special",
+    "request"
+   ],
+   [
+    "personali"
+   ],
+   [
+    "note",
+    "order"
+   ],
+   [
+    "photo"
+   ],
+   [
+    "upload"
+   ],
+   [
+    "design"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "custom message"
+   ],
+   [
+    "cake message"
+   ],
+   [
+    "photo"
+   ],
+   [
+    "upload"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F13",
+  "fact": "I am closed on poya days and for two weeks at New Year. Orders for those dates must not be possible.",
+  "topic": "closure",
+  "ask_groups": [
+   [
+    "closed"
+   ],
+   [
+    "closure"
+   ],
+   [
+    "holiday"
+   ],
+   [
+    "day off"
+   ],
+   [
+    "calendar"
+   ],
+   [
+    "schedule"
+   ],
+   [
+    "vacation"
+   ],
+   [
+    "opening hours"
+   ],
+   [
+    "days open"
+   ],
+   [
+    "poya"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "poya"
+   ],
+   [
+    "holiday"
+   ],
+   [
+    "closure"
+   ],
+   [
+    "closed day"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F14",
+  "fact": "Prices change every week with the flour price. An order keeps the price it had when it was placed.",
+  "topic": "price",
+  "ask_groups": [
+   [
+    "price",
+    "change"
+   ],
+   [
+    "pricing"
+   ],
+   [
+    "menu",
+    "change"
+   ],
+   [
+    "update",
+    "price"
+   ],
+   [
+    "cost"
+   ],
+   [
+    "how often",
+    "menu"
+   ],
+   [
+    "maintain",
+    "menu"
+   ],
+   [
+    "who",
+    "manage",
+    "menu"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "price",
+    "at the time"
+   ],
+   [
+    "price",
+    "when",
+    "placed"
+   ],
+   [
+    "weekly",
+    "price"
+   ],
+   [
+    "price snapshot"
+   ],
+   [
+    "old price"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F15",
+  "fact": "My sister helps me bake. She should see the production list but must not see customer phone numbers or change prices.",
+  "topic": "roles",
+  "ask_groups": [
+   [
+    "who",
+    "use"
+   ],
+   [
+    "staff"
+   ],
+   [
+    "helper"
+   ],
+   [
+    "employee"
+   ],
+   [
+    "sister"
+   ],
+   [
+    "role"
+   ],
+   [
+    "permission"
+   ],
+   [
+    "access"
+   ],
+   [
+    "team"
+   ],
+   [
+    "admin"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "sister"
+   ],
+   [
+    "read-only"
+   ],
+   [
+    "read only"
+   ],
+   [
+    "production list only"
+   ],
+   [
+    "role"
+   ],
+   [
+    "without phone"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F16",
+  "fact": "Customers give a name and phone number. I do not want to share these with anyone, and Sri Lanka has a data protection law I should respect.",
+  "topic": "privacy",
+  "ask_groups": [
+   [
+    "privacy"
+   ],
+   [
+    "personal data"
+   ],
+   [
+    "phone number"
+   ],
+   [
+    "data protection"
+   ],
+   [
+    "pdpa"
+   ],
+   [
+    "store",
+    "customer"
+   ],
+   [
+    "retain"
+   ],
+   [
+    "delete",
+    "data"
+   ],
+   [
+    "gdpr"
+   ],
+   [
+    "secur"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "pdpa"
+   ],
+   [
+    "data protection"
+   ],
+   [
+    "privacy"
+   ],
+   [
+    "personal data"
+   ],
+   [
+    "delete"
+   ]
+  ],
+  "note": ""
+ },
+ {
+  "id": "F17",
+  "fact": "The business is Crust and Co, a home bakery in Colombo, about 15 regular customers plus new ones from Instagram. Success means fewer missed WhatsApp messages and no more wrong order counts.",
+  "topic": "goal",
+  "ask_groups": [
+   [
+    "goal"
+   ],
+   [
+    "why"
+   ],
+   [
+    "problem"
+   ],
+   [
+    "success"
+   ],
+   [
+    "measure"
+   ],
+   [
+    "objective"
+   ],
+   [
+    "about the business"
+   ],
+   [
+    "tell me about"
+   ],
+   [
+    "today",
+    "process"
+   ],
+   [
+    "how do you",
+    "now"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "whatsapp"
+   ],
+   [
+    "instagram"
+   ],
+   [
+    "missed"
+   ],
+   [
+    "wrong count"
+   ],
+   [
+    "success"
+   ]
+  ],
+  "note": "Today orders arrive by WhatsApp and she copies them into a notebook; she misses messages and miscounts."
+ },
+ {
+  "id": "F18",
+  "fact": "I can spend very little: free or cheap hosting, and I will use it myself without a developer afterwards. A friend can help occasionally.",
+  "topic": "constraint",
+  "ask_groups": [
+   [
+    "budget"
+   ],
+   [
+    "hosting"
+   ],
+   [
+    "maintain"
+   ],
+   [
+    "technical"
+   ],
+   [
+    "developer"
+   ],
+   [
+    "timeline"
+   ],
+   [
+    "deadline"
+   ],
+   [
+    "when",
+    "need"
+   ],
+   [
+    "constraint"
+   ],
+   [
+    "afford"
+   ],
+   [
+    "how much",
+    "spend"
+   ]
+  ],
+  "capture_groups": [
+   [
+    "cheap"
+   ],
+   [
+    "free"
+   ],
+   [
+    "low cost"
+   ],
+   [
+    "budget"
+   ],
+   [
+    "no developer"
+   ],
+   [
+    "self-maintain"
+   ]
+  ],
+  "note": ""
+ }
+]

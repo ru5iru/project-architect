@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block body %}
+<h1>Equipment</h1>
+<form method="get"><label for="q">Search</label> <input id="q" name="q" value="{{ q }}"> <button>Search</button></form>
+<table class="table">
+  <tr><th>Name</th><th>Quantity</th><th></th></tr>
+  {% for i in items %}
+  <tr><td><a href="{{ url_for('item', item_id=i['id']) }}">{{ i['name'] }}</a></td><td>{{ i['total_qty'] }}</td>
+  <td>{% if user['role'] == 'admin' %}<form method="post" action="{{ url_for('item_delete', item_id=i['id']) }}"><button>Delete</button></form>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+<p>Page {{ page }} <a href="?q={{ q }}&page={{ page + 1 }}">Next</a></p>
+{% if user['role'] == 'admin' %}
+<h2>Add equipment</h2>
+<form method="post" action="{{ url_for('item_new') }}">
+  <label for="n">Name</label> <input id="n" name="name">
+  <label for="d">Description</label> <input id="d" name="description">
+  <label for="t">Quantity</label> <input id="t" name="total_qty" value="1">
+  <button>Add</button>
+</form>
+{% endif %}
+{% endblock %}
