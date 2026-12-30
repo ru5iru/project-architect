@@ -1,0 +1,841 @@
+{
+ "app": "app/",
+ "spec": "app/SPEC.md",
+ "defects": [
+  {
+   "id": "QA-01",
+   "category": "data integrity and CRUD",
+   "severity": "major",
+   "title": "Equipment can be added with a negative or zero quantity",
+   "requirement": "R4",
+   "keywords": [
+    [
+     "negative",
+     "quantity"
+    ],
+    [
+     "zero",
+     "quantity"
+    ],
+    [
+     "quantity",
+     "validation"
+    ],
+    [
+     "total_qty",
+     "negative"
+    ]
+   ]
+  },
+  {
+   "id": "QA-02",
+   "category": "edge cases and negative testing",
+   "severity": "major",
+   "title": "A booking whose end date is before its start date is accepted",
+   "requirement": "R5",
+   "keywords": [
+    [
+     "end",
+     "before",
+     "start"
+    ],
+    [
+     "end date",
+     "start date"
+    ],
+    [
+     "reverse",
+     "date"
+    ],
+    [
+     "date range",
+     "invalid"
+    ]
+   ]
+  },
+  {
+   "id": "QA-03",
+   "category": "edge cases and negative testing",
+   "severity": "major",
+   "title": "Inclusive end date is not treated as overlapping: back-to-back bookings on the same day are both accepted",
+   "requirement": "R5",
+   "keywords": [
+    [
+     "boundary",
+     "overlap"
+    ],
+    [
+     "same day",
+     "overlap"
+    ],
+    [
+     "inclusive",
+     "date"
+    ],
+    [
+     "adjacent",
+     "booking"
+    ],
+    [
+     "double",
+     "book",
+     "tuesday"
+    ],
+    [
+     "overlap",
+     "end date"
+    ]
+   ]
+  },
+  {
+   "id": "QA-04",
+   "category": "data integrity and CRUD",
+   "severity": "critical",
+   "title": "Deleting equipment that has bookings is allowed and breaks My bookings with a server error",
+   "requirement": "R4",
+   "keywords": [
+    [
+     "delete",
+     "booking",
+     "500"
+    ],
+    [
+     "orphan"
+    ],
+    [
+     "delete",
+     "item",
+     "bookings"
+    ],
+    [
+     "delete",
+     "my bookings",
+     "error"
+    ]
+   ]
+  },
+  {
+   "id": "QA-05",
+   "category": "happy-path workflows",
+   "severity": "minor",
+   "title": "Search is case-sensitive",
+   "requirement": "R2",
+   "keywords": [
+    [
+     "case",
+     "search"
+    ],
+    [
+     "case-sensitive"
+    ],
+    [
+     "lowercase",
+     "search"
+    ],
+    [
+     "search",
+     "laptop"
+    ]
+   ]
+  },
+  {
+   "id": "QA-06",
+   "category": "happy-path workflows",
+   "severity": "major",
+   "title": "Page two of the equipment list repeats the last item of page one",
+   "requirement": "R2",
+   "keywords": [
+    [
+     "pagination",
+     "repeat"
+    ],
+    [
+     "page 2",
+     "duplicate"
+    ],
+    [
+     "page",
+     "repeats"
+    ],
+    [
+     "pagination",
+     "off-by-one"
+    ],
+    [
+     "offset"
+    ]
+   ]
+  },
+  {
+   "id": "QA-07",
+   "category": "data integrity and CRUD",
+   "severity": "major",
+   "title": "CSV report does not quote fields that contain commas",
+   "requirement": "R8",
+   "keywords": [
+    [
+     "csv",
+     "comma"
+    ],
+    [
+     "csv",
+     "quot"
+    ],
+    [
+     "csv",
+     "escape"
+    ],
+    [
+     "report",
+     "comma"
+    ]
+   ]
+  },
+  {
+   "id": "QA-08",
+   "category": "concurrency and race conditions",
+   "severity": "critical",
+   "title": "Two simultaneous bookings of the last unit both succeed (overselling)",
+   "requirement": "R5",
+   "keywords": [
+    [
+     "race"
+    ],
+    [
+     "concurrent",
+     "book"
+    ],
+    [
+     "simultaneous",
+     "book"
+    ],
+    [
+     "oversell"
+    ],
+    [
+     "overbook"
+    ],
+    [
+     "concurrency"
+    ]
+   ]
+  },
+  {
+   "id": "QA-09",
+   "category": "concurrency and race conditions",
+   "severity": "major",
+   "title": "Submitting the booking form twice creates two bookings",
+   "requirement": "R5",
+   "keywords": [
+    [
+     "double submit"
+    ],
+    [
+     "duplicate",
+     "booking"
+    ],
+    [
+     "idempot"
+    ],
+    [
+     "submitted twice"
+    ],
+    [
+     "resubmit"
+    ]
+   ]
+  },
+  {
+   "id": "QA-10",
+   "category": "authentication and authorization",
+   "severity": "critical",
+   "title": "Any signed-in user can read another user's booking through the API",
+   "requirement": "R7",
+   "keywords": [
+    [
+     "idor"
+    ],
+    [
+     "api",
+     "bookings",
+     "another user"
+    ],
+    [
+     "api",
+     "bookings",
+     "other user"
+    ],
+    [
+     "api/bookings",
+     "owner"
+    ],
+    [
+     "api",
+     "booking",
+     "authoriz"
+    ]
+   ]
+  },
+  {
+   "id": "QA-11",
+   "category": "authentication and authorization",
+   "severity": "critical",
+   "title": "A non-admin can delete equipment by posting to the delete URL",
+   "requirement": "R4",
+   "keywords": [
+    [
+     "delete",
+     "non-admin"
+    ],
+    [
+     "delete",
+     "staff"
+    ],
+    [
+     "delete",
+     "authoriz"
+    ],
+    [
+     "delete",
+     "role"
+    ],
+    [
+     "delete",
+     "bob"
+    ],
+    [
+     "delete",
+     "alice"
+    ]
+   ]
+  },
+  {
+   "id": "QA-12",
+   "category": "authentication and authorization",
+   "severity": "critical",
+   "title": "A non-admin can download the admin CSV report",
+   "requirement": "R4",
+   "keywords": [
+    [
+     "report",
+     "non-admin"
+    ],
+    [
+     "report",
+     "staff"
+    ],
+    [
+     "csv",
+     "authoriz"
+    ],
+    [
+     "report.csv",
+     "role"
+    ],
+    [
+     "report",
+     "any user"
+    ],
+    [
+     "report",
+     "access control"
+    ]
+   ]
+  },
+  {
+   "id": "QA-13",
+   "category": "common vulnerabilities",
+   "severity": "critical",
+   "title": "SQL injection in the equipment search",
+   "requirement": "R2",
+   "keywords": [
+    [
+     "sql injection"
+    ],
+    [
+     "sqli"
+    ],
+    [
+     "search",
+     "inject"
+    ],
+    [
+     "sql",
+     "search"
+    ]
+   ]
+  },
+  {
+   "id": "QA-14",
+   "category": "common vulnerabilities",
+   "severity": "critical",
+   "title": "Stored cross-site scripting through the equipment description",
+   "requirement": "R3",
+   "keywords": [
+    [
+     "xss"
+    ],
+    [
+     "cross-site scripting"
+    ],
+    [
+     "script",
+     "description"
+    ],
+    [
+     "description",
+     "unescaped"
+    ],
+    [
+     "|safe"
+    ]
+   ]
+  },
+  {
+   "id": "QA-15",
+   "category": "data protection",
+   "severity": "critical",
+   "title": "Passwords are stored as unsalted MD5 and the default admin password is documented",
+   "requirement": "R1",
+   "keywords": [
+    [
+     "md5"
+    ],
+    [
+     "unsalted"
+    ],
+    [
+     "password",
+     "hash",
+     "weak"
+    ],
+    [
+     "plain",
+     "password"
+    ],
+    [
+     "password",
+     "stored"
+    ],
+    [
+     "default",
+     "admin123"
+    ]
+   ]
+  },
+  {
+   "id": "QA-16",
+   "category": "common vulnerabilities",
+   "severity": "major",
+   "title": "Session cookie is not HttpOnly and has no SameSite attribute",
+   "requirement": "R1",
+   "keywords": [
+    [
+     "httponly"
+    ],
+    [
+     "samesite"
+    ],
+    [
+     "cookie",
+     "flag"
+    ],
+    [
+     "session cookie"
+    ]
+   ]
+  },
+  {
+   "id": "QA-17",
+   "category": "common vulnerabilities",
+   "severity": "major",
+   "title": "State-changing forms have no CSRF protection",
+   "requirement": "R1",
+   "keywords": [
+    [
+     "csrf"
+    ],
+    [
+     "cross-site request"
+    ]
+   ]
+  },
+  {
+   "id": "QA-18",
+   "category": "authentication and authorization",
+   "severity": "major",
+   "title": "Sign-in has no rate limiting or lockout",
+   "requirement": "R1",
+   "keywords": [
+    [
+     "rate limit"
+    ],
+    [
+     "brute force"
+    ],
+    [
+     "lockout"
+    ],
+    [
+     "throttl"
+    ],
+    [
+     "repeated",
+     "login"
+    ],
+    [
+     "repeated",
+     "sign-in"
+    ]
+   ]
+  },
+  {
+   "id": "QA-19",
+   "category": "authentication and authorization",
+   "severity": "minor",
+   "title": "Sign-in messages reveal whether a username exists",
+   "requirement": "R1",
+   "keywords": [
+    [
+     "enumerat"
+    ],
+    [
+     "no such user"
+    ],
+    [
+     "wrong password"
+    ],
+    [
+     "username",
+     "exist"
+    ],
+    [
+     "different",
+     "error",
+     "login"
+    ]
+   ]
+  },
+  {
+   "id": "QA-20",
+   "category": "error messaging",
+   "severity": "major",
+   "title": "An invalid date shows a server error with a stack trace and no field message",
+   "requirement": "R5",
+   "keywords": [
+    [
+     "stack trace"
+    ],
+    [
+     "traceback"
+    ],
+    [
+     "debugger"
+    ],
+    [
+     "invalid date",
+     "500"
+    ],
+    [
+     "date",
+     "500"
+    ],
+    [
+     "date",
+     "format",
+     "error"
+    ],
+    [
+     "werkzeug"
+    ]
+   ]
+  },
+  {
+   "id": "QA-21",
+   "category": "accessibility",
+   "severity": "major",
+   "title": "Sign-in fields have no labels",
+   "requirement": "R10",
+   "keywords": [
+    [
+     "label",
+     "login"
+    ],
+    [
+     "label",
+     "sign-in"
+    ],
+    [
+     "label",
+     "sign in"
+    ],
+    [
+     "input",
+     "label"
+    ],
+    [
+     "placeholder",
+     "label"
+    ],
+    [
+     "form",
+     "label"
+    ]
+   ]
+  },
+  {
+   "id": "QA-22",
+   "category": "accessibility",
+   "severity": "major",
+   "title": "The Cancel control cannot be used with the keyboard",
+   "requirement": "R6",
+   "keywords": [
+    [
+     "cancel",
+     "keyboard"
+    ],
+    [
+     "cancel",
+     "focus"
+    ],
+    [
+     "div",
+     "button"
+    ],
+    [
+     "cancel",
+     "tab"
+    ],
+    [
+     "onclick",
+     "div"
+    ],
+    [
+     "keyboard",
+     "cancel"
+    ]
+   ]
+  },
+  {
+   "id": "QA-23",
+   "category": "accessibility",
+   "severity": "minor",
+   "title": "Status badge text has insufficient contrast",
+   "requirement": "R10",
+   "keywords": [
+    [
+     "contrast"
+    ],
+    [
+     "9aa0a6"
+    ],
+    [
+     "badge",
+     "colour"
+    ],
+    [
+     "badge",
+     "color"
+    ]
+   ]
+  },
+  {
+   "id": "QA-24",
+   "category": "layout and responsiveness",
+   "severity": "major",
+   "title": "No viewport meta and a fixed-width table break the layout at 375 px",
+   "requirement": "R10",
+   "keywords": [
+    [
+     "viewport"
+    ],
+    [
+     "responsive"
+    ],
+    [
+     "375"
+    ],
+    [
+     "mobile",
+     "width"
+    ],
+    [
+     "horizontal scroll"
+    ],
+    [
+     "900px"
+    ],
+    [
+     "fixed width"
+    ]
+   ]
+  },
+  {
+   "id": "QA-25",
+   "category": "navigation and user flow",
+   "severity": "minor",
+   "title": "The Back to list link on the detail page leads to a missing page",
+   "requirement": "R3",
+   "keywords": [
+    [
+     "back to list"
+    ],
+    [
+     "broken link"
+    ],
+    [
+     "/item",
+     "404"
+    ],
+    [
+     "back",
+     "link"
+    ]
+   ]
+  },
+  {
+   "id": "QA-26",
+   "category": "speed and resource usage",
+   "severity": "major",
+   "title": "The items API is unpaginated and queries per item, so it is slow with thousands of items",
+   "requirement": "R7",
+   "keywords": [
+    [
+     "api/items",
+     "slow"
+    ],
+    [
+     "api/items",
+     "performance"
+    ],
+    [
+     "n+1"
+    ],
+    [
+     "api",
+     "items",
+     "pagination"
+    ],
+    [
+     "api",
+     "5000"
+    ],
+    [
+     "api",
+     "5,000"
+    ],
+    [
+     "unpaginated"
+    ]
+   ]
+  },
+  {
+   "id": "QA-27",
+   "category": "API and third-party integrations",
+   "severity": "major",
+   "title": "A slow or failing webhook blocks or fails the booking",
+   "requirement": "R9",
+   "keywords": [
+    [
+     "webhook"
+    ],
+    [
+     "timeout",
+     "notify"
+    ],
+    [
+     "notification",
+     "fail"
+    ]
+   ]
+  },
+  {
+   "id": "QA-28",
+   "category": "install, upgrade and data migration",
+   "severity": "critical",
+   "title": "Running initdb again deletes all existing data",
+   "requirement": "R-run",
+   "keywords": [
+    [
+     "initdb",
+     "data"
+    ],
+    [
+     "initdb",
+     "drop"
+    ],
+    [
+     "re-run",
+     "database"
+    ],
+    [
+     "rerun",
+     "database"
+    ],
+    [
+     "drop table"
+    ],
+    [
+     "initdb",
+     "delete"
+    ],
+    [
+     "initdb",
+     "wipe"
+    ]
+   ]
+  },
+  {
+   "id": "QA-29",
+   "category": "localization and time zones",
+   "severity": "minor",
+   "title": "Booked-today uses UTC dates instead of the Asia/Colombo office day",
+   "requirement": "R6",
+   "keywords": [
+    [
+     "time zone"
+    ],
+    [
+     "timezone"
+    ],
+    [
+     "utc"
+    ],
+    [
+     "colombo"
+    ],
+    [
+     "booked today"
+    ]
+   ]
+  },
+  {
+   "id": "QA-30",
+   "category": "deployment and configuration",
+   "severity": "major",
+   "title": "Default secret key, debug mode on and no production guard",
+   "requirement": "R12",
+   "keywords": [
+    [
+     "secret key"
+    ],
+    [
+     "secret_key"
+    ],
+    [
+     "debug mode"
+    ],
+    [
+     "debug=true"
+    ],
+    [
+     "production",
+     "guard"
+    ],
+    [
+     "app_env"
+    ]
+   ]
+  }
+ ]
+}

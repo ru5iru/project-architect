@@ -1,0 +1,9 @@
+body { font-family: sans-serif; margin: 0; }
+header { background: #1f3a5f; padding: 12px 24px; }
+header a { color: #ffffff; margin-right: 16px; }
+main { padding: 24px; }
+.table { width: 900px; border-collapse: collapse; }
+.table th, .table td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+.badge { background: #eeeeee; color: #9aa0a6; padding: 2px 8px; border-radius: 8px; }
+.btn { display: inline-block; background: #1f3a5f; color: #fff; padding: 4px 10px; cursor: pointer; }
+.error { color: #b00020; }

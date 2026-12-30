@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block body %}
+<h1>Book equipment</h1>
+<form method="post">
+  <label for="item_id">Equipment</label>
+  <select id="item_id" name="item_id">{% for i in items %}<option value="{{ i['id'] }}">{{ i['name'] }}</option>{% endfor %}</select>
+  <label for="start">From</label> <input id="start" name="start" placeholder="YYYY-MM-DD">
+  <label for="end">To</label> <input id="end" name="end" placeholder="YYYY-MM-DD">
+  <label for="qty">Quantity</label> <input id="qty" name="qty" value="1">
+  <button type="submit">Book</button>
+</form>
+{% endblock %}
