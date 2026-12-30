@@ -434,6 +434,16 @@ def check_warnings(root, plan=None, budgets=True):
             warnings.append('.gitignore excludes trial-log/: the journal is the trial evidence and must travel with the project unless the owner asked otherwise')
     if budgets and (root / 'docs/DECISIONS.md').is_file() and not re.search(r'\bProfile:\s*\S', (root / 'docs/DECISIONS.md').read_text(encoding='utf-8')):
         warnings.append('docs/DECISIONS.md: add a "Profile:" line to the status block (greenfield or existing, UI, data, users, runs)')
+    if budgets and (root / 'docs/DECISIONS.md').is_file():
+        log_text = (root / 'docs/DECISIONS.md').read_text(encoding='utf-8')
+        tier = re.search(r'^\s*Tier:\s*(\S[^\n]*)$', log_text, re.M)
+        if not tier:
+            warnings.append('docs/DECISIONS.md: add a "Tier:" line to the status block (Light, Standard or High-assurance, who chose it)')
+        elif not re.match(r'(light|standard|high-assurance)\b', tier[1].strip(), re.I):
+            warnings.append('docs/DECISIONS.md: Tier must start with Light, Standard or High-assurance')
+        phase = re.search(r'\bPhase:\s*([A-Za-z ]+?)[.\n]', log_text)
+        if phase and not re.fullmatch(r'(discovery|requirements|design|build|verify|release|operate( and maintain)?)', phase[1].strip(), re.I):
+            warnings.append('docs/DECISIONS.md: Phase must be discovery, requirements, design, build, verify, release or operate and maintain')
     if isinstance(plan, dict) and isinstance(plan.get('tasks'), list):
         large = [t['id'] for t in plan['tasks'] if isinstance(t, dict) and t.get('size') == 'L' and t.get('status') in ('TODO', 'BLOCKED') and isinstance(t.get('id'), str)]
         if large:

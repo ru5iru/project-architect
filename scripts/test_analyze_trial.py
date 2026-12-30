@@ -76,6 +76,16 @@ class AnalyzeTrialTests(unittest.TestCase):
         self.assertTrue(any('stated budget' in f for f in findings))
         self.assertTrue(any('last question has no answer' in f for f in findings))
 
+    def test_missing_tier_is_flagged_and_phase_gate_allowed(self):
+        journal = GOOD + ('\n## T008 | n/a | Facilitator | handoff\nFrom: a\nTo: b\nSettled: x\nOpen: y\nApproval: yes\n'
+                          '\n## T009 | n/a | Facilitator | handoff\nFrom: b\nTo: c\nSettled: x\nOpen: y\nApproval: ok\n')
+        stats, findings, _ = analyze(parse(journal))
+        self.assertTrue(any('assurance tier' in f for f in findings))
+        journal += '\n## T010 | n/a | Product Manager | decision\nDecision: Tier Standard, chosen by owner\nRecorded: D-003\n'
+        self.assertFalse(any('assurance tier' in f for f in analyze(parse(journal))[1]))
+        gated = GOOD + '\n## T008 | n/a | Facilitator | question\nQuestion: Approve design phase?\nWhy: gate\nRecommended: yes\nAlternatives: change\nGate: phase\n'
+        self.assertFalse(any('unknown Gate' in f for f in analyze(parse(gated))[1]))
+
     def test_all_recommended_streak_is_flagged(self):
         parts = [GOOD.split('## T002')[0]]
         n = 2

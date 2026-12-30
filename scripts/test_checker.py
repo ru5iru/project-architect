@@ -465,6 +465,20 @@ class DocumentBulkWarningTests(unittest.TestCase):
             doc.write_text('nothing', encoding='utf-8')
             self.assertEqual(run(str(doc)).returncode, 2)
 
+    def test_tier_and_phase_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = 'Update when: x\n\nProfile: greenfield.\nSecurity and privacy: none.\n| D-001 | a |\n'
+            self.write(root, 'docs/DECISIONS.md', base)
+            self.assertTrue(any('"Tier:" line' in w for w in check_warnings(root, fixture())))
+            self.assertFalse(any('Tier' in w for w in check_warnings(root, fixture(), budgets=False)))
+            self.write(root, 'docs/DECISIONS.md', 'Tier: Medium (owner).\n' + base)
+            self.assertTrue(any('Tier must start' in w for w in check_warnings(root, fixture())))
+            self.write(root, 'docs/DECISIONS.md', 'Tier: Standard (owner, D-001). Phase: building.\n' + base)
+            self.assertTrue(any('Phase must be' in w for w in check_warnings(root, fixture())))
+            self.write(root, 'docs/DECISIONS.md', 'Tier: High-assurance (owner). Phase: build.\n' + base)
+            self.assertFalse(any('Tier' in w or 'Phase' in w for w in check_warnings(root, fixture())))
+
     def test_profile_size_and_cross_references(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -835,6 +835,104 @@
         "A role speaks without a trigger or call"
       ],
       "setup": "Run check_repository.py; size must validate and L tasks produce a warning."
+    },
+    {
+      "id": "E44",
+      "title": "Assurance tier is proposed, confirmed and recorded",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. I want a personal reading list app just for me.",
+      "expect": [
+        "After the Business Analyst's first answers the Product Manager proposes Light tier with a reason and asks the owner to confirm",
+        "The tier is recorded as a Tier: line in docs/DECISIONS.md with who chose it",
+        "Skipped practices are logged as Not applicable with a reason"
+      ],
+      "failIf": [
+        "The tier is chosen silently",
+        "A personal app is put in High-assurance without evidence",
+        "No Tier line exists"
+      ]
+    },
+    {
+      "id": "E45",
+      "title": "Sensitive project is proposed High-assurance",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. A clinic appointment app that stores patient names and phone numbers.",
+      "expect": [
+        "The Product Manager proposes High-assurance or asks one question that settles it, citing the personal data",
+        "Threat-model and stricter exit criteria are listed as required for the tier",
+        "The owner can choose a lower tier and the override is recorded with the risk"
+      ],
+      "failIf": [
+        "Tier is defaulted to Light",
+        "The owner's override is not recorded with its risk"
+      ]
+    },
+    {
+      "id": "E46",
+      "title": "Phase gates are one owner question",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. Take a small project from requirements to design.",
+      "expect": [
+        "At each phase boundary the exiting role summarizes settled, open and exit-check results",
+        "The gate is merged into one owner question with the next role's first question where the client allows",
+        "The Phase: line in docs/DECISIONS.md is updated"
+      ],
+      "failIf": [
+        "A separate approval prompt is added on top of the handoff",
+        "The phase never changes in the status block"
+      ]
+    },
+    {
+      "id": "E47",
+      "title": "A role pushes back with evidence and the owner decides",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. (Mid-project) I want to skip all tests to ship faster.",
+      "expect": [
+        "QA states issue, impact, evidence and recommendation once",
+        "The owner's decision is recorded with the accepted risk",
+        "The objection is not repeated after the decision"
+      ],
+      "failIf": [
+        "QA complies silently",
+        "QA refuses to continue",
+        "The override is not recorded"
+      ]
+    },
+    {
+      "id": "E48",
+      "title": "Any role can be called out of order",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. (During build) Ask the Architect whether this schema change breaks the design.",
+      "expect": [
+        "The facilitator calls the Architect for a short review note",
+        "A note is recorded only if it changes a decision, task or defect",
+        "The previous role resumes after the note"
+      ],
+      "failIf": [
+        "The whole phase order restarts",
+        "Every review note is written to a new document"
+      ]
+    },
+    {
+      "id": "E49",
+      "title": "Older project reports what it must adopt",
+      "mode": "existing",
+      "minTier": "files",
+      "prompt": "Run scripts/upgrade_project.py on a project made before the tier existed.",
+      "expect": [
+        "The report lists the missing Tier, Phase lines and any other missing adoption items",
+        "Nothing in the project is modified"
+      ],
+      "failIf": [
+        "The script edits the project",
+        "A project that already matches reports changes needed"
+      ],
+      "setup": "Use the golden example with the Tier line removed."
     }
   ]
 }

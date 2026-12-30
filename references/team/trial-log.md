@@ -9,7 +9,7 @@ While the skill is in its testing phase, every session records a complete journa
 
 ## During the session
 
-Append an entry before moving on, in this order within a turn: the `question` as shown, the `answer` verbatim, then the `decision`, `research`, `action`, `check`, `error`, `deviation` and `observation` entries that arose. Log the fast-path offer as a `question` with `Gate: fast-path`. Log a `handoff` entry at every role change, with the owner's own words as `Approval`. A review, summary or handoff prompt is a `question` with `Gate:` set, so the analyzer does not count it against the role's budget. Log each command and its real result as a `check` or `action`. Log every skill rule you could not follow, or found unclear, as a `deviation` or `observation`, at the time.
+Append an entry before moving on, in this order within a turn: the `question` as shown, the `answer` verbatim, then the `decision`, `research`, `action`, `check`, `error`, `deviation` and `observation` entries that arose. Log the fast-path offer as a `question` with `Gate: fast-path`. Log a `handoff` entry at every role change, with the owner's own words as `Approval`. A review, summary, phase-boundary or handoff prompt is a `question` with `Gate:` set (`handoff`, `review`, `summary`, `fast-path` or `phase`), so the analyzer does not count it against the role's budget. Log each command and its real result as a `check` or `action`. Log every skill rule you could not follow, or found unclear, as a `deviation` or `observation`, at the time.
 
 Roles that run as separate agents (QA's review) write their own entries to the same journal, with their role, or return them to the facilitator to append.
 
@@ -26,3 +26,5 @@ The journal is the evidence the owner shares with the skill's author, so it trav
 ## Verifying a session
 
 `python scripts/analyze_trial.py <project folder>` reads the journal and the project's documents and reports: questions per role against their budgets (gate prompts counted apart), whether each question had a reason, a recommendation and alternatives, one question per turn, answers recorded before the next question, how often the owner took the recommendation, handoffs and their approvals (a copied approval is flagged), journal decisions that the decision log does not contain, whether the Security and privacy line exists, document sizes against budgets, and every deviation and observation. Bring the report with the journal when reviewing the skill.
+
+Framework evidence: log the assurance tier as a `decision`, each phase boundary as a `handoff` whose prompt has `Gate: phase`, and each skipped practice as a `decision` starting "Not applicable:" (see [framework.md](framework.md)).

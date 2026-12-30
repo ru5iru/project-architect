@@ -71,6 +71,12 @@ Case definitions, prompts and failure conditions are in [eval-cases.json](../ref
 | E41 | Status script resumes a project | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E42 | Initial documents are reviewed against each other | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E43 | On-demand roles join on triggers and size honestly | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E44 | Assurance tier is proposed, confirmed and recorded | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E45 | Sensitive project is proposed High-assurance | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E46 | Phase gates are one owner question | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E47 | A role pushes back with evidence and the owner decides | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E48 | Any role can be called out of order | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E49 | Older project reports what it must adopt | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 
 ## Scoring
 

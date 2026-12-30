@@ -15,7 +15,7 @@ KEY = re.compile(r'^([A-Z][A-Za-z ]*): ?(.*)$')
 KINDS = {'session', 'question', 'answer', 'handoff', 'decision', 'research', 'action', 'check',
          'deviation', 'observation', 'error'}
 CHOICES = {'recommended', 'alternative', 'own', 'approve', 'fast-path'}
-GATES = {'handoff', 'review', 'summary', 'fast-path'}
+GATES = {'handoff', 'review', 'summary', 'fast-path', 'phase'}
 VERIFIED = {'yes', 'no', 'partial', 'unverified'}
 DECISION_ID = re.compile(r'\bD-(\d+)\b')
 DECISION_RANGE = re.compile(r'\bD-(\d+)\s*(?:through|to|-|–|—)\s*(?:D-)?(\d+)\b', re.I)
@@ -156,6 +156,14 @@ def analyze(entries):
                 findings.append(f'{e["id"]}: research lacks Verified (start with yes, no, partial or unverified; a note may follow)')
         if e['kind'] == 'check' and e['fields'].get('Result', '').upper() not in ('PASS', 'FAIL', 'NOT RUN'):
             findings.append(f'{e["id"]}: check lacks a valid Result')
+
+    # senior-team framework evidence: tier decision recorded, and handoffs that cross a phase boundary say so
+    decision_text = ' '.join(' '.join(e['fields'].values()) for e in entries if e['kind'] in ('decision', 'answer'))
+    stats['tierRecorded'] = bool(re.search(r'\btier\b', decision_text, re.I))
+    if len(handoffs) >= 3 and not stats['tierRecorded'] and not stats['startedMidProject']:
+        findings.append('No journal entry records the assurance tier (Light, Standard or High-assurance); the Product Manager proposes it and the owner confirms')
+    na = [e for e in entries if e['kind'] == 'decision' and 'not applicable' in ' '.join(e['fields'].values()).lower()]
+    stats['notApplicableRecords'] = len(na)
 
     roles = Counter(e['role'] for e in entries)
     stats['entriesPerRole'] = dict(roles)
