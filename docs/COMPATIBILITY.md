@@ -77,6 +77,17 @@ Case definitions, prompts and failure conditions are in [eval-cases.json](../ref
 | E47 | A role pushes back with evidence and the owner decides | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E48 | Any role can be called out of order | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | E49 | Older project reports what it must adopt | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E50 | Product Manager selects and justifies a delivery model | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E51 | RAID uses an external tracker when one exists, otherwise a capped block | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E52 | Business Analyst interviews to coverage, not to a count | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E53 | QA probes the environment and plans by risk | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E54 | PASS requires evidence and the catalog stays traceable | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E55 | Defects carry severity and priority and each fix gets a regression case | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E56 | Release report gives a go/no-go and the owner decides | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E57 | QA exam: planted-defect app | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E58 | Developer, Architect, DevOps/Security, UX, Data and Writer apply their playbook practices by rule | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E59 | Facilitator runs gates and calls roles per the involvement table | files | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| E60 | Re-run the exams and compare with the baseline | shell | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 
 ## Scoring
 

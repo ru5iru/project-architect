@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "id": "TC-001",
+      "requirements": ["{{REQUIREMENT_ID}}"],
+      "title": "{{WHAT_IS_VERIFIED}}",
+      "category": "happy-path workflows",
+      "kind": "normal",
+      "technique": "equivalence classes",
+      "type": "manual",
+      "preconditions": "{{STATE_BEFORE}}",
+      "steps": ["{{STEP}}"],
+      "expected": "{{OBSERVABLE_RESULT}}",
+      "risk": "medium",
+      "tags": ["regression"],
+      "status": "NOT RUN",
+      "lastRun": "",
+      "commit": "",
+      "evidence": ""
+    }
+  ]
+}
