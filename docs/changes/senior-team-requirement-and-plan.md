@@ -1,6 +1,6 @@
 # Senior team behavior: requirement and plan
 
-Status: agreed with the owner on 2026-12-30 after six rounds of questions. Not yet implemented.
+Status: agreed with the owner on 2026-12-30 after seven rounds of questions. Not yet implemented.
 
 ## Goal
 
@@ -35,6 +35,21 @@ The team behaves like a senior delivery team. Each role follows the professional
 
 Developer: tooling baseline, definition of done, tech-debt log, secure-coding checklist per task. Architect: quality-attribute scenarios and trade-offs, diagrams at the right level, capacity and performance budget, automated architecture checks. DevOps/Security: threat model with abuse cases, environments and pipeline, observability and runbook, dependency and secret scanning. UX Designer: heuristic review, accessibility audit, usability test script, design-to-build review. Data Engineer: data dictionary, data-quality tests, migration rehearsal on a copy, retention check. Technical Writer: docs-as-code review, steps verified by following them, glossary consistency. Estimator: ranges and three-point sizing where the owner wants a unit, calibration at phase end. Facilitator: runs phase gates, keeps the involvement table, calls roles at review points.
 
+## Additions agreed after the first draft
+
+- **Baseline first.** Before any change, score the current team on the planted-defect app (QA) and the stakeholder simulator (BA), so improvement is measured.
+- **Evidence from every rule.** Each new behavior (tier chosen, coverage report, capability probe, gate result, defect triage) writes a journal entry, and the analyzer flags a missing one.
+- **QA tooling.** An environment probe script that writes the capability matrix; per-stack starter templates for browser smoke tests, accessibility checks and load tests; a review-packet script so the independent reviewer sees only the specification, cases and build.
+- **Test-design depth.** The playbook names the techniques (equivalence classes, boundary values, decision tables, state transitions, error guessing, exploratory charters). The checker warns when a high-risk requirement has no negative case or a catalog is nearly all happy-path. Mutation testing where the stack supports it, Standard tier and above.
+- **PASS needs evidence.** The checker rejects a PASS without run date, commit and a command or output excerpt.
+- **Strawman-first BA.** An optional mode: the BA drafts the full requirement from the idea and domain knowledge, the owner corrects it, and questions cover only the gaps.
+- **Stakeholder simulator.** A scripted persona answers BA questions and holds hidden requirements and contradictions; it scores the BA.
+- **Owner defaults.** A small file the facilitator reads at the start (client, OS, usual stacks, commit trailers, tier preferences) so settled questions are not asked again.
+- **Quality in the status view.** `project_status.py` shows requirement coverage by passing cases, open defects by severity, regression state and NOT RUN count.
+- **Upgrade script.** Reports what an older generated project needs to adopt the current contract.
+
+Later, not now: domain packs, effort capture for calibration, review in a different model.
+
 ## Validation
 
 A Python Flask and SQLite sample app with about 25 planted defects across the categories and a hidden answer key, plus a scoring script. QA tests it as a real project; its defect report is compared with the key (found, missed, false alarms). Load and cross-browser are only partly measurable in a sandbox and the report says so. Then the owner's real runs, as before.
@@ -45,11 +60,12 @@ Each step is its own pull request to `master`, merged before the next starts, an
 
 | Step | Content |
 |---|---|
-| 1. Framework | Playbook structure, tiers and the `Tier:` line, applies-when and not-applicable records, SDLC phases and gates, involvement table, pushback protocol, lifecycle, analyzer and checker support, evaluation cases |
+| 0. Baseline | Build the planted-defect app and the stakeholder simulator, score the current team, record the numbers |
+| 1. Framework | Playbook structure, tiers and the `Tier:` line, applies-when and not-applicable records, SDLC phases and gates, involvement table, pushback protocol, lifecycle, analyzer and checker support, journal evidence for each new rule, owner defaults file, upgrade script, evaluation cases |
 | 2. PM | Playbook, model selection and plan fields (`model`, cadence, WIP, gates), tracker choice and RAID block, retrospective, status report, release plan, brownfield assessment rule, change control and hotfix lane |
-| 3. BA | Playbook, coverage checklist and `Coverage:` line, story and scenario format, measurable quality targets, traceability and checker support |
-| 4. QA | Playbook, capability probe, strategy by tier, test-case JSON and defect JSON with render script and checker, severity and priority, shift-left timing, regression tags, release report and go/no-go |
-| 5. Sample app | Flask app, planted defects, answer key, scoring script, how to run the exam |
+| 3. BA | Playbook, coverage checklist and `Coverage:` line, story and scenario format, measurable quality targets, traceability and checker support, strawman-first mode, stakeholder simulator scoring |
+| 4. QA | Playbook, capability probe, strategy by tier, test-case JSON and defect JSON with render script and checker, severity and priority, shift-left timing, regression tags, release report and go/no-go, environment probe, stack test templates, review packet, technique-based design and case-mix warnings, PASS-needs-evidence rule, quality in the status view |
+| 5. Re-score | Run the same exams on the new team and compare with step 0 |
 | 6. Trial | Owner runs a project with the new team; QA runs the sample app; findings analyzed |
 | 7 to 14. Other roles | One pull request per role, in the order Developer, Architect, DevOps/Security, UX, Data, Writer, Estimator, Facilitator, each with a run of its eval cases |
 
