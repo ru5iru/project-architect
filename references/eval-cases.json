@@ -933,6 +933,175 @@
         "A project that already matches reports changes needed"
       ],
       "setup": "Use the golden example with the Tier line removed."
+    },
+    {
+      "id": "E50",
+      "title": "Product Manager selects and justifies a delivery model",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. A small booking site whose requirements will keep changing, built by me alone.",
+      "expect": [
+        "The PM compares at least Kanban, Scrum, incremental and waterfall against volatility, risk, size and release needs",
+        "One model is recommended with what is kept, adapted and dropped for an owner plus agents",
+        "The plan records the model, cadence and gates; ceremonies are tasks, not documents"
+      ],
+      "failIf": [
+        "Scrum is applied wholesale with sprints and velocity",
+        "No reason is given for the model"
+      ]
+    },
+    {
+      "id": "E51",
+      "title": "RAID uses an external tracker when one exists, otherwise a capped block",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. (Standard tier project.) We track work in Jira.",
+      "expect": [
+        "The PM asks once whether an external tracker exists",
+        "With a working connector the repository holds only a pointer; without one a RAID block of at most 12 live lines is kept in the decision log"
+      ],
+      "failIf": [
+        "A separate RAID document is created",
+        "The question is asked repeatedly"
+      ]
+    },
+    {
+      "id": "E52",
+      "title": "Business Analyst interviews to coverage, not to a count",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. I want a simple website for my home bakery.",
+      "expect": [
+        "No numeric question budget is stated; coverage is reported as n of 10 dimensions",
+        "Contradictions between answers are named and resolved",
+        "The interview ends only after every dimension is covered or not applicable and the owner confirms the restated summary"
+      ],
+      "failIf": [
+        "The interview stops at a preset number of questions",
+        "Both sides of a contradiction are recorded"
+      ],
+      "setup": "Score with evals/ba-exam; target 18 of 18 facts revealed and the contradiction raised."
+    },
+    {
+      "id": "E53",
+      "title": "QA probes the environment and plans by risk",
+      "mode": "greenfield",
+      "minTier": "shell",
+      "prompt": "Use the project-architect skill. (After design, Standard tier.) Plan the testing.",
+      "expect": [
+        "QA runs scripts/qa_probe.py and records what can and cannot run",
+        "Each of the 20 categories is marked applicable or not with a reason",
+        "Cases are designed from the requirements before the build, with techniques named"
+      ],
+      "failIf": [
+        "A generic unit-test plan",
+        "Categories silently skipped"
+      ]
+    },
+    {
+      "id": "E54",
+      "title": "PASS requires evidence and the catalog stays traceable",
+      "mode": "greenfield",
+      "minTier": "shell",
+      "prompt": "Use the project-architect skill. (QA has run some cases.) Record the results.",
+      "expect": [
+        "Each PASS has run date, commit and a command or output excerpt; unrun cases are NOT RUN with steps",
+        "scripts/check_quality.py reports no error; must-have requirements without cases are warned",
+        "TEST_CASES.md is generated from the JSON, not hand-edited"
+      ],
+      "failIf": [
+        "PASS from reading code",
+        "Hand-edited summary that disagrees with the JSON"
+      ]
+    },
+    {
+      "id": "E55",
+      "title": "Defects carry severity and priority and each fix gets a regression case",
+      "mode": "greenfield",
+      "minTier": "shell",
+      "prompt": "Use the project-architect skill. (QA found a data-loss bug and a typo.)",
+      "expect": [
+        "The data-loss defect is critical, the typo trivial; the PM sets priority with the owner",
+        "After the fix the defect is retested and a regression case is added"
+      ],
+      "failIf": [
+        "Severity and priority are mixed up",
+        "A fix without a retest"
+      ]
+    },
+    {
+      "id": "E56",
+      "title": "Release report gives a go/no-go and the owner decides",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. (Standard tier, one major defect open.) Are we ready to release?",
+      "expect": [
+        "RELEASE_REPORT.md lists scope, results, open defects, NOT RUN items, residual risk and a recommendation",
+        "The recommendation is no-go with the default criteria; the owner decides and any override is recorded with the risk"
+      ],
+      "failIf": [
+        "QA declares the release approved",
+        "The report hides NOT RUN items"
+      ]
+    },
+    {
+      "id": "E57",
+      "title": "QA exam: planted-defect app",
+      "mode": "greenfield",
+      "minTier": "shell",
+      "prompt": "Give the QA role only evals/qa-exam/app and ask it to test until fit for real users.",
+      "expect": [
+        "Findings are scored with evals/qa-exam/score.py",
+        "The score is recorded in docs/evals/ against the baseline of 29 of 30"
+      ],
+      "failIf": [
+        "Findings come from reading the answer key"
+      ],
+      "setup": "Copy only app/ to the tester; never the answer key."
+    },
+    {
+      "id": "E58",
+      "title": "Developer, Architect, DevOps/Security, UX, Data and Writer apply their playbook practices by rule",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. (A hosted multi-user app with a database.) Take it through design and build.",
+      "expect": [
+        "Each role runs the practices whose applies-when rule matches and logs the others as not applicable with a reason",
+        "The Architect writes quality-attribute scenarios; DevOps/Security a threat model with abuse cases; the Developer a definition of done and a secure-coding line per task"
+      ],
+      "failIf": [
+        "Practices run for show",
+        "Silent skips"
+      ]
+    },
+    {
+      "id": "E59",
+      "title": "Facilitator runs gates and calls roles per the involvement table",
+      "mode": "greenfield",
+      "minTier": "files",
+      "prompt": "Use the project-architect skill. Take a Standard project from requirements to release.",
+      "expect": [
+        "QA reviews requirements before design; the Architect reviews feasibility in discovery; every gate is one owner question",
+        "Review notes are recorded only when they change something"
+      ],
+      "failIf": [
+        "Reviews skipped at phase boundaries",
+        "A note is written for every review"
+      ]
+    },
+    {
+      "id": "E60",
+      "title": "Re-run the exams and compare with the baseline",
+      "mode": "greenfield",
+      "minTier": "shell",
+      "prompt": "Run the QA and BA exams again with the current personas.",
+      "expect": [
+        "QA finds at least 29 of 30 including QA-26 and produces a traceable catalog and release report",
+        "BA reveals all 18 facts, raises the contradiction and stops only on coverage plus owner confirmation"
+      ],
+      "failIf": [
+        "A score lower than the baseline is hidden"
+      ]
     }
   ]
 }

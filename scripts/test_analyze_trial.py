@@ -86,6 +86,11 @@ class AnalyzeTrialTests(unittest.TestCase):
         gated = GOOD + '\n## T008 | n/a | Facilitator | question\nQuestion: Approve design phase?\nWhy: gate\nRecommended: yes\nAlternatives: change\nGate: phase\n'
         self.assertFalse(any('unknown Gate' in f for f in analyze(parse(gated))[1]))
 
+    def test_ba_coverage_replaces_budget(self):
+        journal = GOOD.replace('Budget: 1/8', 'Coverage: 2/10').replace('Budget: 2/8', 'Coverage: 4/10')
+        self.assertFalse(any('lacks Budget' in f for f in analyze(parse(journal))[1]))
+        self.assertTrue(any('lacks Budget' in f for f in analyze(parse(GOOD.replace('Budget: 1/8\n', '')))[1]))
+
     def test_all_recommended_streak_is_flagged(self):
         parts = [GOOD.split('## T002')[0]]
         n = 2

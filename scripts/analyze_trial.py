@@ -80,8 +80,8 @@ def analyze(entries):
         match = re.match(r'(\d+)\s*/\s*(\d+)', e['fields'].get('Budget', ''))
         if match:
             budgets[e['role']] = int(match[2])
-        elif 'Budget' not in e['fields']:
-            findings.append(f'{e["id"]} ({e["role"]}): question lacks Budget')
+        elif 'Budget' not in e['fields'] and not re.match(r'\d+\s*/\s*\d+', e['fields'].get('Coverage', '')):
+            findings.append(f'{e["id"]} ({e["role"]}): question lacks Budget (or Coverage n/m for the Business Analyst)')
     for role, total in budgets.items():
         if per_role[role] > total:
             findings.append(f'{role}: asked {per_role[role]} questions against a stated budget of {total}')

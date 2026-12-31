@@ -18,7 +18,7 @@ Ask one question at a time. The next question depends on the last answer, and a 
 Use the client's structured-question tool when there is one, with the recommendation first and a free-text option. Without one, write it as text:
 
 ```text
-Business Analyst — Question 4 of about 8 (may end earlier)
+Product Manager — Question 4 of about 8 (may end earlier)
 Who approves a time entry before it is billed?
 Why it matters: it decides whether the app needs roles and an approval state.
 Recommended: the entry's owner only, no approval step. Simplest and enough for one-person use.
@@ -28,7 +28,7 @@ Or answer in your own words.
 ```
 
 Rules:
-- State a question budget before the first question ("about 8, fewer if answers settle things") and keep to it. Each role has its own budget. If you need more, say why and ask whether to continue.
+- Every role except the Business Analyst states a question budget before the first question ("about 8, fewer if answers settle things") and keeps to it; if it needs more, it says why and asks whether to continue. The Business Analyst has no number: its interview runs on the coverage checklist in its playbook and ends when every dimension is covered or not applicable and the owner confirms the summary. Show progress as `Coverage: 4/10` instead of a budget.
 - Give a real recommendation. Do not ask a question you could answer from the earlier answers; propose the answer and ask the owner to confirm.
 - Do not lead. Alternatives are honest, not straw men. Do not hide that a recommendation is yours.
 - If the owner says "you decide", decide, say so, and record it as an assumption.

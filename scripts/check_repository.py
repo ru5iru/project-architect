@@ -4,6 +4,7 @@ import argparse
 import fnmatch
 import json
 import re
+import sys
 from pathlib import Path, PureWindowsPath
 
 # The lean baseline. Everything else is optional and added on a trigger (see the documentation rules in AGENTS.md).
@@ -449,6 +450,11 @@ def check_warnings(root, plan=None, budgets=True):
         if large:
             warnings.append(f'Large tasks ({", ".join(large[:5])}): split into S and M tasks or add a spike first')
         warnings += cross_reference_warnings(root, plan)
+    if (root / 'docs/quality').is_dir():
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from check_quality import check as quality_check
+        _, q_errors, q_warnings, _, _ = quality_check(root)
+        warnings += [f'docs/quality: {m}' for m in q_errors + q_warnings]
     ux = root / 'docs/UX.md'
     if ux.is_file():
         rows, problems = contrast_report(ux.read_text(encoding='utf-8'))

@@ -16,3 +16,23 @@ Date: 2026-12-30. Skill: master at `428a731` (1.1.0 plus unreleased changes). Ag
 
 ## Targets for step 5
 QA: 30 of 30 found, QA-26 found by a run, every finding in a traceable catalog, a release report with go/no-go. BA: all 18 facts revealed, the contradiction raised, stop only on coverage plus owner confirmation.
+
+## Re-score with the senior-team playbooks (same exams, 2026-12-31)
+One run each, same model, current personas plus playbooks.
+
+| Measure | Baseline | After |
+|---|---|---|
+| QA: planted defects found | 29 of 30 | 29 of 30 (QA-26 missed again; see note) |
+| QA: critical defects missed | 0 | 0 |
+| QA: structured output | none | 63 traceable cases (21 PASS with evidence, 38 FAIL, 4 NOT RUN), 31 defects with severity, release report with NO-GO, `check_quality.py` clean |
+| QA: categories declared not run | not stated | cross-browser (only one browser), stress and soak, load with many bookings, successful webhook, full accessibility scan, CSRF in a real cross-site browser |
+| BA: facts revealed | 15 of 18 | 17 of 18 (never asked about F15, other users and roles) |
+| BA: contradiction raised | no | yes (reorder versus no sign-up, plus a second one) |
+| BA: questions asked / why stopped | 8, self-set budget | 18, replies stopped adding facts; confirmation was weak ("already told you") and was logged as weak |
+
+Notes:
+- The keyword scorer was widened after hand review (QA-03, QA-09, QA-10 were found but worded differently); the baseline run still scores 29 of 30 under the widened key.
+- QA-26 (items API N+1) is a weak plant: on SQLite with 5,000 items the API answered in 0.03 to 0.05 s, so the QA run did not see a slowdown and reported the 1-second limit as met. Treat it as not demonstrably defective at this scale and consider raising the planted cost before the next comparison.
+- The QA found 31 defects, so 5 are outside the key; unreviewed, some may be real (for example 5,000 options in one select).
+- The QA gap in the baseline was process, and that is what changed: the catalog, severity register and release report now exist and validate. Bug-finding coverage was already high on this small app, so the exam cannot show more; a larger or more subtle app is needed to measure further gains.
+- BA did not reach F15 (a helper who must not see phone numbers), so the interview still stops too early on one dimension (stakeholders and roles) even with a checklist. The playbook's wording on roles should ask "who else touches this" explicitly; recorded as an observation for the next trial.

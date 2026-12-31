@@ -12,6 +12,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_quality import check as quality_check  # noqa: E402
+
 ORDER = ('DONE', 'IN_PROGRESS', 'BLOCKED', 'TODO', 'SUPERSEDED')
 
 
@@ -54,8 +57,16 @@ def collect(root):
     if learn.is_file():
         active = len([1 for m in re.finditer(r'^\|\s*L-\d+\s*\|.*\|\s*active\s*\|\s*$', learn.read_text(encoding='utf-8'), re.M | re.I)])
     sizes = Counter(t.get('size', '?') for t in tasks if t.get('status') in ('TODO', 'IN_PROGRESS', 'BLOCKED'))
+    quality = None
+    if (root / 'docs/quality').is_dir():
+        q_stats, q_errors, _, _, _ = quality_check(root)
+        quality = {'cases': q_stats['cases'], 'status': q_stats['status'], 'coverage': q_stats['coverage'],
+                   'openDefects': q_stats['defectsOpen'], 'regression': q_stats['regression'], 'errors': len(q_errors)}
     return {
         'project': plan.get('project'),
+        'tier': status_line(text, 'Tier'),
+        'phase': status_line(text, 'Phase'),
+        'quality': quality,
         'profile': status_line(text, 'Profile'),
         'tasks': {s: counts.get(s, 0) for s in ORDER if counts.get(s, 0)},
         'total': len(tasks),
@@ -91,6 +102,11 @@ def render(info):
     if info['lastDecisions']:
         lines.append('Latest decisions:')
         lines += [f'  {d}' for d in info['lastDecisions']]
+    if info.get('tier') or info.get('phase'):
+        lines.insert(2, f'Tier: {info.get("tier") or "not recorded"}; phase: {info.get("phase") or "not recorded"}')
+    q = info.get('quality')
+    if q:
+        lines.append(f'Quality: {q["cases"]} cases {q["status"]}; {q["coverage"] or "coverage n/a"}; open defects {q["openDefects"] or "none"}; regression {q["regression"] or "n/a"}' + (f'; {q["errors"]} catalog error(s)' if q['errors'] else ''))
     lines.append(f'Active lessons: {info["activeLessons"]}')
     return '\n'.join(lines)
 
