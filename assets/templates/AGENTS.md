@@ -26,6 +26,9 @@ Conventional Commits with a `Task: <ID>` trailer. Stage explicit paths and revie
 ## Documentation
 Every document states its purpose and when it is updated. Each fact lives in one file; link instead of repeating. Update the documents a change makes untrue, in the same task. Keep to the budgets: README 600 words, AGENTS 700, specification 1000, architecture 1200, decisions 1200, UX 800; detail belongs in tests and code. Record decisions, not conversations, and no absolute local paths. Add an optional document (data model, interfaces, security, tests, release, third-party notices) only for a real need, naming the reason in docs/DECISIONS.md.
 
+## Quality
+If docs/quality/ exists, the test catalog (`test-cases.json`) and defect register (`defects.json`) are the source of truth; the Markdown summaries are generated from them with `tools/check_quality.py --render`. A case is PASS only with a run date, commit and evidence; anything else is NOT RUN.
+
 ## Team
 Roles the owner may call: Business Analyst, Product Manager, Architect, UI/UX Designer, Developer, QA/Tester, DevOps/Security. Each speaks when called, asks one question at a time with a recommendation and alternatives, and records decisions in docs/DECISIONS.md.
 

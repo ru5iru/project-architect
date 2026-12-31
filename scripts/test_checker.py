@@ -479,6 +479,15 @@ class DocumentBulkWarningTests(unittest.TestCase):
             self.write(root, 'docs/DECISIONS.md', 'Tier: High-assurance (owner). Phase: build.\n' + base)
             self.assertFalse(any('Tier' in w or 'Phase' in w for w in check_warnings(root, fixture())))
 
+    def test_standard_tier_in_verify_needs_quality_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = 'Update when: x\n\nProfile: greenfield.\nSecurity and privacy: none.\n| D-001 | a |\n'
+            self.write(root, 'docs/DECISIONS.md', 'Tier: Standard (owner). Phase: verify.\n' + base)
+            self.assertTrue(any('docs/quality/ does not exist' in w for w in check_warnings(root, fixture())))
+            self.write(root, 'docs/DECISIONS.md', 'Tier: Light (owner). Phase: verify.\n' + base)
+            self.assertFalse(any('docs/quality/ does not exist' in w for w in check_warnings(root, fixture())))
+
     def test_profile_size_and_cross_references(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

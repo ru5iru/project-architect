@@ -36,7 +36,8 @@ Applies when: Standard and High-assurance for every task; Light for the release.
 Do: generate a packet with `python scripts/qa_packet.py <project> <task>` (specification, cases, build; no Developer notes), review in a fresh session, run the cases, then add exploratory and negative cases of your own.
 
 ### Evidence
-A case is PASS only with a run date, the commit and a command or output excerpt. Anything not run is NOT RUN with the exact steps for the owner. Never mark a case PASS from reading code. Mutation testing (or deleting an assertion to see the test fail) is applied to the highest-risk automated cases in Standard and High-assurance where the stack supports it.
+Applies when: a case is run, in every tier.
+Do: a case is PASS only with a run date, the commit and a command or output excerpt. Anything not run is NOT RUN with the exact steps for the owner. Never mark a case PASS from reading code. Mutation testing (or deleting an assertion to see the test fail) is applied to the highest-risk automated cases in Standard and High-assurance where the stack supports it.
 
 ### Defects
 Applies when: a case fails or exploration finds a problem.
