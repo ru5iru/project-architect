@@ -11,7 +11,7 @@ Load when the Business Analyst works. Tier and gates: [framework.md](../team/fra
 ### Adaptive interview with a coverage checklist
 Applies when: always. There is no fixed question count.
 Do: keep this checklist and report progress after each answer ("covered 5 of 10"):
-1. Stakeholders and roles (who uses it, who pays, who administers, who is affected)
+1. Stakeholders and roles (who uses it, who pays, who administers, who is affected; ask explicitly "who else touches this, such as a helper, family member or colleague, and what must they not see or change?" before marking it covered)
 2. Goals and success measures (what changes for them; how it will be observed)
 3. Current process (how it works today, pain, workarounds)
 4. Functional scope (what it must do, what it must not)
