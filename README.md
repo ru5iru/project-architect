@@ -89,7 +89,8 @@ The generated repository has its own instructions. Each task requires tests, a C
 | --- | --- |
 | [`SKILL.md`](SKILL.md) | The skill: modes, capability tiers and gated steps |
 | [`skills/`](skills/) | Team personas: business analyst, product manager, architect, UX designer, developer, QA, DevOps/security; see [working as a team](docs/TEAM.md) |
-| [`references/`](references/) | Discovery, planning, engineering policy and output contracts |
+| [`references/`](references/) | Discovery, planning, engineering policy, output contracts, team framework and per-role playbooks |
+| [`evals/`](evals/) | Exams for the team: a planted-defect app for QA and a stakeholder simulator for the Business Analyst; results in `docs/evals/` |
 | [`assets/`](assets/) | Templates for generated projects and an illustrative task record |
 | [`adapters/`](adapters/) | Per-client install and invocation notes |
 | [`scripts/`](scripts/) | Standard-library checkers for generated projects and for this skill |

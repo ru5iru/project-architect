@@ -13,7 +13,10 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_quality import check as quality_check  # noqa: E402
+try:
+    from check_quality import check as quality_check  # noqa: E402
+except ImportError:  # a copy of this script without check_quality.py next to it
+    quality_check = None
 
 ORDER = ('DONE', 'IN_PROGRESS', 'BLOCKED', 'TODO', 'SUPERSEDED')
 
@@ -58,7 +61,7 @@ def collect(root):
         active = len([1 for m in re.finditer(r'^\|\s*L-\d+\s*\|.*\|\s*active\s*\|\s*$', learn.read_text(encoding='utf-8'), re.M | re.I)])
     sizes = Counter(t.get('size', '?') for t in tasks if t.get('status') in ('TODO', 'IN_PROGRESS', 'BLOCKED'))
     quality = None
-    if (root / 'docs/quality').is_dir():
+    if quality_check and (root / 'docs/quality').is_dir():
         q_stats, q_errors, _, _, _ = quality_check(root)
         quality = {'cases': q_stats['cases'], 'status': q_stats['status'], 'coverage': q_stats['coverage'],
                    'openDefects': q_stats['defectsOpen'], 'regression': q_stats['regression'], 'errors': len(q_errors)}

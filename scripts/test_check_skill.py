@@ -183,5 +183,20 @@ class RoleSkillTests(unittest.TestCase):
             self.assertTrue(any('start with pa-' in e for e in check_role_skills(root)))
 
 
+class PlaybookTests(unittest.TestCase):
+    def test_repository_playbooks_are_consistent(self):
+        from check_skill import check_role_skills
+        self.assertEqual(check_role_skills(ROOT), [])
+
+    def test_playbook_without_applies_when_is_rejected(self):
+        import shutil
+        import check_skill
+        tmp = Path(tempfile.mkdtemp())
+        shutil.copytree(ROOT / 'skills', tmp / 'skills')
+        shutil.copytree(ROOT / 'references/playbooks', tmp / 'references/playbooks')
+        (tmp / 'references/playbooks/qa.md').write_text('# QA\n### Practice\nDo: x\n')
+        self.assertTrue(any('Applies when' in e for e in check_skill.check_role_skills(tmp)))
+
+
 if __name__ == '__main__':
     unittest.main()

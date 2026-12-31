@@ -452,9 +452,19 @@ def check_warnings(root, plan=None, budgets=True):
         warnings += cross_reference_warnings(root, plan)
     if (root / 'docs/quality').is_dir():
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from check_quality import check as quality_check
-        _, q_errors, q_warnings, _, _ = quality_check(root)
-        warnings += [f'docs/quality: {m}' for m in q_errors + q_warnings]
+        try:
+            from check_quality import check as quality_check
+        except ImportError:
+            warnings.append('docs/quality exists but check_quality.py is not next to this checker; copy it to validate the test catalog')
+        else:
+            _, q_errors, q_warnings, _, _ = quality_check(root)
+            warnings += [f'docs/quality: {m}' for m in q_errors + q_warnings]
+    elif budgets and (root / 'docs/DECISIONS.md').is_file():
+        log_text = (root / 'docs/DECISIONS.md').read_text(encoding='utf-8')
+        tier = re.search(r'^\s*Tier:\s*(standard|high)', log_text, re.M | re.I)
+        phase = re.search(r'\bPhase:\s*(verify|release|operate)', log_text, re.I)
+        if tier and phase:
+            warnings.append('Tier is Standard or High-assurance and the phase is verify or later, but docs/quality/ does not exist: add the test catalog, defect register and release report (QA playbook)')
     ux = root / 'docs/UX.md'
     if ux.is_file():
         rows, problems = contrast_report(ux.read_text(encoding='utf-8'))

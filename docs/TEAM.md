@@ -20,7 +20,9 @@ Nothing here has been run on a real client yet; see [COMPATIBILITY.md](COMPATIBI
 | Technical Writer | [pa-tech-writer](../skills/pa-tech-writer/SKILL.md) | User, operator and API guides written from the running product, only when others will use it or when called |
 | Estimator | [pa-estimator](../skills/pa-estimator/SKILL.md) | S, M or L size per task with its basis, only when you ask or a plan needs sizing |
 
-Methods per role are in [techniques.md](../references/team/techniques.md).
+Methods per role are in [techniques.md](../references/team/techniques.md), and each role's working practices are in its playbook in [references/playbooks/](../references/playbooks/README.md), loaded when that role works.
+
+The Product Manager proposes an assurance tier (Light, Standard, High-assurance) after the Business Analyst's first answers, and you confirm it. The tier sets how much testing, review and documentation the project gets; the team moves through discovery, requirements, design, build, verify, release and operate and maintain, with one approval question at each boundary. A role that disagrees says so once with evidence and you decide; an override is recorded with its risk. See [framework.md](../references/team/framework.md).
 
 There are no fixed project types. After your first answers the Business Analyst records a one-line profile (new or existing, UI, data, users, hosting), and the roles above join from it. The Architect always reviews the stack with you: your own choice is confirmed and challenged once, an unnamed stack is proposed with options, and an existing repository keeps its stack. Later changes follow a change-request flow, and `scripts/project_status.py` shows where a project stands.
 

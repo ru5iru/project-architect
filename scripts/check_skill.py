@@ -221,6 +221,21 @@ def check_role_skills(root):
             errors.append(f'skills/{folder}: role skill names start with pa-')
         if len(path.read_text(encoding='utf-8').splitlines()) > 120:
             errors.append(f'skills/{folder}/SKILL.md: keep role skills under 120 lines; move detail to references/')
+        text = path.read_text(encoding='utf-8')
+        link = re.search(r'references/playbooks/([a-z-]+\.md)', text)
+        if folder in ROLE_SKILLS and not link:
+            errors.append(f'skills/{folder}/SKILL.md: must point to its playbook in references/playbooks/')
+        elif link and not (root / 'references/playbooks' / link[1]).is_file():
+            errors.append(f'skills/{folder}/SKILL.md: playbook {link[1]} does not exist')
+    for playbook in sorted((root / 'references/playbooks').glob('*.md')) if (root / 'references/playbooks').is_dir() else []:
+        if playbook.name == 'README.md':
+            continue
+        body = playbook.read_text(encoding='utf-8')
+        practices = len(re.findall(r'^### ', body, re.M))
+        if practices != len(re.findall(r'^Applies when:', body, re.M)):
+            errors.append(f'references/playbooks/{playbook.name}: every practice (### heading) needs one "Applies when:" line')
+        if len(body.splitlines()) > 250:
+            errors.append(f'references/playbooks/{playbook.name}: keep playbooks under 250 lines')
     errors += [f'skills/{r}/SKILL.md is missing' for r in ROLE_SKILLS if not (root / 'skills' / r / 'SKILL.md').is_file()] if (root / 'skills').is_dir() else []
     return errors
 
